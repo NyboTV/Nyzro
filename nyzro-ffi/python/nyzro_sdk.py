@@ -1,0 +1,1244 @@
+"""
+Nyzro Developer & Game Engine SDK — Python Wrapper (ctypes binding to nyzro_sdk.dll / libnyzro_sdk.so)
+Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+Licensor: NYEO Digital - Inh. Nico Eichhorn, Umlaenderwiek links 61, 26871 Papenburg, Germany
+Contact & Commercial Licensing: info@nyeo.eu
+
+PROPRIETARY COMMERCIAL SDK LICENSE (see LICENSE_SDK_COMMERCIAL.md):
+Free strictly for local developer evaluation and prototyping ONLY (zero redistribution).
+Shipping, bundling, or running nyzro_sdk.dll / libnyzro_sdk.so in any video game, commercial
+application, AI/ML production pipeline, or enterprise server requires a paid Nyzro Commercial SDK License.
+
+Provides lossless GPU/CPU buffer, AI tensor, unknown-data profiling, .nyz archive operations,
+zero-disk VFS range streaming (RawIOBase), .nyzd delta patching, live job control, and offline
+Ed25519 license management.
+"""
+
+from __future__ import annotations
+
+import ctypes
+import io
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Callable, Optional, Sequence, Union
+
+PROFILE_TURBO_GPU = 0
+PROFILE_SMART = 1
+PROFILE_ULTRA = 2
+PROFILE_GAME_VFS = 3
+
+ERR_INVALID_ARG = -1
+ERR_INVALID_JSON = -1
+ERR_IO_ERROR = -1
+ERR_BUFFER_TOO_SMALL = -4
+ERR_NOT_A_NYZRO_ARCHIVE = -10
+ERR_UNSUPPORTED_ARCHIVE_FLAGS = -11
+ERR_ARCHIVE_TRUNCATED = -12
+ERR_MANIFEST_CORRUPT = -13
+ERR_PASSWORD_REQUIRED = -14
+ERR_AUTHENTICATION_FAILED = -15
+ERR_BLOCK_CHECKSUM_MISMATCH = -16
+ERR_FEC_INSUFFICIENT_PARITY = -17
+ERR_PATH_TRAVERSAL_BLOCKED = -18
+ERR_SYMLINK_ESCAPE_BLOCKED = -19
+ERR_ZIP_BOMB_DETECTED = -20
+ERR_DUPLICATE_ENTRY_PATH = -21
+ERR_TARGET_EXISTS = -22
+ERR_OPERATION_CANCELLED = -23
+ERR_ENTRY_NOT_FOUND = -24
+ERR_TOOL_NOT_FOUND = -25
+ERR_ARCHIVE_CORRUPT = -26
+ERR_INTERNAL_PANIC = -99
+
+OVERWRITE_OVERWRITE = "overwrite"
+OVERWRITE_SKIP = "skip"
+OVERWRITE_RENAME = "rename"
+OVERWRITE_ASK = "ask"
+OVERWRITE_ERROR = "error"
+
+NYZRO_PROGRESS_CB = ctypes.CFUNCTYPE(None, ctypes.c_char_p, ctypes.c_void_p)
+
+
+class NyzroError(RuntimeError):
+    """Structured exception raised when a Nyzro C-ABI call returns a non-zero status."""
+
+    def __init__(
+        self,
+        message: str,
+        *,
+        code: str = "UNKNOWN_ERROR",
+        exit_code: int = -1,
+        detail: str = "",
+    ) -> None:
+        super().__init__(message)
+        self.code = code
+        self.exit_code = exit_code
+        self.detail = detail or message
+
+
+def _default_lib_names() -> list[str]:
+    if sys.platform.startswith("win"):
+        return ["nyzro_sdk.dll"]
+    if sys.platform == "darwin":
+        return ["libnyzro_sdk.dylib", "nyzro_sdk.dylib"]
+    return ["libnyzro_sdk.so", "nyzro_sdk.so"]
+
+
+def _resolve_library_path(dll_path: Optional[Union[str, os.PathLike[str]]]) -> str:
+    if dll_path is not None:
+        p = os.fspath(dll_path)
+        if not os.path.exists(p):
+            raise FileNotFoundError(f"Could not find Nyzro SDK library at {p}")
+        return p
+
+    here = Path(__file__).resolve().parent
+    names = _default_lib_names()
+    search_dirs = [
+        here,
+        here.parent / "bin" / "win-x64",
+        here.parent / "bin" / "linux-x64",
+        here.parents[1] / "target" / "release",
+        here.parents[1] / "target" / "debug",
+    ]
+    for d in search_dirs:
+        for name in names:
+            cand = d / name
+            if cand.exists():
+                return str(cand)
+    raise FileNotFoundError(f"Could not locate {names[0]} in SDK or target directories")
+
+
+class NyzroJobControl:
+    """Thread-safe cancellation, pause/resume, and live resource throttle handle."""
+
+    def __init__(self, sdk: "NyzroSDK") -> None:
+        self._sdk = sdk
+        self._handle: ctypes.c_void_p = ctypes.c_void_p(sdk._lib.nyzro_job_control_create())
+        if not self._handle.value:
+            raise NyzroError("nyzro_job_control_create returned NULL", code="INTERNAL_PANIC", exit_code=-99)
+
+    def __enter__(self) -> "NyzroJobControl":
+        return self
+
+    def __exit__(self, _exc_type: Any, _exc: Any, _tb: Any) -> None:
+        self.close()
+
+    def close(self) -> None:
+        if getattr(self, "_handle", None) and self._handle.value:
+            self._sdk._lib.nyzro_job_control_destroy(self._handle)
+            self._handle = ctypes.c_void_p()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
+
+    @property
+    def raw_handle(self) -> ctypes.c_void_p:
+        if not self._handle.value:
+            raise NyzroError("NyzroJobControl is closed", code="INVALID_ARG", exit_code=-1)
+        return self._handle
+
+    def cancel(self) -> None:
+        self._sdk._lib.nyzro_job_control_cancel(self.raw_handle)
+
+    def set_paused(self, paused: bool) -> None:
+        self._sdk._lib.nyzro_job_control_set_paused(self.raw_handle, 1 if paused else 0)
+
+    def set_resources(
+        self,
+        *,
+        window_mb: int = 0,
+        max_ram_mb: int = 0,
+        threads: int = 0,
+        high_priority: bool = False,
+    ) -> None:
+        self._sdk._lib.nyzro_job_control_set_resources(
+            self.raw_handle,
+            int(window_mb),
+            int(max_ram_mb),
+            int(threads),
+            1 if high_priority else 0,
+        )
+
+
+class NyzroSDK:
+    def __init__(self, dll_path: Optional[Union[str, os.PathLike[str]]] = None) -> None:
+        resolved = _resolve_library_path(dll_path)
+        self._lib = ctypes.CDLL(resolved)
+
+        # --- Core & License symbols ---
+        self._lib.nyzro_sdk_version.argtypes = []
+        self._lib.nyzro_sdk_version.restype = ctypes.c_char_p
+
+        self._lib.nyzro_last_error.argtypes = []
+        self._lib.nyzro_last_error.restype = ctypes.c_char_p
+
+        self._lib.nyzro_sdk_set_license_key.argtypes = [ctypes.c_char_p]
+        self._lib.nyzro_sdk_set_license_key.restype = ctypes.c_int32
+
+        self._lib.nyzro_sdk_license_status_json.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+        ]
+        self._lib.nyzro_sdk_license_status_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_detect_gpu_json.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+        ]
+        self._lib.nyzro_detect_gpu_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_free_buffer.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+        ]
+        self._lib.nyzro_free_buffer.restype = None
+
+        # --- Buffer / Tensor Codec ---
+        self._lib.nyzro_compress_buffer.argtypes = [
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_compress_buffer.restype = ctypes.c_int32
+
+        self._lib.nyzro_decompress_buffer.argtypes = [
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.c_uint32,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_decompress_buffer.restype = ctypes.c_int32
+
+        self._lib.nyzro_profile_buffer_json.argtypes = [
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.c_uint32,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_profile_buffer_json.restype = ctypes.c_int32
+
+        # --- Simple Archive APIs ---
+        self._lib.nyzro_pack_path.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+        ]
+        self._lib.nyzro_pack_path.restype = ctypes.c_int32
+
+        self._lib.nyzro_unpack_path.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+        ]
+        self._lib.nyzro_unpack_path.restype = ctypes.c_int32
+
+        self._lib.nyzro_verify_path.argtypes = [ctypes.c_char_p, ctypes.c_uint32]
+        self._lib.nyzro_verify_path.restype = ctypes.c_int32
+
+        self._lib.nyzro_inspect_json.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_inspect_json.restype = ctypes.c_int32
+
+        # --- Extended & Controlled Archive APIs ---
+        self._lib.nyzro_pack_ex.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_pack_ex.restype = ctypes.c_int32
+
+        self._lib.nyzro_pack_controlled.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_pack_controlled.restype = ctypes.c_int32
+
+        self._lib.nyzro_unpack_ex.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_unpack_ex.restype = ctypes.c_int32
+
+        self._lib.nyzro_unpack_controlled.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_unpack_controlled.restype = ctypes.c_int32
+
+        self._lib.nyzro_verify_ex.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_verify_ex.restype = ctypes.c_int32
+
+        self._lib.nyzro_verify_controlled.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_verify_controlled.restype = ctypes.c_int32
+
+        self._lib.nyzro_convert_to_nyz.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_convert_to_nyz.restype = ctypes.c_int32
+
+        self._lib.nyzro_convert_controlled.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_convert_controlled.restype = ctypes.c_int32
+
+        # --- Job Control ---
+        self._lib.nyzro_job_control_create.argtypes = []
+        self._lib.nyzro_job_control_create.restype = ctypes.c_void_p
+
+        self._lib.nyzro_job_control_cancel.argtypes = [ctypes.c_void_p]
+        self._lib.nyzro_job_control_cancel.restype = None
+
+        self._lib.nyzro_job_control_set_paused.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        self._lib.nyzro_job_control_set_paused.restype = None
+
+        self._lib.nyzro_job_control_set_resources.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_uint64,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+        ]
+        self._lib.nyzro_job_control_set_resources.restype = None
+
+        self._lib.nyzro_job_control_destroy.argtypes = [ctypes.c_void_p]
+        self._lib.nyzro_job_control_destroy.restype = None
+
+        # --- Delta Patching ---
+        self._lib.nyzro_create_delta_patch_controlled.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_create_delta_patch_controlled.restype = ctypes.c_int32
+
+        self._lib.nyzro_apply_delta_patch_controlled.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_apply_delta_patch_controlled.restype = ctypes.c_int32
+
+        # --- Zero-Disk VFS Mount & Range Streaming ---
+        self._lib.nyzro_mount_archive.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.POINTER(ctypes.c_void_p),
+        ]
+        self._lib.nyzro_mount_archive.restype = ctypes.c_int32
+
+        self._lib.nyzro_unmount_archive.argtypes = [ctypes.c_void_p]
+        self._lib.nyzro_unmount_archive.restype = None
+
+        self._lib.nyzro_vfs_entry_count.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_entry_count.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_entry_path_at.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+        ]
+        self._lib.nyzro_vfs_entry_path_at.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_list_dir_json.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_list_dir_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_entry_info_json.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_entry_info_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_get_entry_size.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint64),
+        ]
+        self._lib.nyzro_vfs_get_entry_size.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_read_entry.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_read_entry.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_read_range.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.c_uint64,
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_read_range.restype = ctypes.c_int32
+
+    def last_error(self) -> str:
+        raw = self._lib.nyzro_last_error()
+        if not raw:
+            return ""
+        return raw.decode("utf-8", errors="replace")
+
+    def last_error_dict(self) -> dict[str, Any]:
+        raw = self.last_error().strip()
+        if not raw:
+            return {}
+        try:
+            parsed = json.loads(raw)
+            return parsed if isinstance(parsed, dict) else {"code": "UNKNOWN_ERROR", "detail": raw}
+        except json.JSONDecodeError:
+            return {"code": "UNKNOWN_ERROR", "detail": raw}
+
+    def _raise_error(self, rc: int, fallback: str) -> None:
+        info = self.last_error_dict()
+        code = str(info.get("code") or "UNKNOWN_ERROR")
+        detail = str(info.get("detail") or fallback)
+        raise NyzroError(f"{fallback} [{code}, code {rc}]: {detail}", code=code, exit_code=rc, detail=detail)
+
+    @staticmethod
+    def _wrap_progress(
+        on_progress: Optional[Callable[[dict[str, Any]], None]],
+    ) -> Any:
+        if on_progress is None:
+            return NYZRO_PROGRESS_CB(0)
+
+        @NYZRO_PROGRESS_CB
+        def _trampoline(event_json: Optional[bytes], _user_data: Any) -> None:
+            if not event_json:
+                return
+            try:
+                ev = json.loads(event_json.decode("utf-8", errors="replace"))
+            except Exception:
+                return
+            on_progress(ev)
+
+        return _trampoline
+
+    def _read_probe_str(self, probe_fn: Callable[[Any, int], int], context: str) -> str:
+        needed = probe_fn(None, 0)
+        if needed < 0:
+            self._raise_error(needed, context)
+        if needed == 0:
+            return ""
+        buf = (ctypes.c_uint8 * (needed + 1))()
+        written = probe_fn(buf, len(buf))
+        if written < 0:
+            self._raise_error(written, context)
+        return bytes(buf[:written]).decode("utf-8")
+
+    def _consume_json(self, out_ptr: Any, out_len: Any) -> Any:
+        try:
+            return json.loads(ctypes.string_at(out_ptr, out_len.value).decode("utf-8"))
+        finally:
+            self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+
+    def version(self) -> str:
+        return self._lib.nyzro_sdk_version().decode("utf-8")
+
+    def set_license_key(self, key: Optional[str]) -> None:
+        raw = key.encode("utf-8") if key is not None else None
+        rc = self._lib.nyzro_sdk_set_license_key(raw)
+        if rc != 0:
+            self._raise_error(rc, "nyzro_sdk_set_license_key failed")
+
+    def license_status(self) -> dict[str, Any]:
+        return json.loads(
+            self._read_probe_str(
+                lambda p, c: self._lib.nyzro_sdk_license_status_json(p, c),
+                "nyzro_sdk_license_status_json failed",
+            )
+        )
+
+    def detect_gpu(self) -> dict[str, Any]:
+        return json.loads(
+            self._read_probe_str(
+                lambda p, c: self._lib.nyzro_detect_gpu_json(p, c),
+                "nyzro_detect_gpu_json failed",
+            )
+        )
+
+    def create_job_control(self) -> NyzroJobControl:
+        return NyzroJobControl(self)
+
+    def compress_bytes(
+        self,
+        data: bytes,
+        name_hint: str = "tensor.bf16",
+        profile: int = PROFILE_ULTRA,
+        use_gpu: bool = True,
+    ) -> bytes:
+        arr = (ctypes.c_uint8 * len(data)).from_buffer_copy(data) if len(data) > 0 else None
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_compress_buffer(
+            name_hint.encode("utf-8") if name_hint is not None else None,
+            arr,
+            len(data),
+            profile,
+            1 if use_gpu else 0,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK compression failed")
+        try:
+            return ctypes.string_at(out_ptr, out_len.value)
+        finally:
+            self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+
+    def decompress_bytes(self, compressed: bytes, use_gpu: bool = True) -> bytes:
+        arr = (ctypes.c_uint8 * len(compressed)).from_buffer_copy(compressed) if len(compressed) > 0 else None
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_decompress_buffer(
+            arr,
+            len(compressed),
+            1 if use_gpu else 0,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK decompression or SHA-256 check failed")
+        try:
+            return ctypes.string_at(out_ptr, out_len.value)
+        finally:
+            self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+
+    def profile_buffer(
+        self,
+        data: bytes,
+        name_hint: Optional[str] = None,
+        use_gpu: bool = True,
+    ) -> dict[str, Any]:
+        arr = (ctypes.c_uint8 * len(data)).from_buffer_copy(data) if len(data) > 0 else None
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_profile_buffer_json(
+            name_hint.encode("utf-8") if name_hint is not None else None,
+            arr,
+            len(data),
+            1 if use_gpu else 0,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK profile_buffer failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def pack(
+        self,
+        input_path: Union[str, os.PathLike[str]],
+        output_nyz: Union[str, os.PathLike[str]],
+        profile: int = PROFILE_ULTRA,
+        use_gpu: bool = True,
+    ) -> None:
+        rc = self._lib.nyzro_pack_path(
+            os.fspath(input_path).encode("utf-8"),
+            os.fspath(output_nyz).encode("utf-8"),
+            profile,
+            1 if use_gpu else 0,
+        )
+        if rc != 0:
+            self._raise_error(rc, "Nyzro SDK pack failed")
+
+    def unpack(
+        self,
+        archive_nyz: Union[str, os.PathLike[str]],
+        output_dir: Union[str, os.PathLike[str]],
+        use_gpu: bool = True,
+    ) -> None:
+        rc = self._lib.nyzro_unpack_path(
+            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(output_dir).encode("utf-8"),
+            1 if use_gpu else 0,
+        )
+        if rc != 0:
+            self._raise_error(rc, "Nyzro SDK unpack/SHA-256 verification failed")
+
+    def verify(
+        self,
+        archive_nyz: Union[str, os.PathLike[str]],
+        use_gpu: bool = True,
+    ) -> bool:
+        return (
+            self._lib.nyzro_verify_path(
+                os.fspath(archive_nyz).encode("utf-8"),
+                1 if use_gpu else 0,
+            )
+            == 0
+        )
+
+    def inspect(
+        self,
+        archive_nyz: Union[str, os.PathLike[str]],
+        password: Optional[str] = None,
+    ) -> dict[str, Any]:
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_inspect_json(
+            os.fspath(archive_nyz).encode("utf-8"),
+            password.encode("utf-8") if password is not None else None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK inspect failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def pack_ex(
+        self,
+        inputs: Union[Sequence[Union[str, os.PathLike[str]]], str, os.PathLike[str]],
+        output_nyz: Union[str, os.PathLike[str]],
+        *,
+        profile: str = "ultra",
+        use_gpu: bool = True,
+        password: Optional[str] = None,
+        encrypt_headers: bool = False,
+        recovery_percent: int = 0,
+        solid_block_mb: Optional[int] = None,
+        threads: int = 0,
+        exclude: Optional[Sequence[str]] = None,
+        exclude_junk: bool = False,
+        preserve_metadata: bool = False,
+        verify_streams_on_write: bool = True,
+        stream_window_mb: Optional[int] = None,
+        max_ram_budget_mb: Optional[int] = None,
+        high_priority_mode: bool = False,
+        job_control: Optional[NyzroJobControl] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+    ) -> dict[str, Any]:
+        if isinstance(inputs, (str, os.PathLike)):
+            input_list = [os.fspath(inputs)]
+        else:
+            input_list = [os.fspath(p) for p in inputs]
+
+        opts: dict[str, Any] = {
+            "profile": profile,
+            "use_gpu": bool(use_gpu),
+            "verify_streams_on_write": bool(verify_streams_on_write),
+            "encrypt_headers": bool(encrypt_headers),
+            "recovery_percent": int(recovery_percent),
+            "threads": int(threads),
+            "exclude_globs": list(exclude) if exclude else [],
+            "exclude_junk": bool(exclude_junk),
+            "preserve_metadata": bool(preserve_metadata),
+            "high_priority_mode": bool(high_priority_mode),
+        }
+        if password is not None:
+            opts["password"] = password
+        if solid_block_mb is not None:
+            opts["solid_block_mb"] = int(solid_block_mb)
+        if stream_window_mb is not None:
+            opts["stream_window_mb"] = int(stream_window_mb)
+        if max_ram_budget_mb is not None:
+            opts["max_ram_budget_mb"] = int(max_ram_budget_mb)
+
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_pack_controlled(
+            json.dumps(input_list).encode("utf-8"),
+            os.fspath(output_nyz).encode("utf-8"),
+            json.dumps(opts).encode("utf-8"),
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK pack_ex failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def unpack_ex(
+        self,
+        archive_nyz: Union[str, os.PathLike[str]],
+        output_dir: Union[str, os.PathLike[str]],
+        *,
+        use_gpu: bool = True,
+        password: Optional[str] = None,
+        files: Optional[Sequence[str]] = None,
+        smart_extract: bool = False,
+        overwrite: str = OVERWRITE_OVERWRITE,
+        preserve_metadata: bool = False,
+        allow_symlinks: bool = False,
+        max_expansion_ratio: int = 100,
+        threads: int = 0,
+        job_control: Optional[NyzroJobControl] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+    ) -> dict[str, Any]:
+        opts: dict[str, Any] = {
+            "use_gpu": bool(use_gpu),
+            "filter_globs": list(files) if files else [],
+            "smart_extract": bool(smart_extract),
+            "overwrite": overwrite,
+            "preserve_metadata": bool(preserve_metadata),
+            "allow_symlinks": bool(allow_symlinks),
+            "max_expansion_ratio": int(max_expansion_ratio),
+            "threads": int(threads),
+        }
+        if password is not None:
+            opts["password"] = password
+
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_unpack_controlled(
+            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(output_dir).encode("utf-8"),
+            json.dumps(opts).encode("utf-8"),
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK unpack_ex failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def verify_ex(
+        self,
+        archive_nyz: Union[str, os.PathLike[str]],
+        *,
+        repair: bool = False,
+        password: Optional[str] = None,
+        use_gpu: bool = True,
+        job_control: Optional[NyzroJobControl] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+    ) -> dict[str, Any]:
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_verify_controlled(
+            os.fspath(archive_nyz).encode("utf-8"),
+            1 if repair else 0,
+            password.encode("utf-8") if password is not None else None,
+            1 if use_gpu else 0,
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK verify_ex failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def convert_to_nyz(
+        self,
+        source_archive: Union[str, os.PathLike[str]],
+        output_nyz: Union[str, os.PathLike[str]],
+        *,
+        profile: str = "ultra",
+        use_gpu: bool = True,
+        source_password: Optional[str] = None,
+        password: Optional[str] = None,
+        encrypt_headers: bool = False,
+        recovery_percent: int = 0,
+        solid_block_mb: Optional[int] = None,
+        threads: int = 0,
+        max_expansion_ratio: int = 100,
+        preserve_metadata: bool = False,
+        verify_streams_on_write: bool = True,
+        stream_window_mb: Optional[int] = None,
+        max_ram_budget_mb: Optional[int] = None,
+        high_priority_mode: bool = False,
+        job_control: Optional[NyzroJobControl] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+    ) -> dict[str, Any]:
+        opts: dict[str, Any] = {
+            "profile": profile,
+            "use_gpu": bool(use_gpu),
+            "verify_streams_on_write": bool(verify_streams_on_write),
+            "encrypt_headers": bool(encrypt_headers),
+            "recovery_percent": int(recovery_percent),
+            "threads": int(threads),
+            "max_expansion_ratio": int(max_expansion_ratio),
+            "preserve_metadata": bool(preserve_metadata),
+            "high_priority_mode": bool(high_priority_mode),
+        }
+        if source_password is not None:
+            opts["source_password"] = source_password
+        if password is not None:
+            opts["password"] = password
+        if solid_block_mb is not None:
+            opts["solid_block_mb"] = int(solid_block_mb)
+        if stream_window_mb is not None:
+            opts["stream_window_mb"] = int(stream_window_mb)
+        if max_ram_budget_mb is not None:
+            opts["max_ram_budget_mb"] = int(max_ram_budget_mb)
+
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_convert_controlled(
+            os.fspath(source_archive).encode("utf-8"),
+            os.fspath(output_nyz).encode("utf-8"),
+            json.dumps(opts).encode("utf-8"),
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK convert_to_nyz failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def create_delta_patch(
+        self,
+        old_nyz: Union[str, os.PathLike[str]],
+        new_nyz: Union[str, os.PathLike[str]],
+        patch_out_nyzd: Union[str, os.PathLike[str]],
+        *,
+        password: Optional[str] = None,
+        job_control: Optional[NyzroJobControl] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+    ) -> dict[str, Any]:
+        opts: dict[str, Any] = {}
+        if password is not None:
+            opts["password"] = password
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_create_delta_patch_controlled(
+            os.fspath(old_nyz).encode("utf-8"),
+            os.fspath(new_nyz).encode("utf-8"),
+            os.fspath(patch_out_nyzd).encode("utf-8"),
+            json.dumps(opts).encode("utf-8") if opts else None,
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK create_delta_patch failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def apply_delta_patch(
+        self,
+        old_nyz: Union[str, os.PathLike[str]],
+        patch_nyzd: Union[str, os.PathLike[str]],
+        output_new_nyz: Union[str, os.PathLike[str]],
+        *,
+        password: Optional[str] = None,
+        job_control: Optional[NyzroJobControl] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+    ) -> dict[str, Any]:
+        opts: dict[str, Any] = {}
+        if password is not None:
+            opts["password"] = password
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_apply_delta_patch_controlled(
+            os.fspath(old_nyz).encode("utf-8"),
+            os.fspath(patch_nyzd).encode("utf-8"),
+            os.fspath(output_new_nyz).encode("utf-8"),
+            json.dumps(opts).encode("utf-8") if opts else None,
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK apply_delta_patch failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def mount(
+        self,
+        archive_nyz: Union[str, os.PathLike[str]],
+        *,
+        password: Optional[str] = None,
+        use_gpu: bool = True,
+        cache_mb: int = 64,
+    ) -> "NyzroVfsMount":
+        return NyzroVfsMount(
+            self,
+            archive_nyz,
+            password=password,
+            use_gpu=use_gpu,
+            cache_mb=cache_mb,
+        )
+
+
+class NyzroEntryStream(io.RawIOBase):
+    """
+    Seekable read-only io.RawIOBase stream backed by nyzro_vfs_read_range.
+    Compatible with torch.load(), safetensors, numpy.load(), and zipfile/tarfile readers.
+    """
+
+    def __init__(self, mount: "NyzroVfsMount", rel_path: str) -> None:
+        super().__init__()
+        self._mount = mount
+        self._rel_path = rel_path
+        self._size = mount.entry_size(rel_path)
+        self._pos = 0
+
+    @property
+    def size(self) -> int:
+        return self._size
+
+    def readable(self) -> bool:
+        return not self.closed
+
+    def seekable(self) -> bool:
+        return not self.closed
+
+    def writable(self) -> bool:
+        return False
+
+    def tell(self) -> int:
+        if self.closed:
+            raise ValueError("I/O operation on closed file")
+        return self._pos
+
+    def seek(self, offset: int, whence: int = io.SEEK_SET) -> int:
+        if self.closed:
+            raise ValueError("I/O operation on closed file")
+        if whence == io.SEEK_SET:
+            target = offset
+        elif whence == io.SEEK_CUR:
+            target = self._pos + offset
+        elif whence == io.SEEK_END:
+            target = self._size + offset
+        else:
+            raise ValueError(f"Unsupported whence: {whence}")
+        if target < 0:
+            raise OSError("Negative seek position")
+        self._pos = target
+        return self._pos
+
+    def readinto(self, b: Any) -> int:
+        if self.closed:
+            raise ValueError("I/O operation on closed file")
+        mv = memoryview(b).cast("B")
+        n = len(mv)
+        if n == 0 or self._pos >= self._size:
+            return 0
+        chunk = self._mount.read_range(self._rel_path, self._pos, n)
+        read_len = len(chunk)
+        mv[:read_len] = chunk
+        self._pos += read_len
+        return read_len
+
+    def read(self, size: Optional[int] = -1) -> bytes:
+        if self.closed:
+            raise ValueError("I/O operation on closed file")
+        if self._pos >= self._size:
+            return b""
+        if size is None or size < 0:
+            to_read = self._size - self._pos
+        else:
+            to_read = min(int(size), self._size - self._pos)
+        if to_read <= 0:
+            return b""
+        data = self._mount.read_range(self._rel_path, self._pos, to_read)
+        self._pos += len(data)
+        return data
+
+
+class NyzroVfsMount:
+    """Context-managed zero-disk VFS mount for .nyz archives."""
+
+    def __init__(
+        self,
+        sdk: NyzroSDK,
+        archive_nyz: Union[str, os.PathLike[str]],
+        *,
+        password: Optional[str] = None,
+        use_gpu: bool = True,
+        cache_mb: int = 64,
+    ) -> None:
+        self._sdk = sdk
+        self._handle = ctypes.c_void_p()
+        rc = sdk._lib.nyzro_mount_archive(
+            os.fspath(archive_nyz).encode("utf-8"),
+            password.encode("utf-8") if password is not None else None,
+            1 if use_gpu else 0,
+            int(cache_mb),
+            ctypes.byref(self._handle),
+        )
+        if rc != 0 or not self._handle:
+            sdk._raise_error(rc, "Nyzro SDK mount failed")
+
+    def __enter__(self) -> "NyzroVfsMount":
+        return self
+
+    def __exit__(self, _exc_type: Any, _exc: Any, _tb: Any) -> None:
+        self.close()
+
+    def close(self) -> None:
+        if getattr(self, "_handle", None) and self._handle.value:
+            self._sdk._lib.nyzro_unmount_archive(self._handle)
+            self._handle = ctypes.c_void_p()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
+
+    def _ensure_open(self) -> None:
+        if not self._handle or not self._handle.value:
+            raise NyzroError("NyzroVfsMount is closed", code="INVALID_ARG", exit_code=-1)
+
+    def entry_count(self) -> int:
+        self._ensure_open()
+        out_count = ctypes.c_size_t(0)
+        rc = self._sdk._lib.nyzro_vfs_entry_count(self._handle, ctypes.byref(out_count))
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_entry_count failed")
+        return int(out_count.value)
+
+    def entry_path_at(self, index: int) -> str:
+        self._ensure_open()
+        return self._sdk._read_probe_str(
+            lambda p, c: self._sdk._lib.nyzro_vfs_entry_path_at(self._handle, int(index), p, c),
+            "nyzro_vfs_entry_path_at failed",
+        )
+
+    def list_dir(self, dir_prefix: str = "") -> list[Any]:
+        self._ensure_open()
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._sdk._lib.nyzro_vfs_list_dir_json(
+            self._handle,
+            dir_prefix.encode("utf-8") if dir_prefix else None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._sdk._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._sdk._raise_error(rc, "nyzro_vfs_list_dir_json failed")
+        return self._sdk._consume_json(out_ptr, out_len)
+
+    def entry_size(self, rel_path: str) -> int:
+        self._ensure_open()
+        out_size = ctypes.c_uint64(0)
+        rc = self._sdk._lib.nyzro_vfs_get_entry_size(
+            self._handle, rel_path.encode("utf-8"), ctypes.byref(out_size)
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_get_entry_size failed")
+        return int(out_size.value)
+
+    def contains(self, rel_path: str) -> bool:
+        try:
+            self.entry_size(rel_path)
+            return True
+        except NyzroError as exc:
+            if exc.exit_code == ERR_ENTRY_NOT_FOUND:
+                return False
+            raise
+
+    def entry_info(self, rel_path: str) -> dict[str, Any]:
+        self._ensure_open()
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._sdk._lib.nyzro_vfs_entry_info_json(
+            self._handle,
+            rel_path.encode("utf-8"),
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._sdk._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._sdk._raise_error(rc, "nyzro_vfs_entry_info_json failed")
+        return self._sdk._consume_json(out_ptr, out_len)
+
+    def read_into(self, rel_path: str, dst_buffer: bytearray) -> int:
+        self._ensure_open()
+        cap = len(dst_buffer)
+        written = ctypes.c_size_t(0)
+        if cap == 0:
+            ptr = None
+        else:
+            arr_t = ctypes.c_uint8 * cap
+            ptr = arr_t.from_buffer(dst_buffer)
+        rc = self._sdk._lib.nyzro_vfs_read_entry(
+            self._handle,
+            rel_path.encode("utf-8"),
+            ptr,
+            cap,
+            ctypes.byref(written),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_read_entry failed")
+        return int(written.value)
+
+    def read_range(self, rel_path: str, offset: int, length: int) -> bytes:
+        self._ensure_open()
+        if offset < 0 or length < 0:
+            raise ValueError("offset and length must be non-negative")
+        written = ctypes.c_size_t(0)
+        if length == 0:
+            rc = self._sdk._lib.nyzro_vfs_read_range(
+                self._handle,
+                rel_path.encode("utf-8"),
+                int(offset),
+                0,
+                None,
+                0,
+                ctypes.byref(written),
+            )
+            if rc != 0:
+                self._sdk._raise_error(rc, "nyzro_vfs_read_range failed")
+            return b""
+        buf = bytearray(length)
+        arr_t = ctypes.c_uint8 * length
+        ptr = arr_t.from_buffer(buf)
+        rc = self._sdk._lib.nyzro_vfs_read_range(
+            self._handle,
+            rel_path.encode("utf-8"),
+            int(offset),
+            length,
+            ptr,
+            length,
+            ctypes.byref(written),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_read_range failed")
+        return bytes(buf[: int(written.value)])
+
+    def read(self, rel_path: str) -> bytes:
+        sz = self.entry_size(rel_path)
+        if sz == 0:
+            buf = bytearray()
+            self.read_into(rel_path, buf)
+            return b""
+        buf = bytearray(sz)
+        n = self.read_into(rel_path, buf)
+        return bytes(buf[:n])
+
+    def open_stream(self, rel_path: str) -> NyzroEntryStream:
+        self._ensure_open()
+        return NyzroEntryStream(self, rel_path)

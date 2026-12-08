@@ -1,0 +1,347 @@
+/*
+ * Nyzro Developer & Game Engine SDK — C / C++ Header (nyzro_sdk.dll / libnyzro_sdk.so)
+ * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Licensor: NYEO Digital - Inh. Nico Eichhorn, Umlaenderwiek links 61, 26871 Papenburg, Germany
+ * Contact & Commercial Licensing: info@nyeo.eu
+ *
+ * PROPRIETARY COMMERCIAL SDK LICENSE (see LICENSE_SDK_COMMERCIAL.md):
+ * Free strictly for local developer evaluation and prototyping ONLY (zero redistribution).
+ * Shipping, bundling, or running nyzro_sdk.dll / libnyzro_sdk.so in any video game, commercial
+ * application, AI/ML production pipeline, or enterprise server requires a paid Nyzro Commercial SDK License.
+ */
+#ifndef NYZRO_SDK_H
+#define NYZRO_SDK_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+/* Compression Profiles */
+#define NYZRO_PROFILE_TURBO_GPU 0u
+#define NYZRO_PROFILE_SMART     1u
+#define NYZRO_PROFILE_ULTRA     2u
+#define NYZRO_PROFILE_GAME_VFS  3u
+
+/* Canonical FFI return / error codes */
+#define NYZRO_OK                         0
+#define NYZRO_ERR_INVALID_ARG           (-1)
+#define NYZRO_ERR_INVALID_JSON          (-1)
+#define NYZRO_ERR_IO_ERROR              (-1)
+#define NYZRO_ERR_BUFFER_TOO_SMALL      (-4)
+#define NYZRO_ERR_NOT_A_NYZRO_ARCHIVE   (-10)
+#define NYZRO_ERR_UNSUPPORTED_FLAGS     (-11)
+#define NYZRO_ERR_ARCHIVE_TRUNCATED     (-12)
+#define NYZRO_ERR_MANIFEST_CORRUPT      (-13)
+#define NYZRO_ERR_PASSWORD_REQUIRED     (-14)
+#define NYZRO_ERR_AUTHENTICATION_FAILED (-15)
+#define NYZRO_ERR_BLOCK_CHECKSUM        (-16)
+#define NYZRO_ERR_FEC_INSUFFICIENT      (-17)
+#define NYZRO_ERR_PATH_TRAVERSAL        (-18)
+#define NYZRO_ERR_SYMLINK_ESCAPE        (-19)
+#define NYZRO_ERR_ZIP_BOMB              (-20)
+#define NYZRO_ERR_DUPLICATE_ENTRY_PATH  (-21)
+#define NYZRO_ERR_TARGET_EXISTS         (-22)
+#define NYZRO_ERR_OPERATION_CANCELLED   (-23)
+#define NYZRO_ERR_ENTRY_NOT_FOUND       (-24)
+#define NYZRO_ERR_TOOL_NOT_FOUND        (-25)
+#define NYZRO_ERR_ARCHIVE_CORRUPT       (-26)
+#define NYZRO_ERR_INTERNAL_PANIC        (-99)
+
+typedef void (*NyzroProgressCallback)(const char* event_json, void* user_data);
+typedef struct NyzroArchiveHandle NyzroArchiveHandle;
+typedef struct NyzroJobControl NyzroJobControl;
+
+/* --- Core Info, Diagnostics & Offline Commercial Licensing --- */
+
+const char* nyzro_sdk_version(void);
+const char* nyzro_last_error(void);
+
+int32_t nyzro_sdk_set_license_key(const char* key);
+int32_t nyzro_sdk_license_status_json(uint8_t* out_buf, size_t out_cap);
+int32_t nyzro_detect_gpu_json(uint8_t* out_buf, size_t out_cap);
+
+void nyzro_free_buffer(uint8_t* ptr, size_t len);
+
+/* --- In-Memory Buffer / Tensor Compression & Profiling (NYZB) --- */
+
+int32_t nyzro_compress_buffer(
+    const char* name_hint,
+    const uint8_t* src_ptr,
+    size_t src_len,
+    uint32_t profile_code,
+    uint32_t use_gpu,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_decompress_buffer(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    uint32_t use_gpu,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_profile_buffer_json(
+    const char* name_hint,
+    const uint8_t* src_ptr,
+    size_t src_len,
+    uint32_t use_gpu,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- Simple Archive Operations (.nyz) --- */
+
+int32_t nyzro_pack_path(
+    const char* input_path,
+    const char* output_nyz,
+    uint32_t profile_code,
+    uint32_t use_gpu
+);
+
+int32_t nyzro_unpack_path(
+    const char* archive_nyz,
+    const char* output_dir,
+    uint32_t use_gpu
+);
+
+int32_t nyzro_verify_path(
+    const char* archive_nyz,
+    uint32_t use_gpu
+);
+
+int32_t nyzro_inspect_json(
+    const char* archive_nyz,
+    const char* password,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- Extended & Controlled Archive Operations --- */
+
+int32_t nyzro_pack_ex(
+    const char* inputs_json_array,
+    const char* output_nyz,
+    const char* options_json,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_unpack_ex(
+    const char* archive_nyz,
+    const char* output_dir,
+    const char* options_json,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_verify_ex(
+    const char* archive_nyz,
+    uint32_t repair,
+    const char* password,
+    uint32_t use_gpu,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_convert_to_nyz(
+    const char* source_archive,
+    const char* output_nyz,
+    const char* options_json,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+/* --- Live Job Control (Cancel / Pause / Dynamic Resource Throttling) --- */
+
+NyzroJobControl* nyzro_job_control_create(void);
+void nyzro_job_control_cancel(const NyzroJobControl* ctrl);
+void nyzro_job_control_set_paused(const NyzroJobControl* ctrl, uint32_t paused);
+void nyzro_job_control_set_resources(
+    const NyzroJobControl* ctrl,
+    uint32_t window_mb,
+    uint64_t max_ram_mb,
+    uint32_t threads,
+    uint32_t high_priority
+);
+void nyzro_job_control_destroy(NyzroJobControl* ctrl);
+
+int32_t nyzro_pack_controlled(
+    const char* inputs_json_array,
+    const char* output_nyz,
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_unpack_controlled(
+    const char* archive_nyz,
+    const char* output_dir,
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_verify_controlled(
+    const char* archive_nyz,
+    uint32_t repair,
+    const char* password,
+    uint32_t use_gpu,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_convert_controlled(
+    const char* source_archive,
+    const char* output_nyz,
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+/* --- Launcher & Live-Service Binary Delta Patching (.nyzd / NYZD) --- */
+
+int32_t nyzro_create_delta_patch(
+    const char* old_nyz,
+    const char* new_nyz,
+    const char* patch_out_nyzd,
+    const char* options_json,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_create_delta_patch_controlled(
+    const char* old_nyz,
+    const char* new_nyz,
+    const char* patch_out_nyzd,
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_apply_delta_patch(
+    const char* old_nyz,
+    const char* patch_nyzd,
+    const char* output_new_nyz,
+    const char* options_json,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_apply_delta_patch_controlled(
+    const char* old_nyz,
+    const char* patch_nyzd,
+    const char* output_new_nyz,
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+/* --- Game-Engine Zero-Disk VFS Mount & Range Streaming --- */
+
+int32_t nyzro_mount_archive(
+    const char* archive_nyz,
+    const char* password,
+    uint32_t use_gpu,
+    uint32_t cache_mb,
+    NyzroArchiveHandle** out_handle
+);
+
+void nyzro_unmount_archive(NyzroArchiveHandle* handle);
+void nyzro_mount_close(NyzroArchiveHandle* handle);
+
+int32_t nyzro_vfs_entry_count(
+    const NyzroArchiveHandle* handle,
+    size_t* out_count
+);
+
+int32_t nyzro_vfs_entry_path_at(
+    const NyzroArchiveHandle* handle,
+    size_t index,
+    uint8_t* out_buf,
+    size_t out_cap
+);
+
+int32_t nyzro_vfs_list_dir_json(
+    const NyzroArchiveHandle* handle,
+    const char* dir_prefix,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_vfs_entry_info_json(
+    const NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_vfs_get_entry_size(
+    const NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint64_t* out_size
+);
+
+int32_t nyzro_vfs_entry_size(
+    const NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint64_t* out_size
+);
+
+int32_t nyzro_vfs_read_entry(
+    NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint8_t* caller_dst_buf,
+    size_t dst_cap,
+    size_t* out_written
+);
+
+int32_t nyzro_vfs_read_range(
+    NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint64_t offset,
+    size_t length,
+    uint8_t* caller_dst_buf,
+    size_t dst_cap,
+    size_t* out_written
+);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* NYZRO_SDK_H */

@@ -1,0 +1,741 @@
+/*
+ * Nyzro Developer & Game Engine SDK — C++17/20 RAII Wrapper (Unreal Engine / Custom C++ Engines)
+ * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Licensor: NYEO Digital - Inh. Nico Eichhorn, Umlaenderwiek links 61, 26871 Papenburg, Germany
+ * Contact & Commercial Licensing: info@nyeo.eu
+ *
+ * PROPRIETARY COMMERCIAL SDK LICENSE (see LICENSE_SDK_COMMERCIAL.md):
+ * Free strictly for local developer evaluation and prototyping ONLY (zero redistribution).
+ * Shipping, bundling, or running nyzro_sdk.dll / libnyzro_sdk.so in any video game, commercial
+ * application, AI/ML production pipeline, or enterprise server requires a paid Nyzro Commercial SDK License.
+ */
+#pragma once
+
+#include "nyzro_sdk.h"
+
+#include <cstddef>
+#include <cstdint>
+#include <functional>
+#include <limits>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+#if defined(__has_include)
+#  if __has_include(<span>) && (__cplusplus >= 202002L || (defined(_MSVC_LANG) && _MSVC_LANG >= 202002L))
+#    include <span>
+#    define NYZRO_CPP_HAS_SPAN 1
+#  endif
+#endif
+
+#ifndef NYZRO_CPP_HAS_SPAN
+#  define NYZRO_CPP_HAS_SPAN 0
+#endif
+
+namespace nyzro {
+
+enum class Profile : uint32_t {
+    TurboGpu = NYZRO_PROFILE_TURBO_GPU,
+    Smart    = NYZRO_PROFILE_SMART,
+    Ultra    = NYZRO_PROFILE_ULTRA,
+    GameVfs  = NYZRO_PROFILE_GAME_VFS,
+};
+
+class NyzroException final : public std::runtime_error {
+public:
+    NyzroException(int32_t code, std::string detail_json, const std::string& msg)
+        : std::runtime_error(msg), code_(code), detail_json_(std::move(detail_json)) {}
+
+    int32_t error_code() const noexcept { return code_; }
+    const std::string& detail_json() const noexcept { return detail_json_; }
+
+private:
+    int32_t code_;
+    std::string detail_json_;
+};
+
+using ProgressCallback = std::function<void(const char* event_json)>;
+
+namespace detail {
+
+inline std::string fetch_last_error_json() {
+    const char* raw = ::nyzro_last_error();
+    return raw ? std::string(raw) : std::string();
+}
+
+[[noreturn]] inline void throw_nyzro_error(int32_t rc, const char* context) {
+    std::string detail = fetch_last_error_json();
+    std::string msg = std::string(context) + " (code " + std::to_string(rc) + ")";
+    if (!detail.empty()) {
+        msg += ": " + detail;
+    }
+    throw NyzroException(rc, std::move(detail), msg);
+}
+
+class FfiBufferGuard final {
+public:
+    FfiBufferGuard() noexcept = default;
+    ~FfiBufferGuard() noexcept {
+        if (ptr_ != nullptr) {
+            ::nyzro_free_buffer(ptr_, len_);
+        }
+    }
+
+    FfiBufferGuard(const FfiBufferGuard&) = delete;
+    FfiBufferGuard& operator=(const FfiBufferGuard&) = delete;
+
+    uint8_t** ptr_addr() noexcept { return &ptr_; }
+    size_t* len_addr() noexcept { return &len_; }
+    const uint8_t* data() const noexcept { return ptr_; }
+    size_t size() const noexcept { return len_; }
+
+    std::string to_string() const {
+        if (ptr_ == nullptr || len_ == 0) {
+            return std::string();
+        }
+        return std::string(reinterpret_cast<const char*>(ptr_), len_);
+    }
+
+    std::vector<uint8_t> to_vector() const {
+        if (ptr_ == nullptr || len_ == 0) {
+            return std::vector<uint8_t>();
+        }
+        return std::vector<uint8_t>(ptr_, ptr_ + len_);
+    }
+
+private:
+    uint8_t* ptr_ = nullptr;
+    size_t len_ = 0;
+};
+
+template <typename ProbeFn>
+inline std::string read_probe_string(ProbeFn&& fn, const char* context) {
+    const int32_t needed = fn(nullptr, 0);
+    if (needed < 0) {
+        throw_nyzro_error(needed, context);
+    }
+    if (needed == 0) {
+        return std::string();
+    }
+    std::string out(static_cast<size_t>(needed) + 1, '\0');
+    const int32_t written = fn(reinterpret_cast<uint8_t*>(&out[0]), out.size());
+    if (written < 0) {
+        throw_nyzro_error(written, context);
+    }
+    out.resize(static_cast<size_t>(written));
+    return out;
+}
+
+inline void progress_trampoline(const char* event_json, void* user_data) {
+    if (user_data == nullptr || event_json == nullptr) {
+        return;
+    }
+    const auto* cb = static_cast<const ProgressCallback*>(user_data);
+    if (*cb) {
+        (*cb)(event_json);
+    }
+}
+
+} // namespace detail
+
+class NyzroLicense final {
+public:
+    static std::string sdk_version() {
+        const char* ver = ::nyzro_sdk_version();
+        return ver ? std::string(ver) : std::string();
+    }
+
+    static void set_license_key(const std::string& key) {
+        const int32_t rc = ::nyzro_sdk_set_license_key(key.empty() ? nullptr : key.c_str());
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_sdk_set_license_key failed");
+        }
+    }
+
+    static void clear_license_key() {
+        const int32_t rc = ::nyzro_sdk_set_license_key(nullptr);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_sdk_set_license_key(NULL) failed");
+        }
+    }
+
+    static std::string status_json() {
+        return detail::read_probe_string(
+            [](uint8_t* buf, size_t cap) { return ::nyzro_sdk_license_status_json(buf, cap); },
+            "nyzro_sdk_license_status_json failed"
+        );
+    }
+};
+
+class NyzroJobControl final {
+public:
+    NyzroJobControl()
+        : handle_(::nyzro_job_control_create()) {
+        if (handle_ == nullptr) {
+            throw NyzroException(NYZRO_ERR_INTERNAL_PANIC, std::string(), "nyzro_job_control_create returned NULL");
+        }
+    }
+
+    ~NyzroJobControl() noexcept { reset(); }
+
+    NyzroJobControl(const NyzroJobControl&) = delete;
+    NyzroJobControl& operator=(const NyzroJobControl&) = delete;
+
+    NyzroJobControl(NyzroJobControl&& other) noexcept
+        : handle_(std::exchange(other.handle_, nullptr)) {}
+
+    NyzroJobControl& operator=(NyzroJobControl&& other) noexcept {
+        if (this != &other) {
+            reset();
+            handle_ = std::exchange(other.handle_, nullptr);
+        }
+        return *this;
+    }
+
+    void reset() noexcept {
+        if (handle_ != nullptr) {
+            ::nyzro_job_control_destroy(handle_);
+            handle_ = nullptr;
+        }
+    }
+
+    void cancel() const noexcept {
+        if (handle_ != nullptr) {
+            ::nyzro_job_control_cancel(handle_);
+        }
+    }
+
+    void set_paused(bool paused) const noexcept {
+        if (handle_ != nullptr) {
+            ::nyzro_job_control_set_paused(handle_, paused ? 1u : 0u);
+        }
+    }
+
+    void set_resources(
+        uint32_t window_mb,
+        uint64_t max_ram_mb,
+        uint32_t threads,
+        bool high_priority
+    ) const noexcept {
+        if (handle_ != nullptr) {
+            ::nyzro_job_control_set_resources(
+                handle_,
+                window_mb,
+                max_ram_mb,
+                threads,
+                high_priority ? 1u : 0u
+            );
+        }
+    }
+
+    const ::NyzroJobControl* raw_handle() const noexcept { return handle_; }
+
+private:
+    ::NyzroJobControl* handle_ = nullptr;
+};
+
+class NyzroBufferCodec final {
+public:
+    static std::string detect_gpu_json() {
+        return detail::read_probe_string(
+            [](uint8_t* buf, size_t cap) { return ::nyzro_detect_gpu_json(buf, cap); },
+            "nyzro_detect_gpu_json failed"
+        );
+    }
+
+    static std::vector<uint8_t> compress(
+        const uint8_t* src,
+        size_t len,
+        const std::string& name_hint = "buffer.bin",
+        Profile profile = Profile::Ultra,
+        bool use_gpu = true
+    ) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_compress_buffer(
+            name_hint.empty() ? nullptr : name_hint.c_str(),
+            src,
+            len,
+            static_cast<uint32_t>(profile),
+            use_gpu ? 1u : 0u,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_compress_buffer failed");
+        }
+        return guard.to_vector();
+    }
+
+    static std::vector<uint8_t> decompress(
+        const uint8_t* src,
+        size_t len,
+        bool use_gpu = true
+    ) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_decompress_buffer(
+            src,
+            len,
+            use_gpu ? 1u : 0u,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_decompress_buffer failed");
+        }
+        return guard.to_vector();
+    }
+
+    static std::string profile_json(
+        const uint8_t* src,
+        size_t len,
+        const std::string& name_hint = std::string(),
+        bool use_gpu = true
+    ) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_profile_buffer_json(
+            name_hint.empty() ? nullptr : name_hint.c_str(),
+            src,
+            len,
+            use_gpu ? 1u : 0u,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_profile_buffer_json failed");
+        }
+        return guard.to_string();
+    }
+
+#if NYZRO_CPP_HAS_SPAN
+    static std::vector<uint8_t> compress(
+        std::span<const uint8_t> src,
+        const std::string& name_hint = "buffer.bin",
+        Profile profile = Profile::Ultra,
+        bool use_gpu = true
+    ) {
+        return compress(src.data(), src.size(), name_hint, profile, use_gpu);
+    }
+
+    static std::vector<uint8_t> decompress(
+        std::span<const uint8_t> src,
+        bool use_gpu = true
+    ) {
+        return decompress(src.data(), src.size(), use_gpu);
+    }
+
+    static std::string profile_json(
+        std::span<const uint8_t> src,
+        const std::string& name_hint = std::string(),
+        bool use_gpu = true
+    ) {
+        return profile_json(src.data(), src.size(), name_hint, use_gpu);
+    }
+#endif
+};
+
+class NyzroArchiver final {
+public:
+    static std::string pack(
+        const std::string& inputs_json_array,
+        const std::string& output_nyz,
+        const std::string& options_json = std::string(),
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_pack_controlled(
+            inputs_json_array.c_str(),
+            output_nyz.c_str(),
+            options_json.empty() ? nullptr : options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_pack_controlled failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string unpack(
+        const std::string& archive_nyz,
+        const std::string& output_dir,
+        const std::string& options_json = std::string(),
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_unpack_controlled(
+            archive_nyz.c_str(),
+            output_dir.c_str(),
+            options_json.empty() ? nullptr : options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_unpack_controlled failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string verify(
+        const std::string& archive_nyz,
+        bool repair = false,
+        const std::string& password = std::string(),
+        bool use_gpu = true,
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_verify_controlled(
+            archive_nyz.c_str(),
+            repair ? 1u : 0u,
+            password.empty() ? nullptr : password.c_str(),
+            use_gpu ? 1u : 0u,
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_verify_controlled failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string inspect(
+        const std::string& archive_nyz,
+        const std::string& password = std::string()
+    ) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_inspect_json(
+            archive_nyz.c_str(),
+            password.empty() ? nullptr : password.c_str(),
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_inspect_json failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string convert(
+        const std::string& source_archive,
+        const std::string& output_nyz,
+        const std::string& options_json = std::string(),
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_convert_controlled(
+            source_archive.c_str(),
+            output_nyz.c_str(),
+            options_json.empty() ? nullptr : options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_convert_controlled failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string create_delta_patch(
+        const std::string& old_nyz,
+        const std::string& new_nyz,
+        const std::string& patch_out_nyzd,
+        const std::string& options_json = std::string(),
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_create_delta_patch_controlled(
+            old_nyz.c_str(),
+            new_nyz.c_str(),
+            patch_out_nyzd.c_str(),
+            options_json.empty() ? nullptr : options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_create_delta_patch_controlled failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string apply_delta_patch(
+        const std::string& old_nyz,
+        const std::string& patch_nyzd,
+        const std::string& output_new_nyz,
+        const std::string& options_json = std::string(),
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_apply_delta_patch_controlled(
+            old_nyz.c_str(),
+            patch_nyzd.c_str(),
+            output_new_nyz.c_str(),
+            options_json.empty() ? nullptr : options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_apply_delta_patch_controlled failed");
+        }
+        return guard.to_string();
+    }
+};
+
+class NyzroArchiveMount final {
+public:
+    NyzroArchiveMount() noexcept = default;
+    ~NyzroArchiveMount() noexcept { reset(); }
+
+    NyzroArchiveMount(const NyzroArchiveMount&) = delete;
+    NyzroArchiveMount& operator=(const NyzroArchiveMount&) = delete;
+
+    NyzroArchiveMount(NyzroArchiveMount&& other) noexcept
+        : handle_(std::exchange(other.handle_, nullptr)) {}
+
+    NyzroArchiveMount& operator=(NyzroArchiveMount&& other) noexcept {
+        if (this != &other) {
+            reset();
+            handle_ = std::exchange(other.handle_, nullptr);
+        }
+        return *this;
+    }
+
+    static NyzroArchiveMount mount(
+        const std::string& archive_nyz,
+        const std::string& password = std::string(),
+        bool use_gpu = true,
+        uint32_t cache_mb = 64
+    ) {
+        NyzroArchiveHandle* h = nullptr;
+        const char* pw = password.empty() ? nullptr : password.c_str();
+        const int32_t rc = ::nyzro_mount_archive(
+            archive_nyz.c_str(),
+            pw,
+            use_gpu ? 1u : 0u,
+            cache_mb,
+            &h
+        );
+        if (rc != NYZRO_OK || h == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_mount_archive failed");
+        }
+        return NyzroArchiveMount(h);
+    }
+
+    void reset() noexcept {
+        if (handle_ != nullptr) {
+            ::nyzro_unmount_archive(handle_);
+            handle_ = nullptr;
+        }
+    }
+
+    bool is_open() const noexcept { return handle_ != nullptr; }
+    NyzroArchiveHandle* raw_handle() const noexcept { return handle_; }
+
+    size_t entry_count() const {
+        ensure_open();
+        size_t count = 0;
+        const int32_t rc = ::nyzro_vfs_entry_count(handle_, &count);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_entry_count failed");
+        }
+        return count;
+    }
+
+    std::string entry_path_at(size_t index) const {
+        ensure_open();
+        return detail::read_probe_string(
+            [this, index](uint8_t* buf, size_t cap) {
+                return ::nyzro_vfs_entry_path_at(handle_, index, buf, cap);
+            },
+            "nyzro_vfs_entry_path_at failed"
+        );
+    }
+
+    std::string list_dir(const std::string& dir_prefix = std::string()) const {
+        ensure_open();
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_vfs_list_dir_json(
+            handle_,
+            dir_prefix.empty() ? nullptr : dir_prefix.c_str(),
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_list_dir_json failed");
+        }
+        return guard.to_string();
+    }
+
+    bool contains(const std::string& rel_path) const {
+        ensure_open();
+        uint64_t size = 0;
+        const int32_t rc = ::nyzro_vfs_get_entry_size(handle_, rel_path.c_str(), &size);
+        if (rc == NYZRO_OK) {
+            return true;
+        }
+        if (rc == NYZRO_ERR_ENTRY_NOT_FOUND) {
+            return false;
+        }
+        detail::throw_nyzro_error(rc, "nyzro_vfs_get_entry_size failed");
+    }
+
+    uint64_t entry_size(const std::string& rel_path) const {
+        ensure_open();
+        uint64_t size = 0;
+        const int32_t rc = ::nyzro_vfs_get_entry_size(handle_, rel_path.c_str(), &size);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_get_entry_size failed");
+        }
+        return size;
+    }
+
+    std::string entry_info_json(const std::string& rel_path) const {
+        ensure_open();
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_vfs_entry_info_json(
+            handle_,
+            rel_path.c_str(),
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_entry_info_json failed");
+        }
+        return guard.to_string();
+    }
+
+    size_t read_into(const std::string& rel_path, uint8_t* dst, size_t dst_cap) const {
+        ensure_open();
+        size_t written = 0;
+        const int32_t rc = ::nyzro_vfs_read_entry(
+            handle_,
+            rel_path.c_str(),
+            dst,
+            dst_cap,
+            &written
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_read_entry failed");
+        }
+        return written;
+    }
+
+    size_t read_range(
+        const std::string& rel_path,
+        uint64_t offset,
+        size_t length,
+        uint8_t* dst,
+        size_t dst_cap
+    ) const {
+        ensure_open();
+        size_t written = 0;
+        const int32_t rc = ::nyzro_vfs_read_range(
+            handle_,
+            rel_path.c_str(),
+            offset,
+            length,
+            dst,
+            dst_cap,
+            &written
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_read_range failed");
+        }
+        return written;
+    }
+
+    std::vector<uint8_t> read_range(
+        const std::string& rel_path,
+        uint64_t offset,
+        size_t length
+    ) const {
+        std::vector<uint8_t> out(length);
+        const size_t written = read_range(
+            rel_path,
+            offset,
+            length,
+            out.empty() ? nullptr : out.data(),
+            out.size()
+        );
+        out.resize(written);
+        return out;
+    }
+
+#if NYZRO_CPP_HAS_SPAN
+    size_t read_into(const std::string& rel_path, std::span<uint8_t> dst) const {
+        return read_into(rel_path, dst.data(), dst.size());
+    }
+
+    size_t read_range(
+        const std::string& rel_path,
+        uint64_t offset,
+        std::span<uint8_t> dst
+    ) const {
+        return read_range(rel_path, offset, dst.size(), dst.data(), dst.size());
+    }
+#endif
+
+    std::vector<uint8_t> read(const std::string& rel_path) const {
+        const uint64_t sz = entry_size(rel_path);
+        if (sz > static_cast<uint64_t>((std::numeric_limits<size_t>::max)())) {
+            throw NyzroException(NYZRO_ERR_ZIP_BOMB, std::string(), "Entry exceeds size_t");
+        }
+        std::vector<uint8_t> out(static_cast<size_t>(sz));
+        if (out.empty()) {
+            const size_t written = read_into(rel_path, nullptr, 0);
+            out.resize(written);
+            return out;
+        }
+        const size_t written = read_into(rel_path, out.data(), out.size());
+        out.resize(written);
+        return out;
+    }
+
+private:
+    explicit NyzroArchiveMount(NyzroArchiveHandle* h) noexcept : handle_(h) {}
+
+    void ensure_open() const {
+        if (handle_ == nullptr) {
+            throw NyzroException(NYZRO_ERR_INVALID_ARG, std::string(), "NyzroArchiveMount is closed");
+        }
+    }
+
+    NyzroArchiveHandle* handle_ = nullptr;
+};
+
+} // namespace nyzro

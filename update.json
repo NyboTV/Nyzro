@@ -1,0 +1,12 @@
+{
+  "version": "0.1.0",
+  "release_notes": "Nyzro v0.1.0 initial pre-release (v0.1.0-pre.1): Native Win32/egui Studio (12 languages), Out-of-Core Multi-TB Engine with LiveResourceControls, Windows 11 Explorer Shell Extension, and Zero-Disk Game VFS SDK.",
+  "files": [
+    {
+      "relative_path": "Nyzro-Setup-0.1.0-x64.exe",
+      "size": 55453098,
+      "sha256": "c1e09b0e871da42ff4ebdc1b40387e2dc7f7eb8bd223e7789ec3fc1d0038c444",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.0-pre.1/Nyzro-Setup-0.1.0-x64.exe"
+    }
+  ]
+}
