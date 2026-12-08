@@ -1,10 +1,59 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 414" width="1100" height="414" role="img" aria-label="Silesia Corpus Compression Benchmark">
-  <rect width="1100" height="414" rx="12" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="28" y="36" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">
-    Silesia Corpus Benchmark (202.12 MiB / 12 Files · Lower Archive Size Is Better)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 462" width="1120" height="462" role="img" aria-label="Silesia Corpus Compression Benchmark">
+  <rect width="1120" height="462" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="28" y="36" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18.5" font-weight="700">
+    Silesia Corpus Benchmark (202.12 MiB / 12 Standard Files · Smaller Archive Is Better)
   </text>
-  <text x="28" y="58" fill="#94a3b8" font-family="Segoe UI, Inter, sans-serif" font-size="12">
-    Measured on Intel Core i7-13700F, 32 GiB RAM, RTX 4060, Windows 11 x64 — 100% SHA-256 bit-exact verified
+  <text x="28" y="58" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
+    Universal defaults (--no-calibration) · Intel Core i7-13700F (24T) · 32 GiB RAM · RTX 4060 · Windows 11 x64 · Full SHA-256 verified
   </text>
-  <text x="28" y="106" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Ultra</text><rect x="240" y="91" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="91" width="380.2" height="22" rx="4" fill="#22c55e"/><text x="632.2" y="106" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">45.42 MiB (77.5% saved) · 52.5s pack</text><text x="28" y="148" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Smart</text><rect x="240" y="133" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="133" width="388.0" height="22" rx="4" fill="#38bdf8"/><text x="640.0" y="148" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">46.35 MiB (77.1% saved) · 30.5s pack</text><text x="28" y="190" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Smart (256 MiB RAM)</text><rect x="240" y="175" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="175" width="389.5" height="22" rx="4" fill="#06b6d4"/><text x="641.5" y="190" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">46.53 MiB (77.0% saved) · 66.7s pack</text><text x="28" y="232" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">7z (LZMA2 preset 5 MT)</text><rect x="240" y="217" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="217" width="400.2" height="22" rx="4" fill="#94a3b8"/><text x="652.2" y="232" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">47.81 MiB (76.3% saved) · 48.3s pack</text><text x="28" y="274" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Game VFS (2 MiB)</text><rect x="240" y="259" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="259" width="469.2" height="22" rx="4" fill="#a855f7"/><text x="721.2" y="274" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">56.05 MiB (72.3% saved) · 4.5s pack</text><text x="28" y="316" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Turbo GPU</text><rect x="240" y="301" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="301" width="513.9" height="22" rx="4" fill="#818cf8"/><text x="765.9" y="316" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">61.39 MiB (69.6% saved) · 1.84s pack</text><text x="28" y="358" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">ZIP (Deflate Level 9)</text><rect x="240" y="343" width="540" height="22" rx="4" fill="#1e293b"/><rect x="240" y="343" width="540.0" height="22" rx="4" fill="#64748b"/><text x="792.0" y="358" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">64.51 MiB (68.1% saved) · 14.0s pack</text>
+
+  <!-- Max bar width = 460 px = 68,198,675 B (ZIP) -->
+  <text x="28" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Maximum (-p max)</text>
+  <rect x="276" y="91" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="91" width="309.3" height="22" rx="4" fill="#22C55E"/>
+  <text x="598" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">43.74 MiB (78.36% saved) · 65.89 s · -6.8% vs 7z</text>
+
+  <text x="28" y="144" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Optimal (-p optimal)</text>
+  <rect x="276" y="129" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="129" width="314.5" height="22" rx="4" fill="#3B82F6"/>
+  <text x="603" y="144" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">44.47 MiB (78.00% saved) · 18.02 s (3.16x faster than 7z)</text>
+
+  <text x="28" y="182" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Optimal (256 MiB RAM)</text>
+  <rect x="276" y="167" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="167" width="318.5" height="22" rx="4" fill="#0EA5E9"/>
+  <text x="607" y="182" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">45.04 MiB (77.72% saved) · 41.82 s pack</text>
+
+  <text x="28" y="220" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">7z (bsdtar / liblzma 5.8.3)</text>
+  <rect x="276" y="205" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="205" width="332.0" height="22" rx="4" fill="#94A3B8"/>
+  <text x="620" y="220" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">46.94 MiB (76.78% saved) · 56.92 s pack</text>
+
+  <text x="28" y="258" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">WinRAR RAR5 Best (-m5 -s)</text>
+  <rect x="276" y="243" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="243" width="358.3" height="22" rx="4" fill="#64748B"/>
+  <text x="647" y="258" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">50.66 MiB (74.94% saved) · 4.19 s pack</text>
+
+  <text x="28" y="296" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">WinRAR RAR5 Standard (-m3)</text>
+  <rect x="276" y="281" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="281" width="365.7" height="22" rx="4" fill="#64748B"/>
+  <text x="654" y="296" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">51.71 MiB (74.42% saved) · 2.30 s pack</text>
+
+  <text x="28" y="334" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Game VFS (2 MiB seek)</text>
+  <rect x="276" y="319" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="319" width="399.4" height="22" rx="4" fill="#A855F7"/>
+  <text x="688" y="334" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">56.48 MiB (72.06% saved) · 3.13 s · 289.9 MB/s verify</text>
+
+  <text x="28" y="372" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Fast (-p fast)</text>
+  <rect x="276" y="357" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="357" width="399.7" height="22" rx="4" fill="#06B6D4"/>
+  <text x="688" y="372" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">56.51 MiB (72.04% saved) · 2.57 s (1.96 s w/o verify)</text>
+
+  <text x="28" y="410" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Windows ZIP (bsdtar / zlib)</text>
+  <rect x="276" y="395" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="276" y="395" width="460.0" height="22" rx="4" fill="#475569"/>
+  <text x="748" y="410" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">65.04 MiB (67.82% saved) · 4.84 s pack</text>
+
+  <text x="28" y="446" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">
+    All Nyzro outputs verified bit-exact (nyzro verify -&gt; all_valid=true) with full 2x disk readback enabled by default.
+  </text>
 </svg>

@@ -1,10 +1,49 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 426" width="1100" height="426" role="img" aria-label="Nyzro Throughput and Zero-Disk Game VFS Benchmark">
-  <rect width="1100" height="426" rx="12" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="28" y="36" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">
-    Measured Throughput: Zero-Disk Game VFS, Unpack, SHA-256 Verify &amp; Pack Speed (MB/s)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="1120" height="410" role="img" aria-label="Nyzro Game VFS SDK and Throughput Benchmark">
+  <rect width="1120" height="410" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="28" y="36" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18.5" font-weight="700">
+    Throughput &amp; Zero-Disk Game VFS SDK (Higher MB/s Is Better)
   </text>
-  <text x="28" y="58" fill="#94a3b8" font-family="Segoe UI, Inter, sans-serif" font-size="12">
-    Real wall-clock runs of nyzro.exe &amp; nyzro_sdk.dll on Intel Core i7-13700F + Windows 11 x64 (Higher MB/s Is Better)
+  <text x="28" y="58" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
+    Final release nyzro.exe &amp; nyzro_sdk.dll (--no-calibration) on Silesia Corpus (202.12 MiB) · Windows 11 x64
   </text>
-  <text x="28" y="105" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Game VFS SDK · 8-Thread Warm Read</text><rect x="290" y="91" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="91" width="430.0" height="20" rx="4" fill="#c084fc"/><text x="730.0" y="105" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">1,404.1 MB/s · <tspan fill="#94a3b8" font-weight="400">6.1 ms mount · 0 disk writes</tspan></text><text x="28" y="143" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Turbo GPU · Verify Speed</text><rect x="290" y="129" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="129" width="94.1" height="20" rx="4" fill="#38bdf8"/><text x="394.1" y="143" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">307.2 MB/s · <tspan fill="#94a3b8" font-weight="400">Zstd-L3 + SHA-256</tspan></text><text x="28" y="181" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Turbo GPU · Unpack Speed</text><rect x="290" y="167" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="167" width="78.7" height="20" rx="4" fill="#06b6d4"/><text x="378.7" y="181" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">257.1 MB/s · <tspan fill="#94a3b8" font-weight="400">Real disk extract + SHA-256</tspan></text><text x="28" y="219" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Game VFS · Verify Speed</text><rect x="290" y="205" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="205" width="79.9" height="20" rx="4" fill="#a855f7"/><text x="379.9" y="219" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">260.7 MB/s · <tspan fill="#94a3b8" font-weight="400">2 MiB micro-solid + Order-1 rANS</tspan></text><text x="28" y="257" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Game VFS SDK · Cold Single-Thread</text><rect x="290" y="243" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="243" width="68.9" height="20" rx="4" fill="#818cf8"/><text x="368.9" y="257" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">224.8 MB/s · <tspan fill="#94a3b8" font-weight="400">Cold first pass over Silesia</tspan></text><text x="28" y="295" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Game VFS · Unpack Speed</text><rect x="290" y="281" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="281" width="63.1" height="20" rx="4" fill="#22c55e"/><text x="363.1" y="295" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">205.9 MB/s · <tspan fill="#94a3b8" font-weight="400">Real disk extract + SHA-256</tspan></text><text x="28" y="333" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">1.30 GiB 7z -&gt; .nzo Verify Speed</text><rect x="290" y="319" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="319" width="34.8" height="20" rx="4" fill="#4ade80"/><text x="334.8" y="333" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">113.6 MB/s · <tspan fill="#94a3b8" font-weight="400">206.4 MiB vs 226.8 MiB .7z (-9.0%)</tspan></text><text x="28" y="371" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Turbo GPU · Pack Speed</text><rect x="290" y="357" width="430" height="20" rx="4" fill="#1e293b"/><rect x="290" y="357" width="33.7" height="20" rx="4" fill="#f59e0b"/><text x="333.7" y="371" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">110.0 MB/s · <tspan fill="#94a3b8" font-weight="400">GPU/SIMD + parallel Zstd</tspan></text>
+
+  <!-- Max bar width = 460 px = 1,256.6 MB/s -->
+  <text x="28" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Game VFS SDK · 8-Thread Warm Read</text>
+  <rect x="296" y="91" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="296" y="91" width="460.0" height="22" rx="4" fill="#A855F7"/>
+  <text x="768" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">1,256.6 MB/s · 7.49 ms mount · 0 disk writes</text>
+
+  <text x="28" y="146" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Game VFS · Verify Speed</text>
+  <rect x="296" y="131" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="296" y="131" width="106.1" height="22" rx="4" fill="#C084FC"/>
+  <text x="414" y="146" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">289.9 MB/s · 2 MiB micro-solid + Order-1 rANS</text>
+
+  <text x="28" y="186" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Fast · Verify Speed (Full 2x)</text>
+  <rect x="296" y="171" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="296" y="171" width="101.6" height="22" rx="4" fill="#06B6D4"/>
+  <text x="410" y="186" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">277.6 MB/s · 0.728 s SHA-256 stream check</text>
+
+  <text x="28" y="226" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Fast · Unpack to Disk</text>
+  <rect x="296" y="211" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="296" y="211" width="88.1" height="22" rx="4" fill="#22D3EE"/>
+  <text x="396" y="226" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">240.6 MB/s · 0.84 s full disk extract + verify</text>
+
+  <text x="28" y="266" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Game VFS SDK · Cold 1-Thread Read</text>
+  <rect x="296" y="251" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="296" y="251" width="86.3" height="22" rx="4" fill="#3B82F6"/>
+  <text x="394" y="266" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">235.7 MB/s · 857.6 ms cold pass across Silesia</text>
+
+  <text x="28" y="306" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Game VFS · Unpack to Disk</text>
+  <rect x="296" y="291" width="460" height="22" rx="4" fill="#1E293B"/>
+  <rect x="296" y="291" width="81.3" height="22" rx="4" fill="#22C55E"/>
+  <text x="389" y="306" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">222.1 MB/s · 0.91 s full disk extract + verify</text>
+
+  <!-- Bottom Highlights Strip -->
+  <rect x="28" y="338" width="522" height="52" rx="6" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="44" y="361" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Configurable Write Verification (Fast on Silesia):</text>
+  <text x="44" y="379" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">Skip: 1.96 s · RAM Check (1x): 2.08 s · Full Disk Readback (2x Default): 2.57 s</text>
+
+  <rect x="568" y="338" width="524" height="52" rx="6" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="584" y="361" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Bounded Out-of-Core RAM Scaling (Optimal on Silesia):</text>
+  <text x="584" y="379" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">Auto RAM: 44.47 MiB (18.02 s) · --max-ram-mb 256: 45.04 MiB (41.82 s, valid=true)</text>
 </svg>

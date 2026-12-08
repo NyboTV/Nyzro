@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK (`v0.1.0`)
+# Nyzro Developer & Game Engine SDK (`v0.1.1`)
 
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**  
 > **Commercial Licensing (`Indie` / `Studio` / `Enterprise`):** `info@nyeo.eu` · <https://nyeo.eu>  
@@ -11,7 +11,7 @@
 The **Nyzro SDK** (`nyzro_sdk.dll` on Windows / `libnyzro_sdk.so` on Linux & SteamOS / `libnyzro_sdk.dylib` on macOS) exposes the full `nyzro-core` engine over a panic-safe C-ABI with zero external runtime DLL dependencies:
 
 - **Zero-Disk Game VFS (`NyzroArchiveMount`):** Lock-free positioned I/O (`seek_read` / `read_at`), single-flight solid stream decompression, byte-range streaming (`nyzro_vfs_read_range`) for multi-GB/TB assets and `.safetensors` weights, O(1) index/directory browsing (`nyzro_vfs_entry_path_at`, `nyzro_vfs_list_dir_json`).
-- **`GameVfs` Fast-Seek Profile (`NYZRO_PROFILE_GAME_VFS = 3`):** `2 MiB` micro-solid blocks with folder locality and fast-decode `Zstd` / 4-way SIMD `Order-1 Context-rANS + RLE0` (`> 1.5–3.5 GB/s` decode throughput).
+- **`GameVfs` Fast-Seek Profile (`-p game-vfs` / `NYZRO_PROFILE_GAME_VFS = 3`):** `2 MiB` micro-solid blocks with folder locality and fast-decode `Zstd` / 4-way SIMD `Order-1 Context-rANS + RLE0` (`7.49 ms` mount, `235.7 MB/s` cold single-thread read, and `1,256.6 MB/s` warm 8-thread concurrent read throughput on Silesia).
 - **Binary Delta Patching (`.nyzd` / `NYZD`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` reuse unchanged SHA-256 chunks directly from `old.nzo` with atomic write and full target SHA-256 verification.
 - **Live Job Control (`NyzroJobControl`):** Thread-safe cancel, pause/resume, and dynamic resource throttling (`window_mb`, `max_ram_mb`, `threads`, `high_priority`).
 - **In-Memory Buffer & AI Tensor Compression (`NYZB`):** GPU-accelerated (`wgpu` Vulkan/DX12) and bit-exact CPU compression for BF16/FP16/FP32 tensors and generic buffers.
@@ -22,7 +22,7 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows / `libnyzro_sdk.so` on Linux & Ste
 ## Bundle Layout
 
 ```text
-Nyzro-SDK-v0.1.0/
+Nyzro-SDK-v0.1.1/
   bin/win-x64/nyzro_sdk.dll
   lib/win-x64/nyzro_sdk.lib
   include/nyzro_sdk.h
@@ -45,7 +45,7 @@ Nyzro-SDK-v0.1.0/
 ### 1. CMake (C / C++17 / Unreal Engine)
 
 ```cmake
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.0/cmake")
+list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.1/cmake")
 find_package(NyzroSDK REQUIRED)
 target_link_libraries(my_game PRIVATE Nyzro::SDK)
 ```

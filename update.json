@@ -1,12 +1,12 @@
 {
-  "version": "0.1.0",
-  "release_notes": "Nyzro v0.1.0 pre-release (v0.1.0-pre.1): Native .nzo format, multi-threaded LZMA2 & async foreign-archive conversion, fixed Active Solid Buckets & ETA smoothing, Native Win32/egui Studio (12 languages), Windows 11 Explorer Shell Extension, and Zero-Disk Game VFS SDK.",
+  "version": "0.1.1",
+  "release_notes": "Nyzro v0.1.1: Universal multi-core engine scaling, Maximum profile LZMA2 retention fix, Nyzro Studio Explorer overhaul & 1-click Hardware Calibration, configurable write verification (Skip / RAM 1x / Full 2x), refreshed benchmark showcase charts & README, and updated Zero-Disk Game VFS SDK.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.0-x64.exe",
-      "size": 55730114,
-      "sha256": "eab799963f2ebdd3b50f54ef40dd2dd4e0923ae5078d0abf9ec2013fc9a07363",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.0-pre.1/Nyzro-Setup-0.1.0-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.1-x64.exe",
+      "size": 56535395,
+      "sha256": "0a6d3c59d6b5ef9a7e60447c17f15c0eb120ffce422a72f6ca6a1b7cb3c137cb",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.1/Nyzro-Setup-0.1.1-x64.exe"
     }
   ]
 }

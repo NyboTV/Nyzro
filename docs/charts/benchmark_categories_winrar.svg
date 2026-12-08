@@ -1,14 +1,96 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 476" width="920" height="476" role="img" aria-label="Nyzro Ultra vs WinRAR RAR5 Best Category Comparison">
-  <rect width="920" height="476" rx="12" fill="#0b1120" stroke="#1e293b" stroke-width="1.5"/>
-  <text x="28" y="36" fill="#f8fafc" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">
-    93-File Multi-Domain Corpus: Space Saved by Data Type (Higher % Is Better)
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="Nyzro Real-World Multi-Workload Comparison">
+  <rect width="1120" height="440" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
+  <text x="28" y="36" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18.5" font-weight="700">
+    Real-World Benchmarks: Executables, Multi-Domain Corpus &amp; Direct Foreign Convert
   </text>
-  <text x="28" y="57" fill="#94a3b8" font-family="Segoe UI, Inter, sans-serif" font-size="12">
-    Combined Total: Nyzro Ultra 465,227 B (74.40% saved) vs WinRAR Best -m5 -s 537,487 B (70.42% saved) · 13.4% smaller overall
+  <text x="28" y="58" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
+    Lower archive size is better · Universal defaults (--no-calibration) · Every output verified bit-exact (SHA-256 all_valid=true)
   </text>
-  <rect x="28" y="68" width="12" height="10" rx="2" fill="#38bdf8"/>
-  <text x="46" y="77" fill="#cbd5e1" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Nyzro Ultra</text>
-  <rect x="138" y="68" width="12" height="10" rx="2" fill="#64748b"/>
-  <text x="156" y="77" fill="#cbd5e1" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">WinRAR RAR5 Best (-m5 -s)</text>
-  <text x="28" y="110" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">ARCHIVE</text><rect x="180" y="94" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="94" width="194.4" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="107" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="107" width="200.3" height="10" rx="2" fill="#64748b"/><text x="514" y="108" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 60.8% vs WinRAR 62.6%  </text><text x="715" y="108" fill="#f59e0b" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">-4.9% vs WinRAR</text><text x="28" y="144" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">AUDIO</text><rect x="180" y="128" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="128" width="127.1" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="141" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="141" width="116.2" height="10" rx="2" fill="#64748b"/><text x="514" y="142" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 39.7% vs WinRAR 36.3%  </text><text x="715" y="142" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+5.3% vs WinRAR</text><text x="28" y="178" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">DB</text><rect x="180" y="162" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="162" width="296.2" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="175" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="175" width="292.0" height="10" rx="2" fill="#64748b"/><text x="514" y="176" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 92.6% vs WinRAR 91.3%  </text><text x="715" y="176" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+14.9% vs WinRAR</text><text x="28" y="212" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">DOCS</text><rect x="180" y="196" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="196" width="273.4" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="209" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="209" width="254.8" height="10" rx="2" fill="#64748b"/><text x="514" y="210" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 85.4% vs WinRAR 79.6%  </text><text x="715" y="210" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+28.6% vs WinRAR</text><text x="28" y="246" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">EDGE</text><rect x="180" y="230" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="230" width="198.5" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="243" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="243" width="173.7" height="10" rx="2" fill="#64748b"/><text x="514" y="244" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 62.0% vs WinRAR 54.3%  </text><text x="715" y="244" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+16.9% vs WinRAR</text><text x="28" y="280" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">EXEC</text><rect x="180" y="264" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="264" width="267.4" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="277" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="277" width="266.3" height="10" rx="2" fill="#64748b"/><text x="514" y="278" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 83.6% vs WinRAR 83.2%  </text><text x="715" y="278" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+2.1% vs WinRAR</text><text x="28" y="314" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">LOGS</text><rect x="180" y="298" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="298" width="311.6" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="311" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="311" width="305.9" height="10" rx="2" fill="#64748b"/><text x="514" y="312" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 97.4% vs WinRAR 95.6%  </text><text x="715" y="312" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+40.4% vs WinRAR</text><text x="28" y="348" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">MEDIA</text><rect x="180" y="332" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="332" width="173.3" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="345" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="345" width="131.7" height="10" rx="2" fill="#64748b"/><text x="514" y="346" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 54.2% vs WinRAR 41.2%  </text><text x="715" y="346" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+22.1% vs WinRAR</text><text x="28" y="382" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">ML</text><rect x="180" y="366" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="366" width="124.4" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="379" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="379" width="93.1" height="10" rx="2" fill="#64748b"/><text x="514" y="380" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 38.9% vs WinRAR 29.1%  </text><text x="715" y="380" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+13.8% vs WinRAR</text><text x="28" y="416" fill="#e2e8f0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">UNKNOWN</text><rect x="180" y="400" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="400" width="223.8" height="10" rx="2" fill="#38bdf8"/><rect x="180" y="413" width="320" height="10" rx="2" fill="#1e293b"/><rect x="180" y="413" width="222.8" height="10" rx="2" fill="#64748b"/><text x="514" y="414" fill="#f1f5f9" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro 70.0% vs WinRAR 69.6%  </text><text x="715" y="414" fill="#4ade80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">+1.1% vs WinRAR</text>
+
+  <!-- Card 1: rust-lld.exe -->
+  <rect x="28" y="78" width="524" height="164" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="44" y="102" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">rust-lld.exe Native Binary (208.37 MiB)</text>
+  <text x="44" y="128" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Max</text>
+  <rect x="190" y="116" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="116" width="131.9" height="14" rx="3" fill="#22C55E"/>
+  <text x="410" y="128" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">32.11 MiB (54.4s)</text>
+
+  <text x="44" y="152" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal</text>
+  <rect x="190" y="140" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="140" width="135.9" height="14" rx="3" fill="#3B82F6"/>
+  <text x="410" y="152" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">33.08 MiB (18.8s)</text>
+
+  <text x="44" y="176" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">7z (liblzma)</text>
+  <rect x="190" y="164" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="164" width="145.9" height="14" rx="3" fill="#94A3B8"/>
+  <text x="410" y="176" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">35.51 MiB (51.3s)</text>
+
+  <text x="44" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m5 -s</text>
+  <rect x="190" y="188" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="188" width="160.1" height="14" rx="3" fill="#64748B"/>
+  <text x="410" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">38.97 MiB (4.5s)</text>
+
+  <text x="44" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Windows ZIP</text>
+  <rect x="190" y="212" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="212" width="210.0" height="14" rx="3" fill="#475569"/>
+  <text x="410" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">51.12 MiB (3.9s)</text>
+
+  <!-- Card 2: 93-File Multi-Domain Corpus -->
+  <rect x="568" y="78" width="524" height="164" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="584" y="102" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">93-File Multi-Domain Corpus (1.73 MiB Mixed)</text>
+  <text x="584" y="128" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Max</text>
+  <rect x="730" y="116" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="116" width="173.1" height="14" rx="3" fill="#22C55E"/>
+  <text x="950" y="128" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">464,822 B (-13.5%)</text>
+
+  <text x="584" y="152" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal</text>
+  <rect x="730" y="140" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="140" width="174.7" height="14" rx="3" fill="#3B82F6"/>
+  <text x="950" y="152" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">469,145 B (-12.7%)</text>
+
+  <text x="584" y="176" fill="#C084FC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Game VFS</text>
+  <rect x="730" y="164" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="164" width="188.9" height="14" rx="3" fill="#A855F7"/>
+  <text x="950" y="176" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12">507,318 B (-5.6%)</text>
+
+  <text x="584" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m5 -s</text>
+  <rect x="730" y="188" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="188" width="200.2" height="14" rx="3" fill="#64748B"/>
+  <text x="950" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">537,487 B (base)</text>
+
+  <text x="584" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m3</text>
+  <rect x="730" y="212" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="212" width="210.0" height="14" rx="3" fill="#475569"/>
+  <text x="950" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">563,894 B (+4.9%)</text>
+
+  <!-- Card 3: Direct Foreign Archive Convert -->
+  <rect x="28" y="258" width="692" height="156" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="44" y="284" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">
+    Direct Foreign Convert (Zero %TEMP% Staging · Re-Compressed Game Images)
+  </text>
+
+  <text x="44" y="314" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Source .zip (1.20 GiB raw)</text>
+  <rect x="240" y="301" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="301" width="260.0" height="15" rx="3" fill="#64748B"/>
+  <text x="512" y="313" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">1,030.18 MiB (.zip)</text>
+
+  <text x="44" y="338" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal Convert</text>
+  <rect x="240" y="325" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="325" width="225.5" height="15" rx="3" fill="#3B82F6"/>
+  <text x="512" y="337" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">893.46 MiB (-13.27%) · 51.33 s</text>
+
+  <text x="44" y="368" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Source .7z Solid (884 MiB raw)</text>
+  <rect x="240" y="355" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="355" width="210.0" height="15" rx="3" fill="#64748B"/>
+  <text x="512" y="367" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">583.60 MiB (.7z solid)</text>
+
+  <text x="44" y="392" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal Convert</text>
+  <rect x="240" y="379" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="379" width="204.4" height="15" rx="3" fill="#3B82F6"/>
+  <text x="512" y="391" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">568.01 MiB (-2.67% vs .7z) · 59.45 s</text>
+
+  <!-- Card 4: Precompressed Media Bypass -->
+  <rect x="736" y="258" width="356" height="156" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
+  <text x="752" y="284" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">
+    Precompressed Media Bypass (117.6 MiB .mp4)
+  </text>
+  <text x="752" y="314" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Fast (-p fast)</text>
+  <rect x="896" y="302" width="120" height="14" rx="3" fill="#1E293B"/><rect x="896" y="302" width="35.5" height="14" rx="3" fill="#06B6D4"/>
+  <text x="1024" y="313" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">0.81 s</text>
+
+  <text x="752" y="344" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Windows ZIP</text>
+  <rect x="896" y="332" width="120" height="14" rx="3" fill="#1E293B"/><rect x="896" y="332" width="95.9" height="14" rx="3" fill="#64748B"/>
+  <text x="1024" y="343" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">2.19 s</text>
+
+  <text x="752" y="374" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m5 -s</text>
+  <rect x="896" y="362" width="120" height="14" rx="3" fill="#1E293B"/><rect x="896" y="362" width="120.0" height="14" rx="3" fill="#475569"/>
+  <text x="1024" y="373" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">2.74 s</text>
+
+  <text x="752" y="400" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">3.4x faster media pass w/ full SHA-256</text>
 </svg>

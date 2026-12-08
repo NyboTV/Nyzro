@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 260" width="1200" height="260" role="img" aria-label="Nyzro Light Mode Banner">
+  <defs>
+    <pattern id="gridLight" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#E2E8F0" stroke-width="0.75" opacity="0.7"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="260" rx="10" fill="#FFFFFF" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="1" y="1" width="1198" height="258" rx="9" fill="url(#gridLight)"/>
+  <rect x="0" y="0" width="1200" height="4" rx="2" fill="#2563EB"/>
+
+  <!-- Geometric Nyzro Mark -->
+  <g transform="translate(150, 62)">
+    <rect x="0" y="0" width="136" height="136" rx="14" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+    <polygon points="34,104 34,32 54,32 82,76 82,32 102,32 102,104 82,104 54,60 54,104" fill="#2563EB"/>
+    <polygon points="82,32 102,32 102,52" fill="#0891B2"/>
+    <rect x="34" y="96" width="20" height="8" rx="1" fill="#0891B2"/>
+  </g>
+
+  <!-- Wordmark & Tagline -->
+  <text x="322" y="122" fill="#0F172A" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="8">NYZRO</text>
+  <rect x="614" y="84" width="78" height="28" rx="5" fill="#EFF6FF" stroke="#2563EB" stroke-width="1"/>
+  <text x="653" y="103" text-anchor="middle" fill="#1D4ED8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14" font-weight="700">v0.1.1</text>
+
+  <text x="324" y="160" fill="#334155" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18" font-weight="500">
+    Bit-Exact Lossless Archiver  ·  Direct Archive Converter  ·  Zero-Disk Game VFS SDK
+  </text>
+  <text x="324" y="190" fill="#64748B" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13.5" font-weight="400">
+    Pure Rust  ·  WGSL GPU Compute + CPU SIMD  ·  12 Semantic Solid Buckets  ·  Verify-on-Write SHA-256
+  </text>
+</svg>
