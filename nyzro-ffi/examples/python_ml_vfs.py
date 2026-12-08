@@ -27,22 +27,22 @@ def main() -> None:
         (src_v1 / "weights.safetensors").write_bytes(shared + b"V1")
         (src_v2 / "weights.safetensors").write_bytes(shared + b"V2")
 
-        nyz_v1 = root / "build_v1.nyz"
-        nyz_v2 = root / "build_v2.nyz"
+        nzo_v1 = root / "build_v1.nzo"
+        nzo_v2 = root / "build_v2.nzo"
         patch = root / "update.nyzd"
-        nyz_patched = root / "build_v2_patched.nyz"
+        nzo_patched = root / "build_v2_patched.nzo"
 
-        sdk.pack_ex([src_v1], nyz_v1, profile="game_vfs", use_gpu=False)
-        sdk.pack_ex([src_v2], nyz_v2, profile="game_vfs", use_gpu=False)
+        sdk.pack_ex([src_v1], nzo_v1, profile="game_vfs", use_gpu=False)
+        sdk.pack_ex([src_v2], nzo_v2, profile="game_vfs", use_gpu=False)
 
-        with sdk.mount(nyz_v2, cache_mb=32) as m:
+        with sdk.mount(nzo_v2, cache_mb=32) as m:
             with m.open_stream("weights.safetensors") as stream:
                 stream.seek(-2, 2)
                 assert stream.read(2) == b"V2"
 
-        sdk.create_delta_patch(nyz_v1, nyz_v2, patch)
-        sdk.apply_delta_patch(nyz_v1, patch, nyz_patched)
-        assert sdk.verify(nyz_patched, use_gpu=False)
+        sdk.create_delta_patch(nzo_v1, nzo_v2, patch)
+        sdk.apply_delta_patch(nzo_v1, patch, nzo_patched)
+        assert sdk.verify(nzo_patched, use_gpu=False)
         print("Python VFS stream + delta patch example completed.")
 
 

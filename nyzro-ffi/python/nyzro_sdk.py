@@ -9,7 +9,7 @@ Free strictly for local developer evaluation and prototyping ONLY (zero redistri
 Shipping, bundling, or running nyzro_sdk.dll / libnyzro_sdk.so in any video game, commercial
 application, AI/ML production pipeline, or enterprise server requires a paid Nyzro Commercial SDK License.
 
-Provides lossless GPU/CPU buffer, AI tensor, unknown-data profiling, .nyz archive operations,
+Provides lossless GPU/CPU buffer, AI tensor, unknown-data profiling, .nzo archive operations,
 zero-disk VFS range streaming (RawIOBase), .nyzd delta patching, live job control, and offline
 Ed25519 license management.
 """
@@ -328,6 +328,18 @@ class NyzroSDK:
         ]
         self._lib.nyzro_verify_controlled.restype = ctypes.c_int32
 
+        if hasattr(self._lib, "nyzro_convert_to_nzo"):
+            self._lib.nyzro_convert_to_nzo.argtypes = [
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                ctypes.c_char_p,
+                NYZRO_PROGRESS_CB,
+                ctypes.c_void_p,
+                ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+                ctypes.POINTER(ctypes.c_size_t),
+            ]
+            self._lib.nyzro_convert_to_nzo.restype = ctypes.c_int32
+
         self._lib.nyzro_convert_to_nyz.argtypes = [
             ctypes.c_char_p,
             ctypes.c_char_p,
@@ -631,13 +643,13 @@ class NyzroSDK:
     def pack(
         self,
         input_path: Union[str, os.PathLike[str]],
-        output_nyz: Union[str, os.PathLike[str]],
+        output_nzo: Union[str, os.PathLike[str]],
         profile: int = PROFILE_ULTRA,
         use_gpu: bool = True,
     ) -> None:
         rc = self._lib.nyzro_pack_path(
             os.fspath(input_path).encode("utf-8"),
-            os.fspath(output_nyz).encode("utf-8"),
+            os.fspath(output_nzo).encode("utf-8"),
             profile,
             1 if use_gpu else 0,
         )
@@ -646,12 +658,12 @@ class NyzroSDK:
 
     def unpack(
         self,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         output_dir: Union[str, os.PathLike[str]],
         use_gpu: bool = True,
     ) -> None:
         rc = self._lib.nyzro_unpack_path(
-            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(archive_nzo).encode("utf-8"),
             os.fspath(output_dir).encode("utf-8"),
             1 if use_gpu else 0,
         )
@@ -660,12 +672,12 @@ class NyzroSDK:
 
     def verify(
         self,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         use_gpu: bool = True,
     ) -> bool:
         return (
             self._lib.nyzro_verify_path(
-                os.fspath(archive_nyz).encode("utf-8"),
+                os.fspath(archive_nzo).encode("utf-8"),
                 1 if use_gpu else 0,
             )
             == 0
@@ -673,13 +685,13 @@ class NyzroSDK:
 
     def inspect(
         self,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         password: Optional[str] = None,
     ) -> dict[str, Any]:
         out_ptr = ctypes.POINTER(ctypes.c_uint8)()
         out_len = ctypes.c_size_t(0)
         rc = self._lib.nyzro_inspect_json(
-            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(archive_nzo).encode("utf-8"),
             password.encode("utf-8") if password is not None else None,
             ctypes.byref(out_ptr),
             ctypes.byref(out_len),
@@ -693,7 +705,7 @@ class NyzroSDK:
     def pack_ex(
         self,
         inputs: Union[Sequence[Union[str, os.PathLike[str]]], str, os.PathLike[str]],
-        output_nyz: Union[str, os.PathLike[str]],
+        output_nzo: Union[str, os.PathLike[str]],
         *,
         profile: str = "ultra",
         use_gpu: bool = True,
@@ -744,7 +756,7 @@ class NyzroSDK:
         ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
         rc = self._lib.nyzro_pack_controlled(
             json.dumps(input_list).encode("utf-8"),
-            os.fspath(output_nyz).encode("utf-8"),
+            os.fspath(output_nzo).encode("utf-8"),
             json.dumps(opts).encode("utf-8"),
             ctrl_ptr,
             cb_ref,
@@ -760,7 +772,7 @@ class NyzroSDK:
 
     def unpack_ex(
         self,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         output_dir: Union[str, os.PathLike[str]],
         *,
         use_gpu: bool = True,
@@ -793,7 +805,7 @@ class NyzroSDK:
         out_len = ctypes.c_size_t(0)
         ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
         rc = self._lib.nyzro_unpack_controlled(
-            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(archive_nzo).encode("utf-8"),
             os.fspath(output_dir).encode("utf-8"),
             json.dumps(opts).encode("utf-8"),
             ctrl_ptr,
@@ -810,7 +822,7 @@ class NyzroSDK:
 
     def verify_ex(
         self,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         *,
         repair: bool = False,
         password: Optional[str] = None,
@@ -823,7 +835,7 @@ class NyzroSDK:
         out_len = ctypes.c_size_t(0)
         ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
         rc = self._lib.nyzro_verify_controlled(
-            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(archive_nzo).encode("utf-8"),
             1 if repair else 0,
             password.encode("utf-8") if password is not None else None,
             1 if use_gpu else 0,
@@ -839,10 +851,10 @@ class NyzroSDK:
             self._raise_error(rc, "Nyzro SDK verify_ex failed")
         return self._consume_json(out_ptr, out_len)
 
-    def convert_to_nyz(
+    def convert_to_nzo(
         self,
         source_archive: Union[str, os.PathLike[str]],
-        output_nyz: Union[str, os.PathLike[str]],
+        output_nzo: Union[str, os.PathLike[str]],
         *,
         profile: str = "ultra",
         use_gpu: bool = True,
@@ -889,7 +901,7 @@ class NyzroSDK:
         ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
         rc = self._lib.nyzro_convert_controlled(
             os.fspath(source_archive).encode("utf-8"),
-            os.fspath(output_nyz).encode("utf-8"),
+            os.fspath(output_nzo).encode("utf-8"),
             json.dumps(opts).encode("utf-8"),
             ctrl_ptr,
             cb_ref,
@@ -900,13 +912,22 @@ class NyzroSDK:
         if rc != 0:
             if out_ptr:
                 self._lib.nyzro_free_buffer(out_ptr, out_len.value)
-            self._raise_error(rc, "Nyzro SDK convert_to_nyz failed")
+            self._raise_error(rc, "Nyzro SDK convert_to_nzo failed")
         return self._consume_json(out_ptr, out_len)
+
+    def convert_to_nyz(
+        self,
+        source_archive: Union[str, os.PathLike[str]],
+        output_nyz: Union[str, os.PathLike[str]],
+        **kwargs: Any,
+    ) -> dict[str, Any]:
+        """Legacy alias for convert_to_nzo."""
+        return self.convert_to_nzo(source_archive, output_nyz, **kwargs)
 
     def create_delta_patch(
         self,
-        old_nyz: Union[str, os.PathLike[str]],
-        new_nyz: Union[str, os.PathLike[str]],
+        old_nzo: Union[str, os.PathLike[str]],
+        new_nzo: Union[str, os.PathLike[str]],
         patch_out_nyzd: Union[str, os.PathLike[str]],
         *,
         password: Optional[str] = None,
@@ -921,8 +942,8 @@ class NyzroSDK:
         out_len = ctypes.c_size_t(0)
         ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
         rc = self._lib.nyzro_create_delta_patch_controlled(
-            os.fspath(old_nyz).encode("utf-8"),
-            os.fspath(new_nyz).encode("utf-8"),
+            os.fspath(old_nzo).encode("utf-8"),
+            os.fspath(new_nzo).encode("utf-8"),
             os.fspath(patch_out_nyzd).encode("utf-8"),
             json.dumps(opts).encode("utf-8") if opts else None,
             ctrl_ptr,
@@ -939,9 +960,9 @@ class NyzroSDK:
 
     def apply_delta_patch(
         self,
-        old_nyz: Union[str, os.PathLike[str]],
+        old_nzo: Union[str, os.PathLike[str]],
         patch_nyzd: Union[str, os.PathLike[str]],
-        output_new_nyz: Union[str, os.PathLike[str]],
+        output_new_nzo: Union[str, os.PathLike[str]],
         *,
         password: Optional[str] = None,
         job_control: Optional[NyzroJobControl] = None,
@@ -955,9 +976,9 @@ class NyzroSDK:
         out_len = ctypes.c_size_t(0)
         ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
         rc = self._lib.nyzro_apply_delta_patch_controlled(
-            os.fspath(old_nyz).encode("utf-8"),
+            os.fspath(old_nzo).encode("utf-8"),
             os.fspath(patch_nyzd).encode("utf-8"),
-            os.fspath(output_new_nyz).encode("utf-8"),
+            os.fspath(output_new_nzo).encode("utf-8"),
             json.dumps(opts).encode("utf-8") if opts else None,
             ctrl_ptr,
             cb_ref,
@@ -973,7 +994,7 @@ class NyzroSDK:
 
     def mount(
         self,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         *,
         password: Optional[str] = None,
         use_gpu: bool = True,
@@ -981,7 +1002,7 @@ class NyzroSDK:
     ) -> "NyzroVfsMount":
         return NyzroVfsMount(
             self,
-            archive_nyz,
+            archive_nzo,
             password=password,
             use_gpu=use_gpu,
             cache_mb=cache_mb,
@@ -1065,12 +1086,12 @@ class NyzroEntryStream(io.RawIOBase):
 
 
 class NyzroVfsMount:
-    """Context-managed zero-disk VFS mount for .nyz archives."""
+    """Context-managed zero-disk VFS mount for .nzo (and legacy .nyz / .vtx) archives."""
 
     def __init__(
         self,
         sdk: NyzroSDK,
-        archive_nyz: Union[str, os.PathLike[str]],
+        archive_nzo: Union[str, os.PathLike[str]],
         *,
         password: Optional[str] = None,
         use_gpu: bool = True,
@@ -1079,7 +1100,7 @@ class NyzroVfsMount:
         self._sdk = sdk
         self._handle = ctypes.c_void_p()
         rc = sdk._lib.nyzro_mount_archive(
-            os.fspath(archive_nyz).encode("utf-8"),
+            os.fspath(archive_nzo).encode("utf-8"),
             password.encode("utf-8") if password is not None else None,
             1 if use_gpu else 0,
             int(cache_mb),

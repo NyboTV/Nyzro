@@ -12,7 +12,7 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows / `libnyzro_sdk.so` on Linux & Ste
 
 - **Zero-Disk Game VFS (`NyzroArchiveMount`):** Lock-free positioned I/O (`seek_read` / `read_at`), single-flight solid stream decompression, byte-range streaming (`nyzro_vfs_read_range`) for multi-GB/TB assets and `.safetensors` weights, O(1) index/directory browsing (`nyzro_vfs_entry_path_at`, `nyzro_vfs_list_dir_json`).
 - **`GameVfs` Fast-Seek Profile (`NYZRO_PROFILE_GAME_VFS = 3`):** `2 MiB` micro-solid blocks with folder locality and fast-decode `Zstd` / 4-way SIMD `Order-1 Context-rANS + RLE0` (`> 1.5–3.5 GB/s` decode throughput).
-- **Binary Delta Patching (`.nyzd` / `NYZD`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` reuse unchanged SHA-256 chunks directly from `old.nyz` with atomic write and full target SHA-256 verification.
+- **Binary Delta Patching (`.nyzd` / `NYZD`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` reuse unchanged SHA-256 chunks directly from `old.nzo` with atomic write and full target SHA-256 verification.
 - **Live Job Control (`NyzroJobControl`):** Thread-safe cancel, pause/resume, and dynamic resource throttling (`window_mb`, `max_ram_mb`, `threads`, `high_priority`).
 - **In-Memory Buffer & AI Tensor Compression (`NYZB`):** GPU-accelerated (`wgpu` Vulkan/DX12) and bit-exact CPU compression for BF16/FP16/FP32 tensors and generic buffers.
 - **Offline Ed25519 Commercial Licensing (`NYZLIC-1`):** 100% offline cryptographic verification with zero network calls.
@@ -55,7 +55,7 @@ target_link_libraries(my_game PRIVATE Nyzro::SDK)
 
 int main() {
     nyzro::NyzroLicense::set_license_key("NYZLIC-1.<payload>.<sig>"); // optional in local dev
-    auto mount = nyzro::NyzroArchiveMount::mount("game_assets.nyz", "", true, 128);
+    auto mount = nyzro::NyzroArchiveMount::mount("game_assets.nzo", "", true, 128);
     auto header = mount.read_range("levels/level01.pak", 0, 4096);
     return 0;
 }
@@ -69,7 +69,7 @@ Drop `nyzro_sdk.dll` into `Plugins/x86_64/` (Unity) or next to your executable (
 using Nyeo.Nyzro;
 
 NyzroLicense.SetLicenseKey(Environment.GetEnvironmentVariable("NYZRO_SDK_LICENSE_KEY"));
-using var mount = NyzroArchiveMount.Mount("assets.nyz", cacheMb: 128);
+using var mount = NyzroArchiveMount.Mount("assets.nzo", cacheMb: 128);
 using var stream = mount.OpenStream("bundles/world_01.bundle");
 // Pass `stream` directly to AssetBundle.LoadFromStream(stream) or audio/video decoders.
 ```
@@ -80,7 +80,7 @@ using var stream = mount.OpenStream("bundles/world_01.bundle");
 from nyzro_sdk import NyzroSDK
 
 sdk = NyzroSDK()
-with sdk.mount("model_weights.nyz", cache_mb=256) as m:
+with sdk.mount("model_weights.nzo", cache_mb=256) as m:
     with m.open_stream("model.safetensors") as f:
         header = f.read(8)
 ```

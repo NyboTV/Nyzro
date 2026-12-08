@@ -94,28 +94,28 @@ int32_t nyzro_profile_buffer_json(
     size_t* out_len
 );
 
-/* --- Simple Archive Operations (.nyz) --- */
+/* --- Simple Archive Operations (.nzo) --- */
 
 int32_t nyzro_pack_path(
     const char* input_path,
-    const char* output_nyz,
+    const char* output_nzo,
     uint32_t profile_code,
     uint32_t use_gpu
 );
 
 int32_t nyzro_unpack_path(
-    const char* archive_nyz,
+    const char* archive_nzo,
     const char* output_dir,
     uint32_t use_gpu
 );
 
 int32_t nyzro_verify_path(
-    const char* archive_nyz,
+    const char* archive_nzo,
     uint32_t use_gpu
 );
 
 int32_t nyzro_inspect_json(
-    const char* archive_nyz,
+    const char* archive_nzo,
     const char* password,
     uint8_t** out_ptr,
     size_t* out_len
@@ -125,7 +125,7 @@ int32_t nyzro_inspect_json(
 
 int32_t nyzro_pack_ex(
     const char* inputs_json_array,
-    const char* output_nyz,
+    const char* output_nzo,
     const char* options_json,
     NyzroProgressCallback cb,
     void* user_data,
@@ -134,7 +134,7 @@ int32_t nyzro_pack_ex(
 );
 
 int32_t nyzro_unpack_ex(
-    const char* archive_nyz,
+    const char* archive_nzo,
     const char* output_dir,
     const char* options_json,
     NyzroProgressCallback cb,
@@ -144,7 +144,7 @@ int32_t nyzro_unpack_ex(
 );
 
 int32_t nyzro_verify_ex(
-    const char* archive_nyz,
+    const char* archive_nzo,
     uint32_t repair,
     const char* password,
     uint32_t use_gpu,
@@ -154,9 +154,20 @@ int32_t nyzro_verify_ex(
     size_t* out_report_json_len
 );
 
+int32_t nyzro_convert_to_nzo(
+    const char* source_archive,
+    const char* output_nzo,
+    const char* options_json,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+/* Legacy ABI compatibility alias for nyzro_convert_to_nzo */
 int32_t nyzro_convert_to_nyz(
     const char* source_archive,
-    const char* output_nyz,
+    const char* output_nzo,
     const char* options_json,
     NyzroProgressCallback cb,
     void* user_data,
@@ -180,7 +191,7 @@ void nyzro_job_control_destroy(NyzroJobControl* ctrl);
 
 int32_t nyzro_pack_controlled(
     const char* inputs_json_array,
-    const char* output_nyz,
+    const char* output_nzo,
     const char* options_json,
     const NyzroJobControl* ctrl,
     NyzroProgressCallback cb,
@@ -190,7 +201,7 @@ int32_t nyzro_pack_controlled(
 );
 
 int32_t nyzro_unpack_controlled(
-    const char* archive_nyz,
+    const char* archive_nzo,
     const char* output_dir,
     const char* options_json,
     const NyzroJobControl* ctrl,
@@ -201,7 +212,7 @@ int32_t nyzro_unpack_controlled(
 );
 
 int32_t nyzro_verify_controlled(
-    const char* archive_nyz,
+    const char* archive_nzo,
     uint32_t repair,
     const char* password,
     uint32_t use_gpu,
@@ -214,7 +225,7 @@ int32_t nyzro_verify_controlled(
 
 int32_t nyzro_convert_controlled(
     const char* source_archive,
-    const char* output_nyz,
+    const char* output_nzo,
     const char* options_json,
     const NyzroJobControl* ctrl,
     NyzroProgressCallback cb,
@@ -226,8 +237,8 @@ int32_t nyzro_convert_controlled(
 /* --- Launcher & Live-Service Binary Delta Patching (.nyzd / NYZD) --- */
 
 int32_t nyzro_create_delta_patch(
-    const char* old_nyz,
-    const char* new_nyz,
+    const char* old_nzo,
+    const char* new_nzo,
     const char* patch_out_nyzd,
     const char* options_json,
     NyzroProgressCallback cb,
@@ -237,8 +248,8 @@ int32_t nyzro_create_delta_patch(
 );
 
 int32_t nyzro_create_delta_patch_controlled(
-    const char* old_nyz,
-    const char* new_nyz,
+    const char* old_nzo,
+    const char* new_nzo,
     const char* patch_out_nyzd,
     const char* options_json,
     const NyzroJobControl* ctrl,
@@ -249,9 +260,9 @@ int32_t nyzro_create_delta_patch_controlled(
 );
 
 int32_t nyzro_apply_delta_patch(
-    const char* old_nyz,
+    const char* old_nzo,
     const char* patch_nyzd,
-    const char* output_new_nyz,
+    const char* output_new_nzo,
     const char* options_json,
     NyzroProgressCallback cb,
     void* user_data,
@@ -260,9 +271,9 @@ int32_t nyzro_apply_delta_patch(
 );
 
 int32_t nyzro_apply_delta_patch_controlled(
-    const char* old_nyz,
+    const char* old_nzo,
     const char* patch_nyzd,
-    const char* output_new_nyz,
+    const char* output_new_nzo,
     const char* options_json,
     const NyzroJobControl* ctrl,
     NyzroProgressCallback cb,
@@ -274,7 +285,7 @@ int32_t nyzro_apply_delta_patch_controlled(
 /* --- Game-Engine Zero-Disk VFS Mount & Range Streaming --- */
 
 int32_t nyzro_mount_archive(
-    const char* archive_nyz,
+    const char* archive_nzo,
     const char* password,
     uint32_t use_gpu,
     uint32_t cache_mb,

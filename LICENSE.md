@@ -24,7 +24,7 @@ Subject to strict compliance with all terms of this EULA, the Licensor grants yo
 
 1. **Free Personal Non-Commercial Use:** Natural persons may install and run the official, **unmodified** executable binaries (`NyzroStudio.exe` / `nyzro.exe`) free of charge on their own devices strictly for personal, non-commercial use.
 2. **30-Day Business Evaluation:** Companies, freelancers, government authorities, and other legal entities may install and evaluate the unmodified Software free of charge for up to **thirty (30) days** from initial installation. Continued commercial, business, organizational, or server use beyond 30 days requires a paid **NYEO Business License** (obtainable via `info@nyeo.eu`).
-3. **100% Ownership of User Archives (`.nyz`):** You retain **100% ownership** of all `.nyz` archives you create with the Software and all user data contained therein (or ownership remains with the respective underlying rights holders). The Licensor claims no rights whatsoever to your archives or user data.
+3. **100% Ownership of User Archives (`.nzo`):** You retain **100% ownership** of all `.nzo` (and legacy `.nyz` / `.vtx`) archives you create with the Software and all user data contained therein (or ownership remains with the respective underlying rights holders). The Licensor claims no rights whatsoever to your archives or user data.
 
 ## 3. Strictly Prohibited Actions (§ 69c UrhG)
 Any use outside the permissions expressly granted in Section 2 is strictly prohibited. In particular, you **MUST NOT**:
