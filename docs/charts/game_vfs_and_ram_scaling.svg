@@ -1,34 +1,34 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370">
   <rect width="900" height="370" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; .nyzd Binary Delta SDK (v0.1.2)</text>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; .nyzd Binary Delta SDK (Engine Preview, post-v0.1.2)</text>
   <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Direct memory/buffer streaming without temp extraction (256 MiB LRU cache) + real-asset binary patch measurements</text>
 
   <!-- Left Panel: VFS Mount & Read Throughput -->
   <rect x="28" y="74" width="424" height="270" rx="10" fill="#111827" stroke="#1E293B"/>
   <text x="48" y="100" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Game VFS Read Throughput (nyzro_sdk.dll)</text>
-  <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Sub-ms mount · Cached 8T LRU (w/ SHA-256) vs Cold 1T decode</text>
+  <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Sub-ms mount · Cached 8T LRU (SHA-256 verified once) vs Cold 1T decode</text>
 
-  <!-- Scale max 2071 MiB/s -> 260 px (0.125 px per MiB/s) -->
+  <!-- Uniform linear scale: 0.100 px per MiB/s (2597.1 MiB/s -> 259.7 px) -->
   <g font-family="Segoe UI, sans-serif" font-size="11.5">
-    <text x="48" y="148" fill="#E2E8F0" font-weight="600">Silesia (202.12 MiB) · Mount 0.60 ms</text>
-    <rect x="48" y="156" width="259" height="12" rx="3" fill="#06B6D4"/>
-    <text x="315" y="166" fill="#22D3EE" font-weight="700">2,071.3 MiB/s cached</text>
-    <rect x="48" y="172" width="32.4" height="8" rx="2" fill="#3B82F6"/>
-    <text x="88" y="180" fill="#94A3B8" font-size="10.5">259.3 MiB/s cold 1-thread decode</text>
+    <text x="48" y="148" fill="#E2E8F0" font-weight="600">Silesia (202.12 MiB) · Mount 0.90 ms</text>
+    <rect x="48" y="156" width="259.7" height="12" rx="3" fill="#06B6D4"/>
+    <text x="316" y="166" fill="#22D3EE" font-weight="700">2,597.1 MiB/s cached</text>
+    <rect x="48" y="172" width="26.9" height="8" rx="2" fill="#3B82F6"/>
+    <text x="83" y="180" fill="#94A3B8" font-size="10.5">268.6 MiB/s cold 1-thread decode</text>
 
-    <text x="48" y="208" fill="#E2E8F0" font-weight="600">FOUNDRY Unity (159.11 MiB) · Mount 0.72 ms</text>
-    <rect x="48" y="216" width="200.1" height="12" rx="3" fill="#06B6D4"/>
-    <text x="256" y="226" fill="#22D3EE" font-weight="700">1,601.0 MiB/s cached</text>
-    <rect x="48" y="232" width="26.5" height="8" rx="2" fill="#3B82F6"/>
-    <text x="82" y="240" fill="#94A3B8" font-size="10.5">212.3 MiB/s cold 1-thread decode</text>
+    <text x="48" y="208" fill="#E2E8F0" font-weight="600">FOUNDRY Unity (159.55 MiB) · Mount 0.84 ms</text>
+    <rect x="48" y="216" width="185.1" height="12" rx="3" fill="#06B6D4"/>
+    <text x="241" y="226" fill="#22D3EE" font-weight="700">1,851.2 MiB/s cached</text>
+    <rect x="48" y="232" width="20.5" height="8" rx="2" fill="#3B82F6"/>
+    <text x="76" y="240" fill="#94A3B8" font-size="10.5">204.6 MiB/s cold 1-thread decode</text>
 
-    <text x="48" y="268" fill="#E2E8F0" font-weight="600">FS25 DDS/3D (251.58 MiB) · Mount 0.74 ms</text>
-    <rect x="48" y="276" width="175.9" height="12" rx="3" fill="#06B6D4"/>
-    <text x="232" y="286" fill="#22D3EE" font-weight="700">1,407.5 MiB/s cached</text>
-    <rect x="48" y="292" width="28.6" height="8" rx="2" fill="#3B82F6"/>
-    <text x="84" y="300" fill="#94A3B8" font-size="10.5">228.6 MiB/s cold 1-thread decode</text>
+    <text x="48" y="268" fill="#E2E8F0" font-weight="600">FS25 DDS/3D (251.58 MiB) · Mount 0.73 ms</text>
+    <rect x="48" y="276" width="159.7" height="12" rx="3" fill="#06B6D4"/>
+    <text x="216" y="286" fill="#22D3EE" font-weight="700">1,596.6 MiB/s cached</text>
+    <rect x="48" y="292" width="22.5" height="8" rx="2" fill="#3B82F6"/>
+    <text x="78" y="300" fill="#94A3B8" font-size="10.5">225.0 MiB/s cold 1-thread decode</text>
 
-    <text x="48" y="330" fill="#94A3B8" font-size="10.5">256 MiB cache holds corpora in RAM after cold pass; -30.3%/-23.8% vs LZ4 -1.</text>
+    <text x="48" y="330" fill="#94A3B8" font-size="10.5">256 MiB cache holds corpora in RAM after cold pass; -23.8% vs LZ4 -1 on FS25.</text>
   </g>
 
   <!-- Right Panel: Real-Asset .nyzd Binary Delta Patches -->

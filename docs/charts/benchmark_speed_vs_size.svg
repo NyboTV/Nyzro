@@ -1,73 +1,153 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400">
-  <rect width="900" height="400" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Speed vs Size Trade-offs — Archival &amp; DirectX Texture Workloads (v0.1.2)</text>
-  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Uniform linear pack-time scale per panel alongside compressed size &amp; unpack speed</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 660" width="900" height="660">
+  <rect width="900" height="660" rx="12" fill="#0B1120"/>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Pack Time &amp; Unpack Speed vs Competitors — Engine Preview (post-v0.1.2)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Uniform linear scale per panel · Left: Pack Time (shorter = faster) · Right: Unpack Speed (longer = faster)</text>
 
-  <!-- Left Card: Silesia Archival Ratio vs Time (uniform linear scale: 340 / 40.11 = 8.477 px/s) -->
-  <rect x="28" y="74" width="414" height="298" rx="10" fill="#111827" stroke="#1E293B"/>
-  <text x="48" y="100" fill="#38BDF8" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Silesia (202.12 MiB) — Linear Pack Time Scale</text>
-  <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 8.48 px per second (0–40.11s). Shorter bar = faster pack.</text>
+  <!-- Top-Left Card: Silesia Pack Time (uniform linear scale: 340 / 40.11 = 8.477 px/s) -->
+  <rect x="28" y="74" width="414" height="276" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="48" y="100" fill="#38BDF8" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Silesia (202.12 MiB) — Pack Time (0–40.11s)</text>
+  <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 8.48 px/s. Shorter bar = faster pack.</text>
 
   <g font-family="Segoe UI, sans-serif" font-size="11.5">
-    <!-- 19.43s * 8.477 = 164.7 -->
-    <text x="48" y="150" fill="#4ADE80" font-weight="700">nyzro optimal</text>
-    <text x="422" y="150" text-anchor="end" fill="#F8FAFC">44.25 MiB · 19.43s · 53.4 MiB/s</text>
-    <rect x="48" y="157" width="164.7" height="10" rx="3" fill="#0EA5E9"/>
+    <!-- 2.02s * 8.477 = 17.1 -->
+    <text x="48" y="148" fill="#60A5FA" font-weight="700">nyzro fast (verify)</text>
+    <text x="422" y="148" text-anchor="end" fill="#F8FAFC">56.09 MiB · 2.02s</text>
+    <rect x="48" y="155" width="17.1" height="10" rx="3" fill="#3B82F6"/>
 
-    <!-- 40.11s * 8.477 = 340.0 -->
-    <text x="48" y="190" fill="#CBD5E1">7-Zip 26.06 -mx9</text>
-    <text x="422" y="190" text-anchor="end" fill="#94A3B8">46.43 MiB · 40.11s · 148.7 MiB/s</text>
-    <rect x="48" y="197" width="340.0" height="10" rx="3" fill="#475569"/>
-
-    <!-- 17.87s * 8.477 = 151.5 -->
-    <text x="48" y="230" fill="#CBD5E1">Zstd 1.6.0 -19</text>
-    <text x="422" y="230" text-anchor="end" fill="#94A3B8">50.40 MiB · 17.87s · 867.3 MiB/s</text>
-    <rect x="48" y="237" width="151.5" height="10" rx="3" fill="#64748B"/>
+    <!-- 2.29s * 8.477 = 19.4 -->
+    <text x="48" y="182" fill="#CBD5E1">WinRAR 7.23 -m3</text>
+    <text x="422" y="182" text-anchor="end" fill="#94A3B8">51.71 MiB · 2.29s</text>
+    <rect x="48" y="189" width="19.4" height="10" rx="3" fill="#64748B"/>
 
     <!-- 4.17s * 8.477 = 35.3 -->
-    <text x="48" y="270" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
-    <text x="422" y="270" text-anchor="end" fill="#94A3B8">50.66 MiB · 4.17s · 459.8 MiB/s</text>
-    <rect x="48" y="277" width="35.3" height="10" rx="3" fill="#64748B"/>
+    <text x="48" y="216" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="422" y="216" text-anchor="end" fill="#94A3B8">50.66 MiB · 4.17s</text>
+    <rect x="48" y="223" width="35.3" height="10" rx="3" fill="#64748B"/>
 
-    <!-- 3.08s * 8.477 = 26.1 -->
-    <text x="48" y="310" fill="#60A5FA" font-weight="700">nyzro fast (full verify)</text>
-    <text x="422" y="310" text-anchor="end" fill="#F8FAFC">54.27 MiB · 3.08s · 264.2 MiB/s</text>
-    <rect x="48" y="317" width="26.1" height="10" rx="3" fill="#3B82F6"/>
+    <!-- 17.87s * 8.477 = 151.5 -->
+    <text x="48" y="250" fill="#CBD5E1">Zstd 1.6.0 -19</text>
+    <text x="422" y="250" text-anchor="end" fill="#94A3B8">50.40 MiB · 17.87s</text>
+    <rect x="48" y="257" width="151.5" height="10" rx="3" fill="#64748B"/>
 
-    <text x="48" y="352" fill="#94A3B8" font-size="11">Optimal beats 7z -mx9 ratio in 0.48x time; Zstd/WinRAR unpack faster.</text>
+    <!-- 18.36s * 8.477 = 155.6 -->
+    <text x="48" y="284" fill="#38BDF8" font-weight="700">nyzro optimal</text>
+    <text x="422" y="284" text-anchor="end" fill="#F8FAFC">44.25 MiB · 18.36s</text>
+    <rect x="48" y="291" width="155.6" height="10" rx="3" fill="#0EA5E9"/>
+
+    <!-- 40.11s * 8.477 = 340.0 -->
+    <text x="48" y="318" fill="#CBD5E1">7-Zip 26.06 -mx9</text>
+    <text x="422" y="318" text-anchor="end" fill="#94A3B8">46.43 MiB · 40.11s</text>
+    <rect x="48" y="325" width="340.0" height="10" rx="3" fill="#475569"/>
   </g>
 
-  <!-- Right Card: FS25 BCn DDS & 3D Assets (uniform linear scale: 340 / 94.05 = 3.615 px/s) -->
-  <rect x="458" y="74" width="414" height="298" rx="10" fill="#111827" stroke="#1E293B"/>
-  <text x="478" y="100" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">FS25 DDS/3D (251.58 MiB) — Linear Pack Time</text>
-  <text x="478" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 3.62 px per second (0–94.05s). Shorter bar = faster pack.</text>
+  <!-- Top-Right Card: Silesia Unpack Speed (uniform linear scale: 340 / 1160.4 = 0.2930 px/(MiB/s)) -->
+  <rect x="458" y="74" width="414" height="276" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="478" y="100" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Silesia (202.12 MiB) — Unpack Speed (0–1,160 MiB/s)</text>
+  <text x="478" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 0.293 px/(MiB/s). Longer bar = faster unpack.</text>
 
   <g font-family="Segoe UI, sans-serif" font-size="11.5">
-    <!-- 2.95s * 3.615 = 10.7 -->
-    <text x="478" y="150" fill="#4ADE80" font-weight="700">nyzro fast (full verify)</text>
-    <text x="854" y="150" text-anchor="end" fill="#F8FAFC">122.73 MiB · 2.95s · 460.2 MiB/s</text>
-    <rect x="478" y="157" width="10.7" height="10" rx="3" fill="#22C55E"/>
+    <!-- 1143.9 * 0.2931 = 335.3 -->
+    <text x="478" y="148" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <text x="854" y="148" text-anchor="end" fill="#F8FAFC">1,143.9 MiB/s (5.1x vs v0.1.2)</text>
+    <rect x="478" y="155" width="335.3" height="10" rx="3" fill="#06B6D4"/>
 
-    <!-- 2.87s * 3.615 = 10.4 -->
-    <text x="478" y="190" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <text x="854" y="190" text-anchor="end" fill="#F8FAFC">123.36 MiB · 2.87s · 1,407.5 MiB/s LRU</text>
-    <rect x="478" y="197" width="10.4" height="10" rx="3" fill="#06B6D4"/>
+    <!-- 1086.3 * 0.2931 = 318.4 -->
+    <text x="478" y="182" fill="#CBD5E1">LZ4 1.11.1 -1</text>
+    <text x="854" y="182" text-anchor="end" fill="#94A3B8">1,086.3 MiB/s</text>
+    <rect x="478" y="189" width="318.4" height="10" rx="3" fill="#475569"/>
 
-    <!-- 94.05s * 3.615 = 340.0 -->
-    <text x="478" y="230" fill="#CBD5E1">Zstd 1.6.0 --ultra -22</text>
-    <text x="854" y="230" text-anchor="end" fill="#94A3B8">123.01 MiB · 94.05s · 792.0 MiB/s</text>
-    <rect x="478" y="237" width="340.0" height="10" rx="3" fill="#475569"/>
+    <!-- 1036.4 * 0.2931 = 303.8 -->
+    <text x="478" y="216" fill="#4ADE80" font-weight="700">nyzro fast (verify)</text>
+    <text x="854" y="216" text-anchor="end" fill="#F8FAFC">1,036.4 MiB/s (4.0x vs v0.1.2)</text>
+    <rect x="478" y="223" width="303.8" height="10" rx="3" fill="#22C55E"/>
+
+    <!-- 977.6 * 0.2931 = 286.5 -->
+    <text x="478" y="250" fill="#CBD5E1">Zstd 1.6.0 -3</text>
+    <text x="854" y="250" text-anchor="end" fill="#94A3B8">977.6 MiB/s</text>
+    <rect x="478" y="257" width="286.5" height="10" rx="3" fill="#64748B"/>
+
+    <!-- 459.8 * 0.2931 = 134.8 -->
+    <text x="478" y="284" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="854" y="284" text-anchor="end" fill="#94A3B8">459.8 MiB/s</text>
+    <rect x="478" y="291" width="134.8" height="10" rx="3" fill="#64748B"/>
+
+    <!-- 109.6 * 0.2931 = 32.1 -->
+    <text x="478" y="318" fill="#38BDF8" font-weight="700">nyzro optimal</text>
+    <text x="854" y="318" text-anchor="end" fill="#F8FAFC">109.6 MiB/s (vs 7z -mx9 148.7)</text>
+    <rect x="478" y="325" width="32.1" height="10" rx="3" fill="#0EA5E9"/>
+  </g>
+
+  <!-- Bottom-Left Card: FS25 Pack Time (uniform linear scale: 340 / 94.05 = 3.615 px/s) -->
+  <rect x="28" y="366" width="414" height="276" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="48" y="392" fill="#38BDF8" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">FS25 DDS/3D (251.58 MiB) — Pack Time (0–94.05s)</text>
+  <text x="48" y="410" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 3.62 px/s. Shorter bar = faster pack.</text>
+
+  <g font-family="Segoe UI, sans-serif" font-size="11.5">
+    <!-- 2.13s * 3.615 = 7.7 -->
+    <text x="48" y="440" fill="#4ADE80" font-weight="700">nyzro fast (verify)</text>
+    <text x="422" y="440" text-anchor="end" fill="#F8FAFC">123.94 MiB · 2.13s</text>
+    <rect x="48" y="447" width="7.7" height="10" rx="3" fill="#22C55E"/>
+
+    <!-- 2.58s * 3.615 = 9.3 -->
+    <text x="48" y="474" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <text x="422" y="474" text-anchor="end" fill="#F8FAFC">123.36 MiB · 2.58s</text>
+    <rect x="48" y="481" width="9.3" height="10" rx="3" fill="#06B6D4"/>
 
     <!-- 6.06s * 3.615 = 21.9 -->
-    <text x="478" y="270" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
-    <text x="854" y="270" text-anchor="end" fill="#94A3B8">124.58 MiB · 6.06s · 332.7 MiB/s</text>
-    <rect x="478" y="277" width="21.9" height="10" rx="3" fill="#64748B"/>
+    <text x="48" y="508" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="422" y="508" text-anchor="end" fill="#94A3B8">124.58 MiB · 6.06s</text>
+    <rect x="48" y="515" width="21.9" height="10" rx="3" fill="#64748B"/>
+
+    <!-- 19.89s * 3.615 = 71.9 -->
+    <text x="48" y="542" fill="#38BDF8" font-weight="700">nyzro optimal</text>
+    <text x="422" y="542" text-anchor="end" fill="#F8FAFC">115.34 MiB · 19.89s (2.1x faster)</text>
+    <rect x="48" y="549" width="71.9" height="10" rx="3" fill="#0EA5E9"/>
 
     <!-- 43.40s * 3.615 = 156.9 -->
-    <text x="478" y="310" fill="#CBD5E1">7-Zip 26.06 -mx9</text>
-    <text x="854" y="310" text-anchor="end" fill="#94A3B8">115.04 MiB · 43.40s · 120.6 MiB/s</text>
-    <rect x="478" y="317" width="156.9" height="10" rx="3" fill="#64748B"/>
+    <text x="48" y="576" fill="#CBD5E1">7-Zip 26.06 -mx9</text>
+    <text x="422" y="576" text-anchor="end" fill="#94A3B8">115.04 MiB · 43.40s</text>
+    <rect x="48" y="583" width="156.9" height="10" rx="3" fill="#475569"/>
 
-    <text x="478" y="352" fill="#94A3B8" font-size="11">nyzro fast beats WinRAR &amp; Zstd -22 in size + pack speed (2.95s vs 94.05s).</text>
+    <!-- 94.05s * 3.615 = 340.0 -->
+    <text x="48" y="610" fill="#CBD5E1">Zstd 1.6.0 --ultra -22</text>
+    <text x="422" y="610" text-anchor="end" fill="#94A3B8">123.01 MiB · 94.05s</text>
+    <rect x="48" y="617" width="340.0" height="10" rx="3" fill="#475569"/>
+  </g>
+
+  <!-- Bottom-Right Card: FS25 Unpack Speed (uniform linear scale: 340 / 1090 = 0.3119 px/(MiB/s)) -->
+  <rect x="458" y="366" width="414" height="276" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="478" y="392" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">FS25 DDS/3D (251.58 MiB) — Unpack Speed (0–1,090 MiB/s)</text>
+  <text x="478" y="410" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 0.312 px/(MiB/s). Longer bar = faster unpack.</text>
+
+  <g font-family="Segoe UI, sans-serif" font-size="11.5">
+    <!-- 1069.7 * 0.3119 = 333.6 -->
+    <text x="478" y="440" fill="#CBD5E1">LZ4 1.11.1 -1</text>
+    <text x="854" y="440" text-anchor="end" fill="#94A3B8">1,069.7 MiB/s</text>
+    <rect x="478" y="447" width="333.6" height="10" rx="3" fill="#475569"/>
+
+    <!-- 796.6 * 0.3119 = 248.5 -->
+    <text x="478" y="474" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <text x="854" y="474" text-anchor="end" fill="#F8FAFC">796.6 MiB/s (2.6x vs v0.1.2)</text>
+    <rect x="478" y="481" width="248.5" height="10" rx="3" fill="#06B6D4"/>
+
+    <!-- 792.0 * 0.3119 = 247.0 -->
+    <text x="478" y="508" fill="#CBD5E1">Zstd 1.6.0 --ultra -22</text>
+    <text x="854" y="508" text-anchor="end" fill="#94A3B8">792.0 MiB/s</text>
+    <rect x="478" y="515" width="247.0" height="10" rx="3" fill="#64748B"/>
+
+    <!-- 754.0 * 0.3119 = 235.2 -->
+    <text x="478" y="542" fill="#4ADE80" font-weight="700">nyzro fast (verify)</text>
+    <text x="854" y="542" text-anchor="end" fill="#F8FAFC">754.0 MiB/s (2.3x WinRAR)</text>
+    <rect x="478" y="549" width="235.2" height="10" rx="3" fill="#22C55E"/>
+
+    <!-- 332.7 * 0.3119 = 103.8 -->
+    <text x="478" y="576" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="854" y="576" text-anchor="end" fill="#94A3B8">332.7 MiB/s</text>
+    <rect x="478" y="583" width="103.8" height="10" rx="3" fill="#64748B"/>
+
+    <!-- 172.7 * 0.3119 = 53.9 -->
+    <text x="478" y="610" fill="#38BDF8" font-weight="700">nyzro optimal</text>
+    <text x="854" y="610" text-anchor="end" fill="#F8FAFC">172.7 MiB/s (vs 7z -mx9 120.6)</text>
+    <rect x="478" y="617" width="53.9" height="10" rx="3" fill="#0EA5E9"/>
   </g>
 </svg>
