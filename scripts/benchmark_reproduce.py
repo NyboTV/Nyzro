@@ -4,12 +4,13 @@ Reproducible Public Benchmark Harness for Nyzro (.nzo) & Game VFS SDK.
 Compares Nyzro (`fast`, `optimal`, `max`, `game-vfs`) with `--no-calibration` against native
 competitors installed on your system:
   - 7-Zip (`7z.exe` / `7za.exe` with `-t7z -mx=5` and `-t7z -mx=9`)
-  - Zstandard (`zstd.exe` with `-3`, `-19`, and `--ultra -22` over `tar`)
+  - Zstandard (`zstd.exe` with `-3`, `-9`, `-12`, `-19`, and `--ultra -22` over `tar`)
   - LZ4 (`lz4.exe` with `-1` and `-9` over `tar` as Unity-style LZ4 baseline)
   - WinRAR (`Rar.exe` with `-m3` and `-m5 -s`, optional proprietary baseline)
 
 Also optionally measures Zero-Disk Game VFS mount latency, cold single-thread reads,
-warm 8-thread concurrent reads, and `.nyzd` binary delta patch size via `nyzro_sdk.dll`.
+and warm 8-thread concurrent reads via `nyzro_sdk.dll` (`use_gpu=False`).
+(Binary `.nyzd` delta patches are measured separately via `nyzro diff` / `nyzro apply-patch`.)
 
 Example:
   python scripts/benchmark_reproduce.py --corpus C:/path/to/Silesia --json-out bench.json
@@ -23,6 +24,7 @@ import json
 import os
 import platform
 import shutil
+import statistics
 import subprocess
 import sys
 import tempfile
@@ -31,9 +33,13 @@ from pathlib import Path
 from typing import Any, Optional
 
 
-def find_exe(explicit: Optional[Path], candidates: list[str]) -> Optional[Path]:
+def find_exe(explicit: Optional[str], candidates: list[str]) -> Optional[Path]:
     if explicit is not None:
-        return explicit if explicit.is_file() else None
+        raw = explicit.strip()
+        if not raw or raw.lower() == "none":
+            return None
+        p = Path(raw)
+        return p if p.is_file() else None
     for cand in candidates:
         p = Path(cand)
         if p.is_file():
@@ -113,7 +119,7 @@ def measure_vfs_sdk(sdk_py_dir: Path, sdk_dll: Path, archive_path: Path, threads
 
     sdk = NyzroSDK(str(sdk_dll))
     t0 = time.perf_counter()
-    with sdk.mount(str(archive_path), cache_mb=256) as m:
+    with sdk.mount(str(archive_path), use_gpu=False, cache_mb=256) as m:
         mount_ms = (time.perf_counter() - t0) * 1000.0
         entries: list[tuple[str, int]] = []
         for i in range(m.entry_count()):
@@ -131,6 +137,7 @@ def measure_vfs_sdk(sdk_py_dir: Path, sdk_dll: Path, archive_path: Path, threads
             if sz > 0:
                 cold_bytes += m.read_into(rel, cold_bufs[rel])
         cold_dt = max(time.perf_counter() - t1, 1e-6)
+        del cold_bufs
 
         def worker(_idx: int) -> int:
             lb = {rel: bytearray(sz) for rel, sz in entries if sz > 0}
@@ -153,8 +160,16 @@ def measure_vfs_sdk(sdk_py_dir: Path, sdk_dll: Path, archive_path: Path, threads
     }
 
 
-def make_record(raw_bytes: int, size_bytes: int, pack_s: float, unpack_s: float, verify_s: Optional[float] = None) -> dict[str, Any]:
+def make_record(
+    raw_bytes: int,
+    size_bytes: int,
+    pack_samples: list[float],
+    unpack_samples: list[float],
+    verify_samples: Optional[list[float]] = None,
+) -> dict[str, Any]:
     raw_mib = raw_bytes / (1024 * 1024)
+    pack_s = float(statistics.median(pack_samples))
+    unpack_s = float(statistics.median(unpack_samples))
     rec: dict[str, Any] = {
         "size_bytes": size_bytes,
         "size_mib": round(size_bytes / (1024 * 1024), 2),
@@ -163,7 +178,12 @@ def make_record(raw_bytes: int, size_bytes: int, pack_s: float, unpack_s: float,
         "unpack_s": round(unpack_s, 2),
         "unpack_mib_s": round(raw_mib / max(unpack_s, 1e-6), 1),
     }
-    if verify_s is not None:
+    if len(pack_samples) > 1:
+        rec["runs"] = len(pack_samples)
+        rec["pack_s_range"] = [round(min(pack_samples), 2), round(max(pack_samples), 2)]
+        rec["unpack_s_range"] = [round(min(unpack_samples), 2), round(max(unpack_samples), 2)]
+    if verify_samples:
+        verify_s = float(statistics.median(verify_samples))
         rec["verify_s"] = round(verify_s, 2)
         rec["verify_mib_s"] = round(raw_mib / max(verify_s, 1e-6), 1)
     return rec
@@ -173,13 +193,15 @@ def main() -> int:
     repo_root = Path(__file__).resolve().parents[1]
     parser = argparse.ArgumentParser(description="Reproducible Nyzro vs native archiver benchmark harness.")
     parser.add_argument("--corpus", type=Path, required=True, help="File or directory to benchmark")
-    parser.add_argument("--nyzro", type=Path, default=None, help="Path to nyzro.exe")
-    parser.add_argument("--sdk-dll", type=Path, default=None, help="Optional path to nyzro_sdk.dll for Game VFS benchmark")
-    parser.add_argument("--sevenzip", type=Path, default=None, help="Optional path to 7za.exe / 7z.exe")
-    parser.add_argument("--zstd", type=Path, default=None, help="Optional path to zstd.exe")
-    parser.add_argument("--lz4", type=Path, default=None, help="Optional path to lz4.exe")
-    parser.add_argument("--rar", type=Path, default=None, help="Optional path to Rar.exe")
+    parser.add_argument("--nyzro", type=str, default=None, help="Path to nyzro.exe")
+    parser.add_argument("--sdk-dll", type=str, default=None, help="Optional path to nyzro_sdk.dll for Game VFS benchmark")
+    parser.add_argument("--sevenzip", type=str, default=None, help="Optional path to 7za.exe / 7z.exe (or 'none' to skip)")
+    parser.add_argument("--zstd", type=str, default=None, help="Optional path to zstd.exe (or 'none' to skip)")
+    parser.add_argument("--lz4", type=str, default=None, help="Optional path to lz4.exe (or 'none' to skip)")
+    parser.add_argument("--rar", type=str, default=None, help="Optional path to Rar.exe (or 'none' to skip)")
     parser.add_argument("--profiles", default="fast,optimal,max,game-vfs", help="Comma-separated Nyzro profiles")
+    parser.add_argument("--sevenzip-levels", default="5,9", help="Comma-separated 7-Zip -mx levels (e.g. '5,9' or '5' or '')")
+    parser.add_argument("--runs", type=int, default=1, help="Number of timed repetitions per benchmark entry (reports median when > 1)")
     parser.add_argument("--verify-mode", default="full", choices=["skip", "ram", "full"], help="Nyzro write verify mode")
     parser.add_argument("--include-fast-skip", action="store_true", help="Also benchmark `fast --verify skip`")
     parser.add_argument("--json-out", type=Path, default=None, help="Optional JSON output file path")
@@ -188,6 +210,9 @@ def main() -> int:
     src = args.corpus.resolve()
     if not src.exists():
         print(f"ERROR: Corpus path not found: {src}", file=sys.stderr)
+        return 2
+    if args.runs < 1:
+        print("ERROR: --runs must be >= 1", file=sys.stderr)
         return 2
 
     nyzro_exe = find_exe(
@@ -199,7 +224,15 @@ def main() -> int:
         return 2
 
     sdk_dll = find_exe(args.sdk_dll, [str(repo_root / "target" / "release" / "nyzro_sdk.dll"), str(repo_root / "nyzro_sdk.dll")])
-    sevenzip_exe = find_exe(args.sevenzip, ["7z.exe", "7za.exe", r"C:\Program Files\7-Zip\7z.exe"])
+    sevenzip_exe = find_exe(
+        args.sevenzip,
+        [
+            "7z.exe",
+            "7za.exe",
+            r"C:\Program Files\7-Zip\7z.exe",
+            r"C:\Program Files\NVIDIA Corporation\NVIDIA App\7z.exe",
+        ],
+    )
     zstd_exe = find_exe(args.zstd, ["zstd.exe"])
     lz4_exe = find_exe(args.lz4, ["lz4.exe"])
     rar_exe = find_exe(args.rar, ["Rar.exe", r"C:\Program Files\WinRAR\Rar.exe"])
@@ -215,6 +248,7 @@ def main() -> int:
             "cpu_count": os.cpu_count(),
             "nyzro_version": nyzro_ver,
             "verify_mode": args.verify_mode,
+            "runs": args.runs,
         },
         "corpus": src.name,
         "raw_bytes": raw_bytes,
@@ -222,7 +256,8 @@ def main() -> int:
         "runs": {},
     }
 
-    print(f"# Nyzro Benchmark ({nyzro_ver}) — {src.name} ({raw_mib:.2f} MiB, {raw_bytes:,} B)")
+    runs_note = f", {args.runs}x median" if args.runs > 1 else ""
+    print(f"# Nyzro Benchmark ({nyzro_ver}) — {src.name} ({raw_mib:.2f} MiB, {raw_bytes:,} B{runs_note})")
     print(f"Tools: nyzro={nyzro_exe.name}, 7z={sevenzip_exe}, zstd={zstd_exe}, lz4={lz4_exe}, rar={rar_exe}\n")
 
     with tempfile.TemporaryDirectory(prefix="nyzro_bench_") as tmp_str:
@@ -235,70 +270,128 @@ def main() -> int:
         for prof, vmode, label in specs:
             arch = tmp / f"{label}.nzo"
             out_dir = tmp / f"out_{label}"
-            pack_s = run_timed([
-                str(nyzro_exe), "pack", str(src), "-o", str(arch),
-                "-p", prof, "--verify", vmode, "--no-calibration", "--json"
-            ])
-            sz = arch.stat().st_size
-            unpack_s = run_timed([str(nyzro_exe), "unpack", str(arch), "-o", str(out_dir), "--overwrite", "overwrite", "--json"])
-            verify_s = run_timed([str(nyzro_exe), "verify", str(arch), "--json"])
-            shutil.rmtree(out_dir, ignore_errors=True)
-            rec = make_record(raw_bytes, sz, pack_s, unpack_s, verify_s)
-            if prof == "game-vfs" and sdk_dll is not None:
-                sdk_py_dir = repo_root / "nyzro-ffi" / "python"
-                if (sdk_py_dir / "nyzro_sdk.py").is_file():
-                    rec["vfs"] = measure_vfs_sdk(sdk_py_dir, sdk_dll, arch)
+            pack_samples: list[float] = []
+            unpack_samples: list[float] = []
+            verify_samples: list[float] = []
+            vfs_samples: list[dict[str, Any]] = []
+            sz = 0
+            for _rep in range(args.runs):
+                arch.unlink(missing_ok=True)
+                shutil.rmtree(out_dir, ignore_errors=True)
+                pack_s = run_timed([
+                    str(nyzro_exe), "pack", str(src), "-o", str(arch),
+                    "-p", prof, "--verify", vmode, "--no-calibration", "--json"
+                ])
+                sz = arch.stat().st_size
+                unpack_s = run_timed([str(nyzro_exe), "unpack", str(arch), "-o", str(out_dir), "--overwrite", "overwrite", "--json"])
+                verify_s = run_timed([str(nyzro_exe), "verify", str(arch), "--json"])
+                pack_samples.append(pack_s)
+                unpack_samples.append(unpack_s)
+                verify_samples.append(verify_s)
+                if prof == "game-vfs" and sdk_dll is not None:
+                    sdk_py_dir = repo_root / "nyzro-ffi" / "python"
+                    if (sdk_py_dir / "nyzro_sdk.py").is_file():
+                        vfs_samples.append(measure_vfs_sdk(sdk_py_dir, sdk_dll, arch))
+                shutil.rmtree(out_dir, ignore_errors=True)
+                arch.unlink(missing_ok=True)
+            rec = make_record(raw_bytes, sz, pack_samples, unpack_samples, verify_samples)
+            if vfs_samples:
+                rec["vfs"] = {
+                    "mount_ms": round(float(statistics.median(v["mount_ms"] for v in vfs_samples)), 2),
+                    "cold_mib_s": round(float(statistics.median(v["cold_mib_s"] for v in vfs_samples)), 1),
+                    "warm8_mib_s": round(float(statistics.median(v["warm8_mib_s"] for v in vfs_samples)), 1),
+                    "raw_bytes_read": vfs_samples[0]["raw_bytes_read"],
+                }
             report["runs"][label] = rec
-            arch.unlink(missing_ok=True)
 
-        if sevenzip_exe is not None:
-            for mx in ("5", "9"):
+        mx_levels = [x.strip() for x in args.sevenzip_levels.split(",") if x.strip()]
+        if sevenzip_exe is not None and mx_levels:
+            for mx in mx_levels:
                 label = f"7z_mx{mx}"
                 arch = tmp / f"{label}.7z"
                 out_dir = tmp / f"out_{label}"
-                out_dir.mkdir(parents=True, exist_ok=True)
-                pack_s = run_timed([str(sevenzip_exe), "a", "-t7z", f"-mx={mx}", "-mmt=on", str(arch), src.name], cwd=src.parent)
-                sz = arch.stat().st_size
-                unpack_s = run_timed([str(sevenzip_exe), "x", str(arch), f"-o{out_dir}", "-y"])
-                shutil.rmtree(out_dir, ignore_errors=True)
-                report["runs"][label] = make_record(raw_bytes, sz, pack_s, unpack_s)
-                arch.unlink(missing_ok=True)
+                pack_samples = []
+                unpack_samples = []
+                sz = 0
+                for _rep in range(args.runs):
+                    arch.unlink(missing_ok=True)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    pack_s = run_timed([str(sevenzip_exe), "a", "-t7z", f"-mx={mx}", "-mmt=on", str(arch), src.name], cwd=src.parent)
+                    sz = arch.stat().st_size
+                    unpack_s = run_timed([str(sevenzip_exe), "x", str(arch), f"-o{out_dir}", "-y"])
+                    pack_samples.append(pack_s)
+                    unpack_samples.append(unpack_s)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    arch.unlink(missing_ok=True)
+                report["runs"][label] = make_record(raw_bytes, sz, pack_samples, unpack_samples)
 
         if zstd_exe is not None and tar_exe is not None:
-            for zargs, label in [(["-3"], "zstd_3"), (["-19"], "zstd_19"), (["--ultra", "-22"], "zstd_ultra22")]:
+            for zargs, label in [
+                (["-3"], "zstd_3"),
+                (["-9"], "zstd_9"),
+                (["-12"], "zstd_12"),
+                (["-19"], "zstd_19"),
+                (["--ultra", "-22"], "zstd_ultra22"),
+            ]:
                 arch = tmp / f"{label}.tar.zst"
                 out_dir = tmp / f"out_{label}"
-                out_dir.mkdir(parents=True, exist_ok=True)
-                pack_s = tar_zstd_pack_cmd_pipe(tar_exe, src, zstd_exe, zargs, arch, src.parent)
-                sz = arch.stat().st_size
-                unpack_s = zstd_tar_unpack_pipe(zstd_exe, arch, tar_exe, out_dir)
-                shutil.rmtree(out_dir, ignore_errors=True)
-                report["runs"][label] = make_record(raw_bytes, sz, pack_s, unpack_s)
-                arch.unlink(missing_ok=True)
+                pack_samples = []
+                unpack_samples = []
+                sz = 0
+                for _rep in range(args.runs):
+                    arch.unlink(missing_ok=True)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    pack_s = tar_zstd_pack_cmd_pipe(tar_exe, src, zstd_exe, zargs, arch, src.parent)
+                    sz = arch.stat().st_size
+                    unpack_s = zstd_tar_unpack_pipe(zstd_exe, arch, tar_exe, out_dir)
+                    pack_samples.append(pack_s)
+                    unpack_samples.append(unpack_s)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    arch.unlink(missing_ok=True)
+                report["runs"][label] = make_record(raw_bytes, sz, pack_samples, unpack_samples)
 
         if lz4_exe is not None and tar_exe is not None:
             for lflag, label in [("-1", "lz4_1"), ("-9", "lz4_9")]:
                 arch = tmp / f"{label}.tar.lz4"
                 out_dir = tmp / f"out_{label}"
-                out_dir.mkdir(parents=True, exist_ok=True)
-                pack_s = lz4_pack_pipe(tar_exe, src, lz4_exe, lflag, arch, src.parent)
-                sz = arch.stat().st_size
-                unpack_s = lz4_unpack_pipe(lz4_exe, arch, tar_exe, out_dir)
-                shutil.rmtree(out_dir, ignore_errors=True)
-                report["runs"][label] = make_record(raw_bytes, sz, pack_s, unpack_s)
-                arch.unlink(missing_ok=True)
+                pack_samples = []
+                unpack_samples = []
+                sz = 0
+                for _rep in range(args.runs):
+                    arch.unlink(missing_ok=True)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    pack_s = lz4_pack_pipe(tar_exe, src, lz4_exe, lflag, arch, src.parent)
+                    sz = arch.stat().st_size
+                    unpack_s = lz4_unpack_pipe(lz4_exe, arch, tar_exe, out_dir)
+                    pack_samples.append(pack_s)
+                    unpack_samples.append(unpack_s)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    arch.unlink(missing_ok=True)
+                report["runs"][label] = make_record(raw_bytes, sz, pack_samples, unpack_samples)
 
         if rar_exe is not None:
             for rflags, label in [(["-m3"], "winrar_m3"), (["-m5", "-s"], "winrar_m5s")]:
                 arch = tmp / f"{label}.rar"
                 out_dir = tmp / f"out_{label}"
-                out_dir.mkdir(parents=True, exist_ok=True)
-                cmd = ["a", *(["-r"] if src.is_dir() else []), *rflags, "-idq", str(arch), src.name]
-                pack_s = run_timed([str(rar_exe), *cmd], cwd=src.parent)
-                sz = arch.stat().st_size
-                unpack_s = run_timed([str(rar_exe), "x", "-y", "-idq", str(arch), str(out_dir) + "\\"])
-                shutil.rmtree(out_dir, ignore_errors=True)
-                report["runs"][label] = make_record(raw_bytes, sz, pack_s, unpack_s)
+                pack_samples = []
+                unpack_samples = []
+                sz = 0
+                for _rep in range(args.runs):
+                    arch.unlink(missing_ok=True)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    out_dir.mkdir(parents=True, exist_ok=True)
+                    cmd = ["a", *(["-r"] if src.is_dir() else []), *rflags, "-idq", str(arch), src.name]
+                    pack_s = run_timed([str(rar_exe), *cmd], cwd=src.parent)
+                    sz = arch.stat().st_size
+                    unpack_s = run_timed([str(rar_exe), "x", "-y", "-idq", str(arch), str(out_dir) + "\\"])
+                    pack_samples.append(pack_s)
+                    unpack_samples.append(unpack_s)
+                    shutil.rmtree(out_dir, ignore_errors=True)
+                    arch.unlink(missing_ok=True)
+                report["runs"][label] = make_record(raw_bytes, sz, pack_samples, unpack_samples)
                 arch.unlink(missing_ok=True)
 
     print("| Tool / Profile | Size (MiB) | Ratio % | Pack (s) | Unpack (s) | Unpack MiB/s | Verify MiB/s |")

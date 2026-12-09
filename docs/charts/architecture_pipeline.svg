@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 288" width="900" height="288">
   <rect width="900" height="288" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Nyzro v0.1.2 Architecture — Preconditioned .nzo Pipeline &amp; Zero-Disk VFS</text>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Nyzro v0.1.3 Architecture — Preconditioned .nzo Pipeline &amp; Zero-Disk VFS</text>
   <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Pure Rust core · Domain transforms · Semantic solid bucketing · Configurable SHA-256 verify-on-write (full 2x / ram 1x / skip)</text>
 
   <!-- Stage 1 -->
   <rect x="28" y="74" width="170" height="92" rx="8" fill="#111827" stroke="#334155"/>
   <text x="113" y="98" text-anchor="middle" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">1. Classify &amp; Transform</text>
   <text x="113" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Domain Preconditioning</text>
-  <text x="113" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">BCn Texture Precheck</text>
-  <text x="113" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">BCJ (x86/ARM64/RISC-V/Wasm)</text>
+  <text x="113" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">VDDS Mode 6 (BC1–BC7 Split)</text>
+  <text x="113" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">VEXE v3 (BCJ2+Jcc / ARM64)</text>
 
   <path d="M 202 120 L 218 120" stroke="#06B6D4" stroke-width="2"/>
   <polygon points="218,115 226,120 218,125" fill="#06B6D4"/>
@@ -27,8 +27,8 @@
   <rect x="432" y="74" width="172" height="92" rx="8" fill="#111827" stroke="#334155"/>
   <text x="518" y="98" text-anchor="middle" fill="#A78BFA" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">3. Parallel Entropy</text>
   <text x="518" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Profile-Tuned Backends</text>
-  <text x="518" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Fast/VFS: Zstd L10+LDM / rANS</text>
-  <text x="518" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Opt/Max: Multi-thread LZMA2</text>
+  <text x="518" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">Fast: Zstd L9 · VFS: L10/L11</text>
+  <text x="518" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">Opt/Max: MT LZMA2 + PPMd</text>
 
   <path d="M 608 120 L 624 120" stroke="#A855F7" stroke-width="2"/>
   <polygon points="624,115 632,120 624,125" fill="#A855F7"/>
@@ -37,7 +37,7 @@
   <rect x="634" y="74" width="238" height="92" rx="8" fill="#111827" stroke="#22C55E"/>
   <text x="753" y="98" text-anchor="middle" fill="#4ADE80" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">4. Bit-Exact .nzo &amp; Integrity</text>
   <text x="753" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Verify-on-Write (full 2x / ram / skip)</text>
-  <text x="753" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Per-entry SHA-256 + RS Parity + AES-256-GCM</text>
+  <text x="753" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">Entry SHA-256 + RS + AES-256-GCM</text>
   <text x="753" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">370 deterministic fuzz tests (zero panics)</text>
 
   <!-- Consumers Row -->
@@ -48,6 +48,6 @@
 
   <rect x="454" y="188" width="418" height="76" rx="8" fill="#0F172A" stroke="#0E7490"/>
   <text x="470" y="212" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Zero-Disk Game VFS &amp; .nyzd Delta SDK (nyzro_sdk.dll)</text>
-  <text x="470" y="232" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Unity UPM / C# / C++17 / Python · 0.6–0.74 ms mount</text>
-  <text x="470" y="249" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">99%+ smaller encrypted .nyzd binary delta patches</text>
+  <text x="470" y="232" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Unity UPM / C# / C++17 / Python · 0.70–1.01 ms mount</text>
+  <text x="470" y="249" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">98.9–99.7% smaller encrypted .nyzd binary patches</text>
 </svg>

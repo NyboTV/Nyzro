@@ -997,7 +997,7 @@ class NyzroSDK:
         archive_nzo: Union[str, os.PathLike[str]],
         *,
         password: Optional[str] = None,
-        use_gpu: bool = True,
+        use_gpu: bool = False,
         cache_mb: int = 64,
     ) -> "NyzroVfsMount":
         return NyzroVfsMount(
@@ -1094,7 +1094,7 @@ class NyzroVfsMount:
         archive_nzo: Union[str, os.PathLike[str]],
         *,
         password: Optional[str] = None,
-        use_gpu: bool = True,
+        use_gpu: bool = False,
         cache_mb: int = 64,
     ) -> None:
         self._sdk = sdk

@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.1.2)
+# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.1.3)
 # Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
 # Usage:
 #   list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/third_party/nyzro-sdk/cmake")
@@ -12,7 +12,7 @@ endif()
 get_filename_component(_NYZRO_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
 get_filename_component(NyzroSDK_ROOT_DIR "${_NYZRO_CMAKE_DIR}/.." ABSOLUTE)
 
-set(NyzroSDK_VERSION "0.1.2")
+set(NyzroSDK_VERSION "0.1.3")
 set(NyzroSDK_INCLUDE_DIRS
     "${NyzroSDK_ROOT_DIR}/include"
     "${NyzroSDK_ROOT_DIR}/cpp"

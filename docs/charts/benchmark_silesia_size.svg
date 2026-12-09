@@ -1,70 +1,70 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450">
   <rect width="900" height="450" rx="12" fill="#0B1120"/>
   <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Silesia Corpus (202.12 MiB) — Compressed Archive Size (Smaller is Better)</text>
-  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Nyzro Engine Preview (post-v0.1.2) vs native 7-Zip 26.06, Zstd 1.6.0, WinRAR 7.23, and LZ4 1.11.1 (i7-13700F, 24T, --verify full)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Nyzro v0.1.3 vs native 7-Zip 26.01 &amp; WinRAR 7.23 (3x median except max/-mx9, i7-13700F, --verify full) + Zstd/LZ4 size refs</text>
 
   <!-- Axis baseline at x=210, uniform linear scale: 4.0 px per MiB -->
   <line x1="210" y1="74" x2="210" y2="424" stroke="#334155" stroke-width="1"/>
 
   <g font-family="Segoe UI, Inter, sans-serif" font-size="12">
-    <!-- 1. nyzro max: 43.74 * 4.0 = 175.0 -->
+    <!-- 1. nyzro max (1x): 42.09 * 4.0 = 168.4 -->
     <text x="200" y="92" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro max</text>
-    <rect x="210" y="77" width="175.0" height="20" rx="4" fill="#22C55E"/>
-    <text x="394" y="92" fill="#E2E8F0">43.74 MiB (21.64%) · pack 56.47s · unpack 19.8 MiB/s</text>
+    <rect x="210" y="77" width="168.4" height="20" rx="4" fill="#22C55E"/>
+    <text x="387" y="92" fill="#E2E8F0">42.09 MiB (20.82%) · pack 92.44s · unpack 49.2 MiB/s</text>
 
-    <!-- 2. nyzro optimal: 44.25 * 4.0 = 177.0 -->
+    <!-- 2. nyzro optimal (3x median): 45.62 * 4.0 = 182.5 -->
     <text x="200" y="121" text-anchor="end" fill="#38BDF8" font-weight="700">nyzro optimal</text>
-    <rect x="210" y="106" width="177.0" height="20" rx="4" fill="#0EA5E9"/>
-    <text x="396" y="121" fill="#F8FAFC" font-weight="600">44.25 MiB (21.89%) · pack 18.36s · unpack 109.6 MiB/s</text>
+    <rect x="210" y="106" width="182.5" height="20" rx="4" fill="#0EA5E9"/>
+    <text x="401" y="121" fill="#F8FAFC" font-weight="600">45.62 MiB (22.57%) · pack 30.98s · unpack 175.2 MiB/s</text>
 
-    <!-- 3. 7-Zip -mx9: 46.43 * 4.0 = 185.7 -->
-    <text x="200" y="150" text-anchor="end" fill="#94A3B8">7-Zip 26.06 -mx9</text>
+    <!-- 3. 7-Zip -mx9 (1x): 46.43 * 4.0 = 185.7 -->
+    <text x="200" y="150" text-anchor="end" fill="#94A3B8">7-Zip 26.01 -mx9</text>
     <rect x="210" y="135" width="185.7" height="20" rx="4" fill="#475569"/>
-    <text x="405" y="150" fill="#CBD5E1">46.43 MiB (22.97%) · pack 40.11s · unpack 148.7 MiB/s</text>
+    <text x="405" y="150" fill="#CBD5E1">46.43 MiB (22.97%) · pack 57.58s · unpack 123.1 MiB/s</text>
 
-    <!-- 4. 7-Zip -mx5: 47.30 * 4.0 = 189.2 -->
-    <text x="200" y="179" text-anchor="end" fill="#94A3B8">7-Zip 26.06 -mx5</text>
+    <!-- 4. 7-Zip -mx5 (3x median): 47.30 * 4.0 = 189.2 -->
+    <text x="200" y="179" text-anchor="end" fill="#94A3B8">7-Zip 26.01 -mx5</text>
     <rect x="210" y="164" width="189.2" height="20" rx="4" fill="#475569"/>
-    <text x="408" y="179" fill="#CBD5E1">47.30 MiB (23.40%) · pack 19.97s · unpack 229.4 MiB/s</text>
+    <text x="408" y="179" fill="#CBD5E1">47.30 MiB (23.40%) · pack 30.15s · unpack 182.1 MiB/s</text>
 
-    <!-- 5. Zstd -22: 49.87 * 4.0 = 199.5 -->
+    <!-- 5. Zstd -22 (deterministic size ref): 49.87 * 4.0 = 199.5 -->
     <text x="200" y="208" text-anchor="end" fill="#94A3B8">Zstd 1.6.0 --ultra -22</text>
     <rect x="210" y="193" width="199.5" height="20" rx="4" fill="#64748B"/>
-    <text x="418" y="208" fill="#CBD5E1">49.87 MiB (24.67%) · pack 83.28s · unpack 970.5 MiB/s</text>
+    <text x="418" y="208" fill="#CBD5E1">49.87 MiB (24.67%) · deterministic size ref</text>
 
-    <!-- 6. WinRAR -m5 -s: 50.66 * 4.0 = 202.6 -->
+    <!-- 6. WinRAR -m5 -s (3x median): 50.66 * 4.0 = 202.6 -->
     <text x="200" y="237" text-anchor="end" fill="#94A3B8">WinRAR 7.23 -m5 -s</text>
     <rect x="210" y="222" width="202.6" height="20" rx="4" fill="#64748B"/>
-    <text x="422" y="237" fill="#CBD5E1">50.66 MiB (25.06%) · pack 4.17s · unpack 459.8 MiB/s</text>
+    <text x="422" y="237" fill="#CBD5E1">50.66 MiB (25.06%) · pack 5.83s · unpack 348.8 MiB/s</text>
 
-    <!-- 7. WinRAR -m3: 51.71 * 4.0 = 206.8 -->
+    <!-- 7. WinRAR -m3 (3x median): 51.71 * 4.0 = 206.8 -->
     <text x="200" y="266" text-anchor="end" fill="#94A3B8">WinRAR 7.23 -m3</text>
     <rect x="210" y="251" width="206.8" height="20" rx="4" fill="#64748B"/>
-    <text x="426" y="266" fill="#CBD5E1">51.71 MiB (25.58%) · pack 2.29s · unpack 442.2 MiB/s</text>
+    <text x="426" y="266" fill="#CBD5E1">51.71 MiB (25.58%) · pack 3.11s · unpack 353.3 MiB/s</text>
 
-    <!-- 8. nyzro game-vfs: 55.72 * 4.0 = 222.9 -->
+    <!-- 8. nyzro game-vfs (3x median): 54.71 * 4.0 = 218.8 -->
     <text x="200" y="295" text-anchor="end" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <rect x="210" y="280" width="222.9" height="20" rx="4" fill="#06B6D4"/>
-    <text x="442" y="295" fill="#F8FAFC" font-weight="600">55.72 MiB (27.57%) · pack 3.84s · unpack 1,143.9 MiB/s</text>
+    <rect x="210" y="280" width="218.8" height="20" rx="4" fill="#06B6D4"/>
+    <text x="438" y="295" fill="#F8FAFC" font-weight="600">54.71 MiB (27.07%) · pack 4.63s · unpack 345.0 MiB/s</text>
 
-    <!-- 9. nyzro fast: 56.09 * 4.0 = 224.4 -->
+    <!-- 9. nyzro fast (3x median): 54.78 * 4.0 = 219.1 -->
     <text x="200" y="324" text-anchor="end" fill="#60A5FA" font-weight="700">nyzro fast (verify)</text>
-    <rect x="210" y="309" width="224.4" height="20" rx="4" fill="#3B82F6"/>
-    <text x="443" y="324" fill="#F8FAFC" font-weight="600">56.09 MiB (27.75%) · pack 2.02s · unpack 1,036.4 MiB/s</text>
+    <rect x="210" y="309" width="219.1" height="20" rx="4" fill="#3B82F6"/>
+    <text x="438" y="324" fill="#F8FAFC" font-weight="600">54.78 MiB (27.10%) · pack 2.19s · unpack 562.0 MiB/s</text>
 
-    <!-- 10. Zstd -3: 63.15 * 4.0 = 252.6 -->
+    <!-- 10. Zstd -3 (deterministic size ref): 63.15 * 4.0 = 252.6 -->
     <text x="200" y="353" text-anchor="end" fill="#94A3B8">Zstd 1.6.0 -3</text>
     <rect x="210" y="338" width="252.6" height="20" rx="4" fill="#475569"/>
-    <text x="472" y="353" fill="#CBD5E1">63.15 MiB (31.24%) · pack 0.36s · unpack 977.6 MiB/s</text>
+    <text x="472" y="353" fill="#CBD5E1">63.15 MiB (31.24%) · deterministic size ref</text>
 
-    <!-- 11. LZ4 -9: 74.39 * 4.0 = 297.6 -->
+    <!-- 11. LZ4 -9 (deterministic size ref): 74.39 * 4.0 = 297.6 -->
     <text x="200" y="382" text-anchor="end" fill="#94A3B8">LZ4 1.11.1 -9</text>
     <rect x="210" y="367" width="297.6" height="20" rx="4" fill="#475569"/>
-    <text x="517" y="382" fill="#CBD5E1">74.39 MiB (36.80%) · pack 0.47s · unpack 1,160.4 MiB/s</text>
+    <text x="517" y="382" fill="#CBD5E1">74.39 MiB (36.80%) · deterministic size ref</text>
 
-    <!-- 12. LZ4 -1: 95.69 * 4.0 = 382.8 -->
+    <!-- 12. LZ4 -1 (deterministic size ref): 95.69 * 4.0 = 382.8 -->
     <text x="200" y="411" text-anchor="end" fill="#94A3B8">LZ4 1.11.1 -1</text>
     <rect x="210" y="396" width="382.8" height="20" rx="4" fill="#334155"/>
-    <text x="602" y="411" fill="#CBD5E1">95.69 MiB (47.34%) · pack 0.32s · unpack 1,086.3 MiB/s</text>
+    <text x="602" y="411" fill="#CBD5E1">95.69 MiB (47.34%) · deterministic size ref</text>
   </g>
 </svg>

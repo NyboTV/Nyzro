@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK (`v0.1.2`)
+# Nyzro Developer & Game Engine SDK (`v0.1.3`)
 
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**  
 > **30-Day Free Local Trial:** Full hardware speed with **no license key required** for 30 days.  
@@ -13,7 +13,7 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; C-ABI ready for Linux/SteamOS
 
 - **Zero-Disk Game VFS (`NyzroArchiveMount`):** Lock-free positioned I/O (`seek_read` / `read_at`), single-flight solid stream decompression, byte-range streaming (`nyzro_vfs_read_range`) for game bundles, textures, audio, and `.safetensors` weights, plus O(1) index/directory browsing (`nyzro_vfs_entry_path_at`, `nyzro_vfs_list_dir_json`).
 - **Turnkey Unity UPM Package (`unity/`):** Drop-in `com.nyeo.nyzro.vfs` package with `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream`), and the `Tools -> Nyzro -> Game VFS Packer & Delta Builder` Editor window.
-- **`GameVfs` Fast-Seek Profile (`-p game-vfs` / `NYZRO_PROFILE_GAME_VFS = 3`):** `2 MiB` micro-solid blocks with folder locality and fast-decode `Zstd` / `Order-1 rANS` / optional GPU-LZ+rANS — **23.8–30.3% smaller** than `LZ4 -1` on real Unity and DDS game assets while delivering **0.59–0.74 ms** mount latency, **212–259 MiB/s** cold 1-thread decode, and **997–2,071 MiB/s** cached 8-thread reads (including per-entry SHA-256 verification).
+- **`GameVfs` Fast-Seek Profile (`-p game-vfs` / `NYZRO_PROFILE_GAME_VFS = 3`):** `2 MiB` micro-solid blocks with folder locality and fast-decode `Zstd` / `Order-1 rANS` / optional GPU-LZ+rANS — **14.9–28.1% smaller than `LZ4 -9` (and 24.2–42.8% smaller than `LZ4 -1`)** on deterministic reference corpora while delivering **0.70–1.01 ms** mount latency, **264.5–494.3 MiB/s** cold 1-thread decode, and **1,055.8–2,603.7 MiB/s** cached 8-thread reads (per-entry SHA-256 verified once on first decode).
 - **Binary Delta Patching (`.nyzd` / `NYZD`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` reuse unchanged SHA-256 chunks directly from `old.nzo` with atomic output and full target SHA-256 verification.
 - **Live Job Control (`NyzroJobControl`):** Thread-safe cancel, pause/resume, and dynamic resource throttling (`window_mb`, `max_ram_mb`, `threads`, `high_priority`).
 - **In-Memory Buffer & AI Tensor Compression (`NYZB`):** Bit-exact compression for BF16/FP16/FP32 tensors and generic buffers.
@@ -28,10 +28,10 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; C-ABI ready for Linux/SteamOS
 
 ---
 
-## Bundle Layout (`Nyzro-SDK-v0.1.2`)
+## Bundle Layout (`Nyzro-SDK-v0.1.3`)
 
 ```text
-Nyzro-SDK-v0.1.2/
+Nyzro-SDK-v0.1.3/
   bin/win-x64/nyzro_sdk.dll
   lib/win-x64/nyzro_sdk.lib
   include/nyzro_sdk.h
@@ -58,14 +58,14 @@ Nyzro-SDK-v0.1.2/
 ## Quick Start
 
 ### 1. Unity UPM Package (`unity/`)
-1. Extract `Nyzro-SDK-v0.1.2.zip`.
-2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> pick `Nyzro-SDK-v0.1.2/unity/package.json`.
+1. Extract `Nyzro-SDK-v0.1.3.zip`.
+2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> pick `Nyzro-SDK-v0.1.3/unity/package.json`.
 3. Pack your assets with **Tools -> Nyzro -> Game VFS Packer & Delta Builder**, add `NyzroVfsManager`, and stream directly with `NyzroAssetBundleLoader.LoadBundle(mount, "bundles/level_01.bundle")`.
 
 ### 2. CMake (C / C++17 / Unreal Engine)
 
 ```cmake
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.2/cmake")
+list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.3/cmake")
 find_package(NyzroSDK REQUIRED)
 target_link_libraries(my_game PRIVATE Nyzro::SDK)
 
@@ -112,7 +112,7 @@ with sdk.mount("model_weights.nzo", cache_mb=256) as m:
 
 ## Distribution, 30-Day Evaluation & Offline License Activation
 
-1. **Download:** Grab `Nyzro-SDK-v0.1.2.zip` directly from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases) (or select *"Install Developer & Game VFS SDK"* in `Nyzro-Setup-x64.exe`).
+1. **Download:** Grab `Nyzro-SDK-v0.1.3.zip` directly from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.3) (or select *"Install Developer SDK (C / C++ / C# / Python & Game VFS)"* in `Nyzro-Setup-0.1.3-x64.exe`).
 2. **30-Day Trial Without a Key:** Unlicensed local development runs immediately at full hardware speed with zero cloud phone-home (`stderr` and `OutputDebugStringA` log one evaluation notice; JSON reports emit `"sdk_licensed": false`).
 3. **Commercial Distribution (`info@nyeo.eu`):** Email **`info@nyeo.eu`** with your project/company name and target tier (`Indie`, `Studio`, or `Enterprise`) to receive a signed offline Ed25519 `NYZLIC-1` token. Activate offline with zero log banners via:
    - `nyzro_sdk_set_license_key("NYZLIC-1.<payload>.<sig>")`, **or**

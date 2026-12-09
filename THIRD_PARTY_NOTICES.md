@@ -1,6 +1,6 @@
 # Third-Party Notices & Open-Source Attributions
 
-> **Product:** Nyzro Studio / Nyzro Archiver (v0.1.2)
+> **Product:** Nyzro Studio / Nyzro Archiver (v0.1.3)
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**
 > **Audit Result (Cargo.lock / cargo metadata):** 0 GPL, 0 LGPL, and 0 AGPL crates on the Windows target (all permissive / RARLAB reader-permitted terms).
 
@@ -404,7 +404,7 @@ is not available, and in source code comments of resulting package.
 
 ## 3. Additional Cross-Platform Crates in Cargo.lock (189 Crates)
 
-> Note: For `r-efi` (`MIT OR Apache-2.0 OR LGPL-2.1-or-later`, UEFI-only via `getrandom`), Vortex strictly elects the permissive `MIT / Apache-2.0` branch and never targets UEFI. For `self_cell` (`Apache-2.0 OR GPL-2.0-only`), Vortex strictly elects `Apache-2.0`.
+> Note: For `r-efi` (`MIT OR Apache-2.0 OR LGPL-2.1-or-later`, UEFI-only via `getrandom`), Nyzro strictly elects the permissive `MIT / Apache-2.0` branch and never targets UEFI. For `self_cell` (`Apache-2.0 OR GPL-2.0-only`), Nyzro strictly elects `Apache-2.0`.
 
 | Crate | Version | SPDX License |
 |---|---|---|

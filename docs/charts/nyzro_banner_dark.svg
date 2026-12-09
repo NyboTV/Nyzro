@@ -25,12 +25,12 @@
 
   <text x="292" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="60" font-weight="800" letter-spacing="8">NYZRO</text>
   <rect x="584" y="68" width="80" height="28" rx="6" fill="#1E293B" stroke="#3B82F6" stroke-width="1"/>
-  <text x="624" y="87" text-anchor="middle" fill="#60A5FA" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14" font-weight="700">v0.1.2</text>
+  <text x="624" y="87" text-anchor="middle" fill="#60A5FA" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="14" font-weight="700">v0.1.3</text>
 
-  <text x="294" y="146" fill="#CBD5E1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="17.5" font-weight="600">
-    Zero-Disk Game VFS &amp; Delta-Patch SDK  ·  Bit-Exact .nzo Lossless Archiver
+  <text x="294" y="144" fill="#CBD5E1" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="16" font-weight="600">
+    Zero-Disk Game VFS &amp; Delta-Patch SDK · Bit-Exact .nzo Lossless Archiver
   </text>
-  <text x="294" y="176" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="13.5" font-weight="400">
-    Unity UPM / C# / C++17 / Python  ·  0.7 ms Mount  ·  99%+ .nyzd Patches  ·  SHA-256 Verify
+  <text x="294" y="172" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12" font-weight="400">
+    Unity UPM / C# / C++17 / Python · 0.70–1.01 ms Mount · 98.9–99.7% .nyzd Patches · SHA-256
   </text>
 </svg>

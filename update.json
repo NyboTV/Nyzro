@@ -1,12 +1,12 @@
 {
-  "version": "0.1.2",
-  "release_notes": "Nyzro v0.1.2: Zero-Disk Game VFS & Delta-Patch SDK (Unity UPM package, IL2CPP-safe callbacks, offline NYZLIC-1 licensing with 30-day free local evaluation), AES-256-GCM encrypted .nyzd delta patches, faster BCn DDS & optimal decompression/verification, 370 fuzz tests, and Explorer .nzo shell support.",
+  "version": "0.1.3",
+  "release_notes": "Nyzro v0.1.3: VDDS Mode 6 (BC1-BC7 block-stream & mode-group texture splitting), VEXE v3 (multi-stream BCJ2 + 0x0F Jcc), multi-threaded LZMA2/Zstd/PPMd decode acceleration, 4/4 archive size wins vs 7-Zip -mx9 in max, triple-sweeps on FS25 DirectX assets, Game VFS SDK (Unity UPM, C/C++/C#/Python), and realistic .nyzd binary delta patches.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.2-x64.exe",
-      "size": 56570661,
-      "sha256": "d559e279917ef2342d126a68407a1a7308148c5777eb9cbfb662dd6df6e4000a",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/Nyzro-Setup-0.1.2-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.3-x64.exe",
+      "size": 56601970,
+      "sha256": "9145aa97edf7b8cd307685a2edfce65dfbd6d2ab810a32184d4fe5a9e2c59a9a",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.3/Nyzro-Setup-0.1.3-x64.exe"
     }
   ]
 }
