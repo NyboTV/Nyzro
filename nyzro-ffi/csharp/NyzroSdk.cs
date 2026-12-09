@@ -77,7 +77,12 @@ namespace Nyeo.Nyzro
 
     internal sealed class NyzroJobControlSafeHandle : SafeHandleZeroOrMinusOneIsInvalid
     {
-        private NyzroJobControlSafeHandle() : base(true) { }
+        internal NyzroJobControlSafeHandle() : base(true) { }
+
+        internal void SetRawHandle(IntPtr ptr)
+        {
+            SetHandle(ptr);
+        }
 
         protected override bool ReleaseHandle()
         {
@@ -456,19 +461,52 @@ namespace Nyeo.Nyzro
             }
         }
 
-        internal static NativeMethods.NativeProgressCallback WrapProgress(Action<string> onProgress)
+        internal sealed class ProgressCallbackScope : IDisposable
         {
-            if (onProgress == null)
+            private readonly GCHandle _gcHandle;
+            internal readonly NativeMethods.NativeProgressCallback Callback;
+            internal readonly IntPtr UserData;
+
+            internal ProgressCallbackScope(Action<string> onProgress)
             {
-                return null;
-            }
-            return delegate(IntPtr eventJsonPtr, IntPtr _ud)
-            {
-                if (eventJsonPtr != IntPtr.Zero)
+                if (onProgress == null)
                 {
-                    onProgress(PtrToUtf8String(eventJsonPtr));
+                    Callback = null;
+                    UserData = IntPtr.Zero;
+                    return;
                 }
-            };
+                _gcHandle = GCHandle.Alloc(onProgress);
+                Callback = NativeProgressTrampolinePtr;
+                UserData = GCHandle.ToIntPtr(_gcHandle);
+            }
+
+            public void Dispose()
+            {
+                if (_gcHandle.IsAllocated)
+                {
+                    _gcHandle.Free();
+                }
+            }
+        }
+
+        private static readonly NativeMethods.NativeProgressCallback NativeProgressTrampolinePtr =
+            new NativeMethods.NativeProgressCallback(NativeProgressTrampoline);
+
+#if UNITY_2019_1_OR_NEWER
+        [AOT.MonoPInvokeCallback(typeof(NativeMethods.NativeProgressCallback))]
+#endif
+        private static void NativeProgressTrampoline(IntPtr eventJsonPtr, IntPtr userData)
+        {
+            if (eventJsonPtr == IntPtr.Zero || userData == IntPtr.Zero)
+            {
+                return;
+            }
+            GCHandle handle = GCHandle.FromIntPtr(userData);
+            Action<string> cb = handle.Target as Action<string>;
+            if (cb != null)
+            {
+                cb(PtrToUtf8String(eventJsonPtr));
+            }
         }
     }
 
@@ -516,20 +554,8 @@ namespace Nyeo.Nyzro
             {
                 throw new NyzroException((int)NyzroErrorCode.InternalPanic, string.Empty, "nyzro_job_control_create returned NULL");
             }
-            _handle = Activator.CreateInstance(typeof(NyzroJobControlSafeHandle), true) as NyzroJobControlSafeHandle;
-            if (_handle == null)
-            {
-                NativeMethods.nyzro_job_control_destroy(raw);
-                throw new InvalidOperationException("Failed to allocate NyzroJobControlSafeHandle");
-            }
-            MarshalSetHandle(_handle, raw);
-        }
-
-        private static void MarshalSetHandle(SafeHandle safeHandle, IntPtr ptr)
-        {
-            typeof(SafeHandle)
-                .GetMethod("SetHandle", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)
-                .Invoke(safeHandle, new object[] { ptr });
+            _handle = new NyzroJobControlSafeHandle();
+            _handle.SetRawHandle(raw);
         }
 
         internal IntPtr DangerousHandlePtr
@@ -717,74 +743,76 @@ namespace Nyeo.Nyzro
     {
         public static string Pack(
             string inputsJsonArray,
-            string outputNyz,
+            string outputNzo,
             string optionsJson = null,
             NyzroJobControl control = null,
             Action<string> onProgress = null
         )
         {
-            if (string.IsNullOrEmpty(inputsJsonArray) || string.IsNullOrEmpty(outputNyz))
+            if (string.IsNullOrEmpty(inputsJsonArray) || string.IsNullOrEmpty(outputNzo))
             {
-                throw new ArgumentException("inputsJsonArray and outputNyz must be non-empty");
+                throw new ArgumentException("inputsJsonArray and outputNzo must be non-empty");
             }
-            NativeMethods.NativeProgressCallback cb = Utf8Native.WrapProgress(onProgress);
-            IntPtr outPtr;
-            UIntPtr outLen;
-            int rc = NativeMethods.nyzro_pack_controlled(
-                Utf8Native.ToNullTerminatedUtf8(inputsJsonArray),
-                Utf8Native.ToNullTerminatedUtf8(outputNyz),
-                string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                cb,
-                IntPtr.Zero,
-                out outPtr,
-                out outLen
-            );
-            GC.KeepAlive(cb);
-            if (rc != 0)
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
             {
-                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
-                throw Utf8Native.BuildException(rc, "nyzro_pack_controlled failed");
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_pack_controlled(
+                    Utf8Native.ToNullTerminatedUtf8(inputsJsonArray),
+                    Utf8Native.ToNullTerminatedUtf8(outputNzo),
+                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_pack_controlled failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
-            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
 
         public static string Unpack(
-            string archiveNyz,
+            string archiveNzo,
             string outputDir,
             string optionsJson = null,
             NyzroJobControl control = null,
             Action<string> onProgress = null
         )
         {
-            if (string.IsNullOrEmpty(archiveNyz) || string.IsNullOrEmpty(outputDir))
+            if (string.IsNullOrEmpty(archiveNzo) || string.IsNullOrEmpty(outputDir))
             {
-                throw new ArgumentException("archiveNyz and outputDir must be non-empty");
+                throw new ArgumentException("archiveNzo and outputDir must be non-empty");
             }
-            NativeMethods.NativeProgressCallback cb = Utf8Native.WrapProgress(onProgress);
-            IntPtr outPtr;
-            UIntPtr outLen;
-            int rc = NativeMethods.nyzro_unpack_controlled(
-                Utf8Native.ToNullTerminatedUtf8(archiveNyz),
-                Utf8Native.ToNullTerminatedUtf8(outputDir),
-                string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                cb,
-                IntPtr.Zero,
-                out outPtr,
-                out outLen
-            );
-            GC.KeepAlive(cb);
-            if (rc != 0)
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
             {
-                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
-                throw Utf8Native.BuildException(rc, "nyzro_unpack_controlled failed");
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_unpack_controlled(
+                    Utf8Native.ToNullTerminatedUtf8(archiveNzo),
+                    Utf8Native.ToNullTerminatedUtf8(outputDir),
+                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_unpack_controlled failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
-            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
 
         public static string Verify(
-            string archiveNyz,
+            string archiveNzo,
             bool repair = false,
             string password = null,
             bool useGpu = true,
@@ -792,43 +820,44 @@ namespace Nyeo.Nyzro
             Action<string> onProgress = null
         )
         {
-            if (string.IsNullOrEmpty(archiveNyz))
+            if (string.IsNullOrEmpty(archiveNzo))
             {
-                throw new ArgumentException("archiveNyz must be non-empty");
+                throw new ArgumentException("archiveNzo must be non-empty");
             }
-            NativeMethods.NativeProgressCallback cb = Utf8Native.WrapProgress(onProgress);
-            IntPtr outPtr;
-            UIntPtr outLen;
-            int rc = NativeMethods.nyzro_verify_controlled(
-                Utf8Native.ToNullTerminatedUtf8(archiveNyz),
-                repair ? 1u : 0u,
-                string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
-                useGpu ? 1u : 0u,
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                cb,
-                IntPtr.Zero,
-                out outPtr,
-                out outLen
-            );
-            GC.KeepAlive(cb);
-            if (rc != 0)
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
             {
-                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
-                throw Utf8Native.BuildException(rc, "nyzro_verify_controlled failed");
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_verify_controlled(
+                    Utf8Native.ToNullTerminatedUtf8(archiveNzo),
+                    repair ? 1u : 0u,
+                    string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
+                    useGpu ? 1u : 0u,
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_verify_controlled failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
-            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
 
-        public static string InspectJson(string archiveNyz, string password = null)
+        public static string InspectJson(string archiveNzo, string password = null)
         {
-            if (string.IsNullOrEmpty(archiveNyz))
+            if (string.IsNullOrEmpty(archiveNzo))
             {
-                throw new ArgumentException("archiveNyz must be non-empty");
+                throw new ArgumentException("archiveNzo must be non-empty");
             }
             IntPtr outPtr;
             UIntPtr outLen;
             int rc = NativeMethods.nyzro_inspect_json(
-                Utf8Native.ToNullTerminatedUtf8(archiveNyz),
+                Utf8Native.ToNullTerminatedUtf8(archiveNzo),
                 string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
                 out outPtr,
                 out outLen
@@ -841,110 +870,125 @@ namespace Nyeo.Nyzro
             return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
 
-        public static string ConvertToNyz(
+        public static string ConvertToNzo(
             string sourceArchive,
-            string outputNyz,
+            string outputNzo,
             string optionsJson = null,
             NyzroJobControl control = null,
             Action<string> onProgress = null
         )
         {
-            if (string.IsNullOrEmpty(sourceArchive) || string.IsNullOrEmpty(outputNyz))
+            if (string.IsNullOrEmpty(sourceArchive) || string.IsNullOrEmpty(outputNzo))
             {
-                throw new ArgumentException("sourceArchive and outputNyz must be non-empty");
+                throw new ArgumentException("sourceArchive and outputNzo must be non-empty");
             }
-            NativeMethods.NativeProgressCallback cb = Utf8Native.WrapProgress(onProgress);
-            IntPtr outPtr;
-            UIntPtr outLen;
-            int rc = NativeMethods.nyzro_convert_controlled(
-                Utf8Native.ToNullTerminatedUtf8(sourceArchive),
-                Utf8Native.ToNullTerminatedUtf8(outputNyz),
-                string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                cb,
-                IntPtr.Zero,
-                out outPtr,
-                out outLen
-            );
-            GC.KeepAlive(cb);
-            if (rc != 0)
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
             {
-                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
-                throw Utf8Native.BuildException(rc, "nyzro_convert_controlled failed");
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_convert_controlled(
+                    Utf8Native.ToNullTerminatedUtf8(sourceArchive),
+                    Utf8Native.ToNullTerminatedUtf8(outputNzo),
+                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_convert_controlled failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
-            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+        }
+
+        [Obsolete("Use ConvertToNzo instead.")]
+        public static string ConvertToNyz(
+            string sourceArchive,
+            string outputNzo,
+            string optionsJson = null,
+            NyzroJobControl control = null,
+            Action<string> onProgress = null
+        )
+        {
+            return ConvertToNzo(sourceArchive, outputNzo, optionsJson, control, onProgress);
         }
 
         public static string CreateDeltaPatch(
-            string oldNyz,
-            string newNyz,
+            string oldNzo,
+            string newNzo,
             string patchOutNyzd,
             string optionsJson = null,
             NyzroJobControl control = null,
             Action<string> onProgress = null
         )
         {
-            if (string.IsNullOrEmpty(oldNyz) || string.IsNullOrEmpty(newNyz) || string.IsNullOrEmpty(patchOutNyzd))
+            if (string.IsNullOrEmpty(oldNzo) || string.IsNullOrEmpty(newNzo) || string.IsNullOrEmpty(patchOutNyzd))
             {
-                throw new ArgumentException("oldNyz, newNyz, and patchOutNyzd must be non-empty");
+                throw new ArgumentException("oldNzo, newNzo, and patchOutNyzd must be non-empty");
             }
-            NativeMethods.NativeProgressCallback cb = Utf8Native.WrapProgress(onProgress);
-            IntPtr outPtr;
-            UIntPtr outLen;
-            int rc = NativeMethods.nyzro_create_delta_patch_controlled(
-                Utf8Native.ToNullTerminatedUtf8(oldNyz),
-                Utf8Native.ToNullTerminatedUtf8(newNyz),
-                Utf8Native.ToNullTerminatedUtf8(patchOutNyzd),
-                string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                cb,
-                IntPtr.Zero,
-                out outPtr,
-                out outLen
-            );
-            GC.KeepAlive(cb);
-            if (rc != 0)
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
             {
-                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
-                throw Utf8Native.BuildException(rc, "nyzro_create_delta_patch_controlled failed");
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_create_delta_patch_controlled(
+                    Utf8Native.ToNullTerminatedUtf8(oldNzo),
+                    Utf8Native.ToNullTerminatedUtf8(newNzo),
+                    Utf8Native.ToNullTerminatedUtf8(patchOutNyzd),
+                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_create_delta_patch_controlled failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
-            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
 
         public static string ApplyDeltaPatch(
-            string oldNyz,
+            string oldNzo,
             string patchNyzd,
-            string outputNewNyz,
+            string outputNewNzo,
             string optionsJson = null,
             NyzroJobControl control = null,
             Action<string> onProgress = null
         )
         {
-            if (string.IsNullOrEmpty(oldNyz) || string.IsNullOrEmpty(patchNyzd) || string.IsNullOrEmpty(outputNewNyz))
+            if (string.IsNullOrEmpty(oldNzo) || string.IsNullOrEmpty(patchNyzd) || string.IsNullOrEmpty(outputNewNzo))
             {
-                throw new ArgumentException("oldNyz, patchNyzd, and outputNewNyz must be non-empty");
+                throw new ArgumentException("oldNzo, patchNyzd, and outputNewNzo must be non-empty");
             }
-            NativeMethods.NativeProgressCallback cb = Utf8Native.WrapProgress(onProgress);
-            IntPtr outPtr;
-            UIntPtr outLen;
-            int rc = NativeMethods.nyzro_apply_delta_patch_controlled(
-                Utf8Native.ToNullTerminatedUtf8(oldNyz),
-                Utf8Native.ToNullTerminatedUtf8(patchNyzd),
-                Utf8Native.ToNullTerminatedUtf8(outputNewNyz),
-                string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                cb,
-                IntPtr.Zero,
-                out outPtr,
-                out outLen
-            );
-            GC.KeepAlive(cb);
-            if (rc != 0)
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
             {
-                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
-                throw Utf8Native.BuildException(rc, "nyzro_apply_delta_patch_controlled failed");
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_apply_delta_patch_controlled(
+                    Utf8Native.ToNullTerminatedUtf8(oldNzo),
+                    Utf8Native.ToNullTerminatedUtf8(patchNyzd),
+                    Utf8Native.ToNullTerminatedUtf8(outputNewNzo),
+                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_apply_delta_patch_controlled failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
-            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
     }
 
@@ -1040,7 +1084,7 @@ namespace Nyeo.Nyzro
         {
             EnsureNotDisposed();
             if (buffer == null) throw new ArgumentNullException("buffer");
-            if (offset < 0 || count < 0 || offset + count > buffer.Length)
+            if (offset < 0 || count < 0 || count > buffer.Length - offset)
             {
                 throw new ArgumentOutOfRangeException("count");
             }
@@ -1129,19 +1173,19 @@ namespace Nyeo.Nyzro
         }
 
         public static NyzroArchiveMount Mount(
-            string archiveNyz,
+            string archiveNzo,
             string password = null,
-            bool useGpu = true,
+            bool useGpu = false,
             uint cacheMb = 64
         )
         {
-            if (string.IsNullOrEmpty(archiveNyz))
+            if (string.IsNullOrEmpty(archiveNzo))
             {
-                throw new ArgumentException("archiveNyz must not be null or empty", "archiveNyz");
+                throw new ArgumentException("archiveNzo must not be null or empty", "archiveNzo");
             }
             NyzroArchiveSafeHandle handle;
             int rc = NativeMethods.nyzro_mount_archive(
-                Utf8Native.ToNullTerminatedUtf8(archiveNyz),
+                Utf8Native.ToNullTerminatedUtf8(archiveNzo),
                 password == null ? null : Utf8Native.ToNullTerminatedUtf8(password),
                 useGpu ? 1u : 0u,
                 cacheMb,
@@ -1277,7 +1321,7 @@ namespace Nyeo.Nyzro
             EnsureOpen();
             if (relPath == null) throw new ArgumentNullException("relPath");
             if (destination == null && count > 0) throw new ArgumentNullException("destination");
-            if (offset < 0 || count < 0 || (destination != null && offset + count > destination.Length))
+            if (offset < 0 || count < 0 || (destination != null && count > destination.Length - offset))
             {
                 throw new ArgumentOutOfRangeException("count");
             }
@@ -1326,7 +1370,7 @@ namespace Nyeo.Nyzro
             if (relPath == null) throw new ArgumentNullException("relPath");
             if (length < 0 || destinationOffset < 0) throw new ArgumentOutOfRangeException("length");
             if (destination == null && length > 0) throw new ArgumentNullException("destination");
-            if (destination != null && destinationOffset + length > destination.Length)
+            if (destination != null && length > destination.Length - destinationOffset)
             {
                 throw new ArgumentOutOfRangeException("length");
             }
@@ -1389,7 +1433,7 @@ namespace Nyeo.Nyzro
             return new NyzroEntryStream(this, relPath, bufferSize);
         }
 
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP || NET5_0_OR_GREATER || UNITY_2021_2_OR_NEWER || GODOT
+#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP || NET5_0_OR_GREATER || (UNITY_2021_2_OR_NEWER && NET_STANDARD_2_1) || GODOT
         public int ReadInto(string relPath, Span<byte> destination)
         {
             EnsureOpen();

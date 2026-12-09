@@ -1,88 +1,53 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1160 420" width="1160" height="420" role="img" aria-label="Nyzro Architecture Pipeline">
-  <defs>
-    <marker id="arrowBlue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#3B82F6"/>
-    </marker>
-    <marker id="arrowGreen" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-      <path d="M 0 1 L 10 5 L 0 9 z" fill="#22C55E"/>
-    </marker>
-  </defs>
-
-  <rect width="1160" height="420" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="28" y="38" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="19" font-weight="700">
-    Nyzro v0.1.1 Architecture — 4-Stage Overlapped Pipeline &amp; Zero-Disk Game VFS
-  </text>
-  <text x="28" y="60" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
-    Shared pure-Rust core powering CLI (nyzro.exe), Desktop Studio (NyzroStudio.exe), and C/C++/C#/Python SDK (nyzro_sdk.dll)
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 288" width="900" height="288">
+  <rect width="900" height="288" rx="12" fill="#0B1120"/>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Nyzro v0.1.2 Architecture — Preconditioned .nzo Pipeline &amp; Zero-Disk VFS</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Pure Rust core · Domain transforms · Semantic solid bucketing · Configurable SHA-256 verify-on-write (full 2x / ram 1x / skip)</text>
 
   <!-- Stage 1 -->
-  <rect x="28" y="88" width="248" height="190" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1.2"/>
-  <rect x="28" y="88" width="248" height="5" rx="2" fill="#06B6D4"/>
-  <text x="44" y="114" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">STAGE 1 · BOUNDED INGEST</text>
-  <text x="44" y="138" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="15" font-weight="600">Streaming &amp; Scheduler</text>
-  <text x="44" y="164" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Windowed read (8..1024 MiB)</text>
-  <text x="44" y="186" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• In-memory foreign convert</text>
-  <text x="44" y="206" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  (.7z, .zip, .rar, .tar.*)</text>
-  <text x="44" y="228" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Universal MT scaling +</text>
-  <text x="44" y="248" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  1-click Hardware Calibrate</text>
-  <text x="44" y="268" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">• CPU % cap &amp; RAM budget</text>
+  <rect x="28" y="74" width="170" height="92" rx="8" fill="#111827" stroke="#334155"/>
+  <text x="113" y="98" text-anchor="middle" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">1. Classify &amp; Transform</text>
+  <text x="113" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Domain Preconditioning</text>
+  <text x="113" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">BCn Texture Precheck</text>
+  <text x="113" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">BCJ (x86/ARM64/RISC-V/Wasm)</text>
 
-  <line x1="278" y1="183" x2="310" y2="183" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 202 120 L 218 120" stroke="#06B6D4" stroke-width="2"/>
+  <polygon points="218,115 226,120 218,125" fill="#06B6D4"/>
 
   <!-- Stage 2 -->
-  <rect x="314" y="88" width="256" height="190" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1.2"/>
-  <rect x="314" y="88" width="256" height="5" rx="2" fill="#A855F7"/>
-  <text x="330" y="114" fill="#C084FC" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">STAGE 2 · PARALLEL PREP</text>
-  <text x="330" y="138" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="15" font-weight="600">GPU Compute &amp; Transforms</text>
-  <text x="330" y="164" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Content-Defined Chunking</text>
-  <text x="330" y="186" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• WGSL GPU-LZ + rANS / CDC</text>
-  <text x="330" y="206" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  (Vulkan/DX12 w/ CPU parity)</text>
-  <text x="330" y="228" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Bit-exact JPEG Lepton,</text>
-  <text x="330" y="248" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  PE/ELF/WASM BCJ, AI planes</text>
-  <text x="330" y="268" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">• Cross-file SHA-256 dedup</text>
+  <rect x="228" y="74" width="174" height="92" rx="8" fill="#111827" stroke="#334155"/>
+  <text x="315" y="98" text-anchor="middle" fill="#60A5FA" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">2. Bucket &amp; FastCDC</text>
+  <text x="315" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">12 Semantic Solid Buckets</text>
+  <text x="315" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Identity chunk dedup</text>
+  <text x="315" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Optional GPU assist on Fast/CDC</text>
 
-  <line x1="572" y1="183" x2="604" y2="183" stroke="#3B82F6" stroke-width="2" marker-end="url(#arrowBlue)"/>
+  <path d="M 406 120 L 422 120" stroke="#3B82F6" stroke-width="2"/>
+  <polygon points="422,115 430,120 422,125" fill="#3B82F6"/>
 
   <!-- Stage 3 -->
-  <rect x="608" y="88" width="256" height="190" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1.2"/>
-  <rect x="608" y="88" width="256" height="5" rx="2" fill="#3B82F6"/>
-  <text x="624" y="114" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">STAGE 3 · ROUTE &amp; ENCODE</text>
-  <text x="624" y="138" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="15" font-weight="600">12 Solid Buckets &amp; Coders</text>
-  <text x="624" y="164" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Homogenous payload routing</text>
-  <text x="624" y="186" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Precompressed media bypass</text>
-  <text x="624" y="208" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Adaptive multi-coder race:</text>
-  <text x="624" y="228" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  LZMA2 MT · Zstd-LDM · Brotli</text>
-  <text x="624" y="248" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  PPMd8 · 4-way Order-1 rANS</text>
-  <text x="624" y="268" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">• Fast / Optimal / Max / VFS</text>
+  <rect x="432" y="74" width="172" height="92" rx="8" fill="#111827" stroke="#334155"/>
+  <text x="518" y="98" text-anchor="middle" fill="#A78BFA" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">3. Parallel Entropy</text>
+  <text x="518" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Profile-Tuned Backends</text>
+  <text x="518" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Fast/VFS: Zstd L10+LDM / rANS</text>
+  <text x="518" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Opt/Max: Multi-thread LZMA2</text>
 
-  <line x1="866" y1="183" x2="898" y2="183" stroke="#22C55E" stroke-width="2" marker-end="url(#arrowGreen)"/>
+  <path d="M 608 120 L 624 120" stroke="#A855F7" stroke-width="2"/>
+  <polygon points="624,115 632,120 624,125" fill="#A855F7"/>
 
   <!-- Stage 4 -->
-  <rect x="902" y="88" width="230" height="190" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1.2"/>
-  <rect x="902" y="88" width="230" height="5" rx="2" fill="#22C55E"/>
-  <text x="918" y="114" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">STAGE 4 · CONTAINER &amp; SDK</text>
-  <text x="918" y="138" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="15" font-weight="600">Overlapped Commit</text>
-  <text x="918" y="164" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Overlapped async writer</text>
-  <text x="918" y="186" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• Verify: Skip / RAM / Full 2x</text>
-  <text x="918" y="208" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• AES-256-GCM + Reed-Solomon</text>
-  <text x="918" y="228" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">  FEC opt-in parity</text>
-  <text x="918" y="248" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">• .nzo + .nyzd delta patches</text>
-  <text x="918" y="268" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">• Zero-disk Game VFS mount</text>
+  <rect x="634" y="74" width="238" height="92" rx="8" fill="#111827" stroke="#22C55E"/>
+  <text x="753" y="98" text-anchor="middle" fill="#4ADE80" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">4. Bit-Exact .nzo &amp; Integrity</text>
+  <text x="753" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Verify-on-Write (full 2x / ram / skip)</text>
+  <text x="753" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Per-entry SHA-256 + RS Parity + AES-256-GCM</text>
+  <text x="753" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">370 deterministic fuzz tests (zero panics)</text>
 
-  <!-- Bottom Strip -->
-  <rect x="28" y="302" width="356" height="92" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="44" y="328" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700">4 Clear Profiles</text>
-  <text x="44" y="350" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Fast · Optimal (Default) · Maximum · Game VFS</text>
-  <text x="44" y="372" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Strict Pareto separation across size and speed</text>
+  <!-- Consumers Row -->
+  <rect x="28" y="188" width="410" height="76" rx="8" fill="#0F172A" stroke="#1E40AF"/>
+  <text x="44" y="212" fill="#60A5FA" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Desktop Studio &amp; CLI (NyzroStudio.exe / nyzro.exe)</text>
+  <text x="44" y="232" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">eframe/egui native UI · 1-Click Hardware Calibration</text>
+  <text x="44" y="249" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Direct .zip / .7z / .rar / .tar inspection &amp; .nzo convert</text>
 
-  <rect x="402" y="302" width="356" height="92" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="418" y="328" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700">Dual-Check Integrity</text>
-  <text x="418" y="350" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Skip (0x) · RAM Check (1x) · Full Disk Readback (2x)</text>
-  <text x="418" y="372" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Atomic temp-to-target rename + SHA-256 manifest</text>
-
-  <rect x="776" y="302" width="356" height="92" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="792" y="328" fill="#C084FC" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="700">Zero-Disk Game VFS &amp; Delta SDK</text>
-  <text x="792" y="350" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">C / C++17 / C# / Python bindings (nyzro_sdk.dll)</text>
-  <text x="792" y="372" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">7.49 ms mount · 1,256.6 MB/s 8T stream · .nyzd patches</text>
+  <rect x="454" y="188" width="418" height="76" rx="8" fill="#0F172A" stroke="#0E7490"/>
+  <text x="470" y="212" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Zero-Disk Game VFS &amp; .nyzd Delta SDK (nyzro_sdk.dll)</text>
+  <text x="470" y="232" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Unity UPM / C# / C++17 / Python · 0.6–0.74 ms mount</text>
+  <text x="470" y="249" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">99%+ smaller encrypted .nyzd binary delta patches</text>
 </svg>

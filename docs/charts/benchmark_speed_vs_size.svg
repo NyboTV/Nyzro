@@ -1,146 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 480" width="1140" height="480" role="img" aria-label="Nyzro Speed vs Archive Size Frontier Benchmark">
-  <rect width="1140" height="480" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="28" y="36" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="19" font-weight="700">
-    Speed vs. Archive Size Frontier (Bottom-Left Is Better: Smaller &amp; Faster)
-  </text>
-  <text x="28" y="58" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
-    Universal defaults (--no-calibration) · i7-13700F (24T) · 32 GiB RAM · RTX 4060 · Windows 11 x64 · Full SHA-256 verify enabled
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 400" width="900" height="400">
+  <rect width="900" height="400" rx="12" fill="#0B1120"/>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Speed vs Size Trade-offs — Archival &amp; DirectX Texture Workloads (v0.1.2)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Uniform linear pack-time scale per panel alongside compressed size &amp; unpack speed</text>
 
-  <!-- Left Panel: rust-lld.exe -->
-  <rect x="24" y="76" width="534" height="352" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="42" y="102" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="15" font-weight="700">
-    Native Executable: rust-lld.exe (208.37 MiB)
-  </text>
-  <text x="42" y="121" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12">
-    Optimal: 33.08 MiB in 18.80 s (2.7x faster &amp; 6.8% smaller than 7z)
-  </text>
+  <!-- Left Card: Silesia Archival Ratio vs Time (uniform linear scale: 340 / 40.11 = 8.477 px/s) -->
+  <rect x="28" y="74" width="414" height="298" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="48" y="100" fill="#38BDF8" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Silesia (202.12 MiB) — Linear Pack Time Scale</text>
+  <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 8.48 px per second (0–40.11s). Shorter bar = faster pack.</text>
 
-  <!-- Left Grid Lines (X: 80..520 = 0..60s, Y: 145..385 = 55..30 MiB) -->
-  <line x1="80" y1="145" x2="520" y2="145" stroke="#1E293B" stroke-width="1"/>
-  <line x1="80" y1="193" x2="520" y2="193" stroke="#1E293B" stroke-width="1"/>
-  <line x1="80" y1="241" x2="520" y2="241" stroke="#1E293B" stroke-width="1"/>
-  <line x1="80" y1="289" x2="520" y2="289" stroke="#1E293B" stroke-width="1"/>
-  <line x1="80" y1="337" x2="520" y2="337" stroke="#1E293B" stroke-width="1"/>
-  <line x1="80" y1="385" x2="520" y2="385" stroke="#334155" stroke-width="1.2"/>
+  <g font-family="Segoe UI, sans-serif" font-size="11.5">
+    <!-- 19.43s * 8.477 = 164.7 -->
+    <text x="48" y="150" fill="#4ADE80" font-weight="700">nyzro optimal</text>
+    <text x="422" y="150" text-anchor="end" fill="#F8FAFC">44.25 MiB · 19.43s · 53.4 MiB/s</text>
+    <rect x="48" y="157" width="164.7" height="10" rx="3" fill="#0EA5E9"/>
 
-  <line x1="80" y1="145" x2="80" y2="385" stroke="#334155" stroke-width="1.2"/>
-  <line x1="190" y1="145" x2="190" y2="385" stroke="#1E293B" stroke-width="1"/>
-  <line x1="300" y1="145" x2="300" y2="385" stroke="#1E293B" stroke-width="1"/>
-  <line x1="410" y1="145" x2="410" y2="385" stroke="#1E293B" stroke-width="1"/>
-  <line x1="520" y1="145" x2="520" y2="385" stroke="#1E293B" stroke-width="1"/>
+    <!-- 40.11s * 8.477 = 340.0 -->
+    <text x="48" y="190" fill="#CBD5E1">7-Zip 26.06 -mx9</text>
+    <text x="422" y="190" text-anchor="end" fill="#94A3B8">46.43 MiB · 40.11s · 148.7 MiB/s</text>
+    <rect x="48" y="197" width="340.0" height="10" rx="3" fill="#475569"/>
 
-  <text x="72" y="149" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">55M</text>
-  <text x="72" y="197" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">50M</text>
-  <text x="72" y="245" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">45M</text>
-  <text x="72" y="293" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">40M</text>
-  <text x="72" y="341" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">35M</text>
-  <text x="72" y="389" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">30M</text>
+    <!-- 17.87s * 8.477 = 151.5 -->
+    <text x="48" y="230" fill="#CBD5E1">Zstd 1.6.0 -19</text>
+    <text x="422" y="230" text-anchor="end" fill="#94A3B8">50.40 MiB · 17.87s · 867.3 MiB/s</text>
+    <rect x="48" y="237" width="151.5" height="10" rx="3" fill="#64748B"/>
 
-  <text x="80" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">0s</text>
-  <text x="190" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">15s</text>
-  <text x="300" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">30s</text>
-  <text x="410" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">45s</text>
-  <text x="520" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">60s</text>
+    <!-- 4.17s * 8.477 = 35.3 -->
+    <text x="48" y="270" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="422" y="270" text-anchor="end" fill="#94A3B8">50.66 MiB · 4.17s · 459.8 MiB/s</text>
+    <rect x="48" y="277" width="35.3" height="10" rx="3" fill="#64748B"/>
 
-  <!-- Nyzro Pareto Frontier Line Left -->
-  <polyline points="91,250.5 217.9,355.4 478.9,364.7" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5,4" opacity="0.8"/>
+    <!-- 3.08s * 8.477 = 26.1 -->
+    <text x="48" y="310" fill="#60A5FA" font-weight="700">nyzro fast (full verify)</text>
+    <text x="422" y="310" text-anchor="end" fill="#F8FAFC">54.27 MiB · 3.08s · 264.2 MiB/s</text>
+    <rect x="48" y="317" width="26.1" height="10" rx="3" fill="#3B82F6"/>
 
-  <!-- Left Competitors -->
-  <circle cx="108.4" cy="182.2" r="5.5" fill="#64748B"/>
-  <text x="120" y="186" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">Windows ZIP · 51.12 MiB (3.87 s)</text>
+    <text x="48" y="352" fill="#94A3B8" font-size="11">Optimal beats 7z -mx9 ratio in 0.48x time; Zstd/WinRAR unpack faster.</text>
+  </g>
 
-  <circle cx="99.7" cy="294.1" r="5.5" fill="#64748B"/>
-  <text x="112" y="290" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">WinRAR -m3 · 39.47 MiB (2.68 s)</text>
+  <!-- Right Card: FS25 BCn DDS & 3D Assets (uniform linear scale: 340 / 94.05 = 3.615 px/s) -->
+  <rect x="458" y="74" width="414" height="298" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="478" y="100" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">FS25 DDS/3D (251.58 MiB) — Linear Pack Time</text>
+  <text x="478" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Scale: 3.62 px per second (0–94.05s). Shorter bar = faster pack.</text>
 
-  <circle cx="113.2" cy="298.9" r="5.5" fill="#94A3B8"/>
-  <text x="125" y="309" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">WinRAR -m5 -s · 38.97 MiB (4.53 s)</text>
+  <g font-family="Segoe UI, sans-serif" font-size="11.5">
+    <!-- 2.95s * 3.615 = 10.7 -->
+    <text x="478" y="150" fill="#4ADE80" font-weight="700">nyzro fast (full verify)</text>
+    <text x="854" y="150" text-anchor="end" fill="#F8FAFC">122.73 MiB · 2.95s · 460.2 MiB/s</text>
+    <rect x="478" y="157" width="10.7" height="10" rx="3" fill="#22C55E"/>
 
-  <circle cx="456.4" cy="332.1" r="6" fill="#94A3B8"/>
-  <text x="444" y="324" text-anchor="end" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12">7z (bsdtar/liblzma) · 35.51 MiB (51.33 s)</text>
+    <!-- 2.87s * 3.615 = 10.4 -->
+    <text x="478" y="190" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <text x="854" y="190" text-anchor="end" fill="#F8FAFC">123.36 MiB · 2.87s · 1,407.5 MiB/s LRU</text>
+    <rect x="478" y="197" width="10.4" height="10" rx="3" fill="#06B6D4"/>
 
-  <!-- Left Nyzro Points -->
-  <circle cx="91.0" cy="250.5" r="7" fill="#06B6D4"/>
-  <text x="104" y="254" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Fast · 44.01 MiB (1.50 s)</text>
+    <!-- 94.05s * 3.615 = 340.0 -->
+    <text x="478" y="230" fill="#CBD5E1">Zstd 1.6.0 --ultra -22</text>
+    <text x="854" y="230" text-anchor="end" fill="#94A3B8">123.01 MiB · 94.05s · 792.0 MiB/s</text>
+    <rect x="478" y="237" width="340.0" height="10" rx="3" fill="#475569"/>
 
-  <circle cx="217.9" cy="355.4" r="10.5" fill="#3B82F6" fill-opacity="0.22"/>
-  <circle cx="217.9" cy="355.4" r="6.5" fill="#3B82F6" stroke="#93C5FD" stroke-width="1.5"/>
-  <text x="232" y="352" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Optimal · 33.08 MiB (18.80 s)</text>
+    <!-- 6.06s * 3.615 = 21.9 -->
+    <text x="478" y="270" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="854" y="270" text-anchor="end" fill="#94A3B8">124.58 MiB · 6.06s · 332.7 MiB/s</text>
+    <rect x="478" y="277" width="21.9" height="10" rx="3" fill="#64748B"/>
 
-  <circle cx="478.9" cy="364.7" r="7" fill="#22C55E"/>
-  <text x="466" y="378" text-anchor="end" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Max · 32.11 MiB (54.39 s)</text>
+    <!-- 43.40s * 3.615 = 156.9 -->
+    <text x="478" y="310" fill="#CBD5E1">7-Zip 26.06 -mx9</text>
+    <text x="854" y="310" text-anchor="end" fill="#94A3B8">115.04 MiB · 43.40s · 120.6 MiB/s</text>
+    <rect x="478" y="317" width="156.9" height="10" rx="3" fill="#64748B"/>
 
-  <!-- Right Panel: Silesia Corpus -->
-  <rect x="582" y="76" width="534" height="352" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="600" y="102" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="15" font-weight="700">
-    Mixed Benchmark: Silesia Corpus (202.12 MiB, 12 Files)
-  </text>
-  <text x="600" y="121" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">
-    Optimal: 44.47 MiB in 18.02 s (3.16x faster &amp; 5.3% smaller than 7z)
-  </text>
-
-  <!-- Right Grid Lines (X: 638..1078 = 0..70s, Y: 145..385 = 70..40 MiB) -->
-  <line x1="638" y1="145" x2="1078" y2="145" stroke="#1E293B" stroke-width="1"/>
-  <line x1="638" y1="185" x2="1078" y2="185" stroke="#1E293B" stroke-width="1"/>
-  <line x1="638" y1="225" x2="1078" y2="225" stroke="#1E293B" stroke-width="1"/>
-  <line x1="638" y1="265" x2="1078" y2="265" stroke="#1E293B" stroke-width="1"/>
-  <line x1="638" y1="305" x2="1078" y2="305" stroke="#1E293B" stroke-width="1"/>
-  <line x1="638" y1="345" x2="1078" y2="345" stroke="#1E293B" stroke-width="1"/>
-  <line x1="638" y1="385" x2="1078" y2="385" stroke="#334155" stroke-width="1.2"/>
-
-  <line x1="638" y1="145" x2="638" y2="385" stroke="#334155" stroke-width="1.2"/>
-  <line x1="763.7" y1="145" x2="763.7" y2="385" stroke="#1E293B" stroke-width="1"/>
-  <line x1="889.4" y1="145" x2="889.4" y2="385" stroke="#1E293B" stroke-width="1"/>
-  <line x1="1015.1" y1="145" x2="1015.1" y2="385" stroke="#1E293B" stroke-width="1"/>
-
-  <text x="630" y="149" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">70M</text>
-  <text x="630" y="189" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">65M</text>
-  <text x="630" y="229" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">60M</text>
-  <text x="630" y="269" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">55M</text>
-  <text x="630" y="309" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">50M</text>
-  <text x="630" y="349" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">45M</text>
-  <text x="630" y="389" text-anchor="end" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">40M</text>
-
-  <text x="638" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">0s</text>
-  <text x="763.7" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">20s</text>
-  <text x="889.4" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">40s</text>
-  <text x="1015.1" y="406" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">60s</text>
-
-  <!-- Nyzro Pareto Frontier Line Right -->
-  <polyline points="654.2,252.9 751.3,349.2 1052.2,355.1" fill="none" stroke="#3B82F6" stroke-width="2" stroke-dasharray="5,4" opacity="0.8"/>
-
-  <!-- Right Competitors -->
-  <circle cx="668.4" cy="184.7" r="5.5" fill="#64748B"/>
-  <text x="681" y="189" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">Windows ZIP · 65.04 MiB (4.84 s)</text>
-
-  <circle cx="652.5" cy="291.3" r="5.5" fill="#64748B"/>
-  <text x="665" y="287" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">WinRAR -m3 · 51.71 MiB (2.30 s)</text>
-
-  <circle cx="664.3" cy="299.7" r="5.5" fill="#94A3B8"/>
-  <text x="677" y="308" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">WinRAR -m5 -s · 50.66 MiB (4.19 s)</text>
-
-  <circle cx="995.8" cy="329.5" r="6" fill="#94A3B8"/>
-  <text x="983" y="321" text-anchor="end" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12">7z (bsdtar/liblzma) · 46.94 MiB (56.92 s)</text>
-
-  <!-- Right Nyzro Points -->
-  <circle cx="654.2" cy="252.9" r="7" fill="#06B6D4"/>
-  <text x="667" y="256" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Fast · 56.51 MiB (2.57 s)</text>
-
-  <circle cx="751.3" cy="349.2" r="10.5" fill="#3B82F6" fill-opacity="0.22"/>
-  <circle cx="751.3" cy="349.2" r="6.5" fill="#3B82F6" stroke="#93C5FD" stroke-width="1.5"/>
-  <text x="766" y="346" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Optimal · 44.47 MiB (18.02 s)</text>
-
-  <circle cx="1052.2" cy="355.1" r="7" fill="#22C55E"/>
-  <text x="1039" y="375" text-anchor="end" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Max · 43.74 MiB (65.89 s)</text>
-
-  <!-- Footer Legend -->
-  <rect x="24" y="440" width="12" height="12" rx="3" fill="#06B6D4"/>
-  <text x="42" y="451" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Fast (Max Speed)</text>
-  <rect x="176" y="440" width="12" height="12" rx="3" fill="#3B82F6"/>
-  <text x="194" y="451" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Optimal (Default Balance)</text>
-  <rect x="372" y="440" width="12" height="12" rx="3" fill="#22C55E"/>
-  <text x="390" y="451" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Maximum (Smallest Size)</text>
-  <rect x="572" y="440" width="12" height="12" rx="3" fill="#94A3B8"/>
-  <text x="590" y="451" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR / 7z / Windows ZIP</text>
-  <text x="1116" y="451" text-anchor="end" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">Verified SHA-256 bit-exact on every run</text>
+    <text x="478" y="352" fill="#94A3B8" font-size="11">nyzro fast beats WinRAR &amp; Zstd -22 in size + pack speed (2.95s vs 94.05s).</text>
+  </g>
 </svg>

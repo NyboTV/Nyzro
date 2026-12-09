@@ -1,256 +1,251 @@
-<div align="center">
-
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/charts/nyzro_banner_dark.svg">
-  <source media="(prefers-color-scheme: light)" srcset="docs/charts/nyzro_banner_light.svg">
-  <img alt="Nyzro Lossless Archiver & Zero-Disk Game VFS SDK" src="docs/charts/nyzro_banner_dark.svg" width="100%">
-</picture>
-
-<h3>Bit-exact lossless compression engineered for speed, density, and direct game-asset streaming.</h3>
-
-<p>
-  <img src="https://img.shields.io/badge/release-v0.1.1-3B82F6?style=flat-square" alt="Release v0.1.1">
-  <img src="https://img.shields.io/badge/rust-pure%20%7C%20zero%20copyleft-06B6D4?style=flat-square" alt="Pure Rust Zero Copyleft">
-  <img src="https://img.shields.io/badge/integrity-SHA--256%20bit--exact-22C55E?style=flat-square" alt="SHA-256 Bit-Exact">
-  <img src="https://img.shields.io/badge/platform-Windows%20x64-334155?style=flat-square" alt="Windows x64">
-  <img src="https://img.shields.io/badge/SDK-C%20%7C%20C%2B%2B17%20%7C%20C%23%20%7C%20Python-A855F7?style=flat-square" alt="SDK Bindings">
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/charts/nyzro_banner_dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="docs/charts/nyzro_banner_light.svg">
+    <img alt="Nyzro — Zero-Disk Game VFS SDK & Bit-Exact .nzo Archiver" src="docs/charts/nyzro_banner_dark.svg" width="900">
+  </picture>
 </p>
-
-<p>
-  <a href="#benchmarks">Benchmarks</a> &nbsp;&bull;&nbsp;
-  <a href="#nyzro-studio">Nyzro Studio</a> &nbsp;&bull;&nbsp;
-  <a href="#cli-quick-start">CLI Quick Start</a> &nbsp;&bull;&nbsp;
-  <a href="#developer--game-vfs-sdk">Game VFS SDK</a> &nbsp;&bull;&nbsp;
-  <a href="#licensing--repository-scope">Licensing</a>
-</p>
-
-</div>
-
----
-
-**Nyzro (`v0.1.1`)** is a pure-Rust lossless archiver, native desktop explorer (**Nyzro Studio**, `NyzroStudio.exe` via `eframe`/`egui`), CLI tool (`nyzro.exe`), Windows 11 Explorer shell extension (`nyzro_shell_ext.dll`), and embeddable **Zero-Disk Game VFS &amp; Binary Delta Patching SDK** (`nyzro_sdk.dll` / `libnyzro_sdk.so`).
-
-Instead of pushing executables, telemetry logs, uncompressed media containers, and AI model weights through a single generic codec, Nyzro inspects payloads up front, applies reversible domain transforms, deduplicates cross-file chunks, routes streams into 12 isolated solid buckets, and races multi-threaded entropy coders with full SHA-256 verification.
-
----
-
-## Benchmarks
-
-> Measured with final release `nyzro.exe` using **universal out-of-the-box defaults (`--no-calibration`)** and **full 2x disk readback verification enabled by default**, on `Intel Core i7-13700F` (`16` cores / `24` threads), `31.8 GiB` RAM, `RTX 4060`, Windows 11 x64.
 
 <p align="center">
-  <img src="docs/charts/benchmark_speed_vs_size.svg" alt="Nyzro Speed vs Archive Size Frontier Benchmark" width="100%">
+  <a href="https://github.com/NyboTV/Nyzro/releases/tag/v0.1.2">
+    <img src="https://img.shields.io/badge/release-v0.1.2-2563eb?style=for-the-badge" alt="Release v0.1.2">
+  </a>
+  <img src="https://img.shields.io/badge/Zero--Disk%20VFS-Unity%20%7C%20C%23%20%7C%20C%2B%2B17%20%7C%20Python-06b6d4?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
+  <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2099%25%2B%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
+  <img src="https://img.shields.io/badge/Windows%20x64-Available%20Now-0f172a?style=for-the-badge" alt="Windows x64">
+  <a href="LICENSE.md">
+    <img src="https://img.shields.io/badge/license-Free%20Personal%20%2F%2030--Day%20Commercial%20Eval-475569?style=for-the-badge" alt="License">
+  </a>
 </p>
 
-- **3.16x faster &amp; smaller than 7z:** On Silesia (`202.12 MiB`), **Nyzro Optimal** (`-p optimal`, default) packs to **`44.47 MiB`** in **`18.02 s`** vs `7z` (`bsdtar / liblzma 5.8.3`) at `46.94 MiB` in `56.92 s`, while shrinking **12.2%** below WinRAR `-m5 -s` (`50.66 MiB`) and **31.6%** below Windows ZIP (`65.04 MiB`).
-- **2.73x faster &amp; 15.1% smaller on large binaries:** On `rust-lld.exe` (`208.37 MiB`), **Nyzro Optimal** hits **`33.08 MiB`** in **`18.80 s`** (`-6.8%` vs `7z`, `-15.1%` vs WinRAR `-m5 -s`, `-35.3%` vs ZIP); **Nyzro Maximum** reaches **`32.11 MiB`** (`84.59%` saved).
-- **Zero-`%TEMP%` Direct Archive Convert:** Directly re-packs a `1.01 GiB` `.zip` (`DreamWorks`, `1.20 GiB` raw) down to **`893.46 MiB` (`-13.27%`, `143.4 MB` saved)** in `51.33 s` and shrinks a solid `.7z` (`Mario Party 5`, `583.60 MiB`) down another **`-2.67%` (`568.01 MiB`)** with zero temporary disk extraction.
-
-<details>
-<summary><b>Full Benchmark Tables, Multi-Domain Corpus, Media Bypass &amp; Charts</b> &mdash; click to expand</summary>
-
-<br>
-
-### 1. Silesia Corpus (`202.12 MiB` / `211,938,580` Bytes, 12 Standard Files)
-
-![Silesia Corpus Compression Benchmark](docs/charts/benchmark_silesia_size.svg)
-
-| Compressor / Profile | Archive Size | Space Saved | Pack Time | Unpack Speed | SHA-256 Verify | Valid |
-| --- | ---: | ---: | ---: | ---: | ---: | :---: |
-| **Nyzro Maximum (`-p max`)** | **43.74 MiB** (`45,863,564 B`) | **78.36%** | 65.89 s | 17.0 MB/s | 17.0 MB/s | Yes |
-| **Nyzro Optimal (`-p optimal`, Default)** | **44.47 MiB** (`46,628,335 B`) | **78.00%** | **18.02 s** | 26.4 MB/s | 26.7 MB/s | Yes |
-| **Nyzro Optimal (`--max-ram-mb 256`)** | 45.04 MiB (`47,226,025 B`) | 77.72% | 41.82 s | &mdash; | 35.4 MB/s | Yes |
-| **7z (`Windows bsdtar / liblzma 5.8.3`)** | 46.94 MiB (`49,215,451 B`) | 76.78% | 56.92 s | &mdash; | &mdash; | &mdash; |
-| **WinRAR RAR5 Best (`-m5 -s`)** | 50.66 MiB (`53,120,691 B`) | 74.94% | 4.19 s | &mdash; | &mdash; | &mdash; |
-| **WinRAR RAR5 Standard (`-m3`)** | 51.71 MiB (`54,218,295 B`) | 74.42% | 2.30 s | &mdash; | &mdash; | &mdash; |
-| **Nyzro Game VFS (`-p game-vfs`)** | 56.48 MiB (`59,218,024 B`) | 72.06% | 3.13 s | 222.1 MB/s | **289.9 MB/s** | Yes |
-| **Nyzro Fast (`-p fast`, Full 2x Verify)** | 56.51 MiB (`59,255,642 B`) | 72.04% | **2.57 s** | **240.6 MB/s** | 277.6 MB/s | Yes |
-| **Windows ZIP (`bsdtar / zlib`)** | 65.04 MiB (`68,198,675 B`) | 67.82% | 4.84 s | &mdash; | &mdash; | &mdash; |
-
-> Configurable write verification on **Nyzro Fast** (`59,255,642 B`, Silesia): `--verify skip` finishes in **`1.96 s`**, `--verify ram` finishes in **`2.08 s`**, and `--verify full` (default 2x disk readback) finishes in **`2.57 s`** (`all_valid = true`).
-
-### 2. Executables, Multi-Domain Corpus, Direct Convert &amp; Media Bypass
-
-![Multi-Workload Comparison vs WinRAR, 7z & ZIP](docs/charts/benchmark_categories_winrar.svg)
-
-**Native Executable (`rust-lld.exe` &mdash; `218,487,717` Bytes / `208.37 MiB`):**
-
-| Engine / Profile | Archive Size | Space Saved | Pack Time | Verified |
-| --- | ---: | ---: | ---: | :---: |
-| **Nyzro Maximum (`-p max`)** | **32.11 MiB** (`33,674,155 B`) | **84.59%** | 54.39 s | Yes |
-| **Nyzro Optimal (`-p optimal`)** | **33.08 MiB** (`34,691,582 B`) | **84.12%** | **18.80 s** | Yes |
-| **7z (`Windows bsdtar / liblzma 5.8.3`)** | 35.51 MiB (`37,233,939 B`) | 82.96% | 51.33 s | &mdash; |
-| **WinRAR RAR5 Best (`-m5 -s`)** | 38.97 MiB (`40,865,966 B`) | 81.30% | 4.53 s | &mdash; |
-| **WinRAR RAR5 Standard (`-m3`)** | 39.47 MiB (`41,384,162 B`) | 81.06% | 2.68 s | &mdash; |
-| **Nyzro Fast (`-p fast`)** | 44.01 MiB (`46,143,791 B`) | 78.88% | **1.50 s** | Yes |
-| **Windows ZIP (`bsdtar / zlib`)** | 51.12 MiB (`53,605,967 B`) | 75.47% | 3.87 s | &mdash; |
-
-**93-File Multi-Domain Corpus (`1,817,189` Bytes across logs, docs, DBs, media, AI/ML tensors, binaries, Unicode edge cases):**
-
-- **Nyzro Maximum (`-p max`):** **`464,822 B`** (`74.42%` saved, **`-13.52%`** smaller than WinRAR `-m5 -s`, `verify_ok = true`)
-- **Nyzro Optimal (`-p optimal`):** **`469,145 B`** (`74.18%` saved, **`-12.72%`** smaller than WinRAR `-m5 -s`, `0.48 s`, `verify_ok = true`)
-- **Nyzro Game VFS (`-p game-vfs`):** **`507,318 B`** (`72.08%` saved, **`-5.61%`** smaller than WinRAR `-m5 -s`, `0.47 s`, `verify_ok = true`)
-- **Nyzro Fast (`-p fast`):** **`526,600 B`** (`71.02%` saved, **`-2.03%`** smaller than WinRAR `-m5 -s`, `verify_ok = true`)
-- **WinRAR RAR5 Best (`-m5 -s`):** `537,487 B` (`70.42%` saved) &middot; **WinRAR Standard (`-m3`):** `563,894 B` (`68.97%` saved)
-- *(Note: Windows built-in `tar.exe` / `bsdtar` failed on Unicode path `./edge/unicode_names/` during `.7z`/`.zip` archival and could not complete this corpus.)*
-
-**Direct Foreign Archive Convert (`convert` without `%TEMP%` staging) &amp; Media Bypass:**
-
-- **`DreamWorks` `.zip` ➔ `.nzo` (`1,080,224,296 B` `.zip` / `1.20 GiB` raw):** `optimal` outputs **`936,858,798 B` (`-13.27%`, `143.37 MB` saved vs `.zip`)** in `51.33 s`; `fast` outputs **`996,496,542 B` (`-7.75%` vs `.zip`)** in `10.26 s` (`324.2 MB/s` verify).
-- **`Mario Party 5` `.7z` ➔ `.nzo` (`611,945,950 B` solid `.7z` / `884 MiB` raw):** `optimal` outputs **`595,596,410 B` (`-2.67%` smaller than `.7z` solid)** in `59.45 s` (`46.8 MB/s` verify); `fast` converts in `23.95 s` (`533.5 MB/s` verify).
-- **Precompressed `.mp4` Media Bypass (`123,355,984 B` video):** **Nyzro Fast** packs + SHA-256 verifies in **`0.81 s`** (`2.7x` faster than Windows ZIP at `2.19 s` and `3.4x` faster than WinRAR `-m5 -s` at `2.74 s`).
-
-### 3. Zero-Disk Game VFS SDK &amp; Architecture Pipeline
-
-![Zero-Disk Game VFS SDK & Throughput Benchmark](docs/charts/game_vfs_and_ram_scaling.svg)
-
-Measured with `nyzro_sdk.dll` via [`nyzro_sdk.py`](nyzro-ffi/python/nyzro_sdk.py) on Silesia (`silesia_game-vfs.nzo`):
-- **Mount Latency:** **`7.49 ms`**
-- **Cold 1-Thread Full Read (`read_into`):** **`235.7 MB/s`** (`857.6 ms`)
-- **Warm 8-Thread Concurrent Stream (`read_range`):** **`1,256.6 MB/s`** (`1.26 GB/s`, reading `1,617.0 MiB` in `1.287 s` with zero disk writes)
-
-![Nyzro 4-Stage Architecture Pipeline](docs/charts/architecture_pipeline.svg)
-
-</details>
-
----
-
-## Nyzro Studio
+<h3 align="center">
+  Mount compressed game builds in under 1 ms. Ship sub-megabyte <code>.nyzd</code> binary delta updates.<br>
+  Verify every byte with SHA-256 — or pack <code>.nzo</code> archives up to 13–17% smaller than WinRAR <code>-m5 -s</code> on mixed/linker data.
+</h3>
 
 <p align="center">
-  <img src="docs/charts/nyzro_studio_preview.png" alt="Nyzro Studio Explorer UI running in Dark Mode" width="100%">
+  <a href="#-quick-start">Quick Start</a> ·
+  <a href="#-zero-disk-game-vfs--delta-sdk">Game VFS SDK</a> ·
+  <a href="#-verified-benchmarks-v012">Benchmarks</a> ·
+  <a href="#-desktop-studio--cli-nzo">Archiver & Studio</a> ·
+  <a href="#-30-day-free-evaluation--licensing">Licensing</a>
 </p>
 
-- **Explorer-Style Interface:** Clickable breadcrumb path bar, quick filter (`Ctrl+K`), sortable columns (`Name`, `Type`, `Size`, `Modified`, plus semantic bucket and SHA-256 in Advanced mode), custom vector file icons, keyboard navigation (`F5`, `F2`, `Delete`, `Backspace`, `Enter`), and pure in-app modals.
-- **Direct Archive Browsing &amp; Foreign Convert Prompt:** Browse `.nzo`, `.zip`, `.7z`, and `.rar` containers in-place; when packing foreign archives, Nyzro Studio offers direct zero-`%TEMP%` conversion to `.nzo`.
-- **Live Telemetry &amp; Resource Control:** In-app progress drawer with throughput/ETA ring charts, Pause/Resume, CPU `%` cap presets, and configurable verification (`Skip` / `RAM 1x` / `Full 2x`).
-- **1-Click Hardware Calibration &amp; 12 Languages:** Built-in PC benchmark profiles CPU scaling, GPU compute vs CPU SIMD, and storage throughput into a reusable device calibration profile. English-first UI with 12 languages.
+---
+
+## Why Nyzro?
+
+Most general archivers force a false trade-off between **build size**, **runtime I/O**, and **patch bandwidth**. **Nyzro** combines two tightly coupled Rust components:
+
+1. **Zero-Disk Game VFS & Binary Delta SDK (`nyzro_sdk.dll`)** — Mount `.nzo` asset bundles in **0.59–0.74 ms** directly inside Unity (C# UPM), C++17, or Python without extracting to disk, read from a 256 MiB LRU cache at **997–2,071 MiB/s** across 8 threads (or **212–259 MiB/s** cold 1-thread decode), pack **23.8–30.3% smaller** builds than Unity-style `LZ4 -1`, and ship **99%+ smaller `.nyzd` binary delta patches**.
+2. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — Pure-Rust Windows x64 `.nzo` archiver built with `eframe`/`egui` (free for personal non-commercial use; 30-day commercial evaluation), featuring hardware auto-calibration, BCn/BCJ/Delta preconditioning across 12 semantic buckets, and configurable **SHA-256 Verify-on-Write** (`full` 2x default / `ram` 1x / `skip`).
+
+> **Upfront honesty on trade-offs:** Nyzro does **not** win every metric. On raw stream pack/unpack speed, `Zstd`, `LZ4`, and `WinRAR -m3` unpack dramatically faster (`350–1,222 MiB/s` vs Nyzro `fast` `130–460 MiB/s`, `game-vfs` `212–259 MiB/s` cold decode, and `optimal` `53–233 MiB/s`). Reaching `optimal`/`max`'s ~13% size lead over `WinRAR -m5 -s` on Silesia takes `19.4–63.2 s` vs WinRAR's `4.17 s`. On the *FOUNDRY* Unity slice, `7-Zip -mx9` (`17.25%`) and `WinRAR -m5 -s` (`18.58%`) pack tighter than Nyzro `optimal` (`18.89%`). Where Nyzro stands out is **Silesia compression vs pack speed (`44.25 MiB` in `19.43 s` vs `7-Zip -mx9` `46.43 MiB` in `40.11 s`)**, **BCn `.dds`/3D textures (`nyzro fast` beats both `WinRAR` and `Zstd -19/--ultra -22` in size AND pack speed)**, and **instant-mount VFS + AES-256-GCM encrypted `.nyzd` delta updates** in one embeddable C-ABI library.
 
 ---
 
-## Core Highlights
+## 📦 Quick Start
 
-- **4 Clear Profiles:** `Fast` (throughput priority), `Optimal` (default Pareto sweet spot), `Maximum` (minimum archive size), and `Game VFS` (`2 MiB` fast-seek blocks).
-- **Configurable Dual-Check Integrity:** Choose between `Full 2x` (default readback verification from disk before final rename), `RAM 1x` (in-memory stream check), or `Skip` (`0x`) when maximum speed is required; backed by SHA-256 manifests, verify-on-write, and optional Reed-Solomon FEC parity.
-- **Universal Multi-Core Scaling + `calibrate`:** Smooth cross-hardware thread budgeting prevents oversubscription out of the box, while `nyzro calibrate --save` tunes threads and GPU routing to each machine.
-- **WGSL GPU Compute + Reversible Semantic Preconditioning:** Vulkan/DX12 compute kernels (`CDC` content-defined chunking and `GPU-LZ+rANS`) paired with exact CPU SIMD fallbacks, lossless JPEG Lepton recompression, `PE`/`ELF`/`WASM` filters, and AI/ML tensor plane splitting.
-- **Bounded Streaming from 1 KB to Multi-TB:** Strict `--max-ram-mb` and `--window-mb` controls keep memory bounded without staging temporary archives in `%TEMP%`.
-- **Zero-Disk Game VFS &amp; `.nyzd` Binary Delta Patches:** Mount compressed `.nzo` packages directly in memory (`7.49 ms` mount, `1,256.6 MB/s` 8-thread read) and ship minimal binary launcher diffs (`nyzro diff` / `patch`).
+Download from **[Releases v0.1.2](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.2)**:
 
----
-
-## At-a-Glance Comparison
-
-| Capability | Nyzro (`v0.1.1`) | WinRAR (`.rar`) | 7-Zip (`.7z`) | Standard `.zip` |
-| --- | :---: | :---: | :---: | :---: |
-| **Domain Preconditioning (Images, Audio, ML, Logs, Bins)** | **Yes (Bit-Exact)** | Partial (Filters) | Partial (BCJ) | No |
-| **Cross-File Content-Defined Deduplication (CDC)** | **Yes** | Solid window only | Solid window only | No |
-| **Zero-Disk Multi-Threaded Game VFS SDK (`C/C++/C#/Python`)** | **Yes (`1.26 GB/s`)** | No | No | Read-only wrappers |
-| **Native Binary Launcher Delta Patches (`.nyzd`)** | **Yes** | No | No | No |
-| **Direct Foreign Archive Convert (Zero `%TEMP%` staging)** | **Yes** | Manual convert | Manual repack | No |
-| **Configurable Readback Verification + SHA-256 + FEC** | **Yes (`Skip`/`1x`/`2x`)** | BLAKE2sp + RR | CRC32 | CRC32 |
-| **Pure-Rust Desktop UI + Win11 Context Menu** | **Yes (12 Languages)** | Closed Shareware | Legacy Win32 UI | OS Built-in |
-| **Bounded Low-RAM Out-of-Core Streaming (`--max-ram-mb`)** | **Yes (`>= 64 MiB`)** | Dict RAM constrained | Dict RAM constrained | Streaming deflate |
-
----
-
-## CLI Quick Start
+| Download | Purpose | Notes |
+|---|---|---|
+| [`Nyzro-Setup-0.1.2-x64.exe`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/Nyzro-Setup-0.1.2-x64.exe) | Full Windows x64 Installer | Installs `NyzroStudio.exe`, `nyzro.exe`, Win11 Explorer context menu, & optional SDK |
+| [`Nyzro-0.1.2-Windows-x64-Portable.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/Nyzro-0.1.2-Windows-x64-Portable.zip) | Portable CLI + Studio Bundle | Zero registry writes (`nyzro.exe`, `NyzroStudio.exe`, `nyzro_sdk.dll`) |
+| [`Nyzro-SDK-v0.1.2.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/Nyzro-SDK-v0.1.2.zip) | **Game VFS & Delta SDK** | Turnkey Unity UPM (`unity/` + pre-placed `.dll` & `.meta`), C++17, C#/.NET, Python, `.lib` |
+| [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/SHA256SUMS.txt) | Verification Checksums | Exact SHA-256 digests for all v0.1.2 release archives |
 
 ```powershell
-# Default balanced lossless pack with full 2x readback verification
-nyzro.exe pack .\my_folder -o .\archive.nzo -p optimal
-
-# Fast pack with 1x RAM check and explicit CPU usage cap
-nyzro.exe pack .\my_folder -o .\fast.nzo -p fast --verify ram --cpu-limit 65
-
-# Maximum compression with 256 MiB window & 5% Reed-Solomon recovery shards
-nyzro.exe pack .\my_folder -o .\compact.nzo -p max --window-mb 256 --recovery-percent 5
-
-# Calibrate once for the current PC's CPU, GPU, RAM, and NVMe/SSD tier
-nyzro.exe calibrate --save
-
-# Convert .zip / .7z / .rar / .tar.* directly into .nzo without %TEMP% staging
-nyzro.exe convert .\legacy_backup.7z -o .\backup.nzo -p optimal
-
-# Pack game assets for low-latency Zero-Disk Game VFS streaming
-nyzro.exe pack .\GameAssets -o .\assets.nzo -p game-vfs
-
-# Verify 100% SHA-256 integrity or unpack to disk
-nyzro.exe verify .\archive.nzo
-nyzro.exe unpack .\archive.nzo -o .\restored
-
-# Generate & apply binary launcher delta patches (.nyzd)
-nyzro.exe diff .\build_v1.nzo .\build_v2.nzo -o .\update_v1_to_v2.nyzd
-nyzro.exe patch .\build_v1.nzo .\update_v1_to_v2.nyzd -o .\build_v2_rebuilt.nzo
+# Verify downloaded installer hash on Windows before running
+Get-FileHash .\Nyzro-Setup-0.1.2-x64.exe -Algorithm SHA256
 ```
 
 ---
 
-## Developer &amp; Game VFS SDK
+## 🎮 Zero-Disk Game VFS & Delta SDK
 
-The **Nyzro SDK** (`nyzro_sdk.dll` on Windows / `libnyzro_sdk.so` on Linux &amp; SteamOS / `libnyzro_sdk.dylib` on macOS) exposes the entire pure-Rust engine over a panic-safe C-ABI with zero external runtime dependencies. Full reference: [`nyzro-ffi/README_SDK.md`](nyzro-ffi/README_SDK.md).
+### Built for Unity, Custom Engines, Launchers & Game Servers
+* **Turnkey Unity UPM Package (`unity/` in `Nyzro-SDK-v0.1.2.zip`):** Install via *Window → Package Manager → `+` → Add package from disk...* (`com.nyeo.nyzro.vfs`). Pre-bundles `nyzro_sdk.dll` + Unity `.meta` import settings (`Plugins/x86_64/`), IL2CPP-safe callbacks, `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream` / `LoadFromStreamAsync`), and the async **Tools → Nyzro → Game VFS Packer & Delta Builder** Editor window. *(Note: a raw GitHub source checkout omits binaries — download `Nyzro-SDK-v0.1.2.zip` for turnkey UPM.)*
+* **No Temp-Folder Unpacking:** Assets decompress directly from `2 MiB` solid blocks via `nyzro_sdk.dll` (`useGpu = false` by default on VFS mounts so runtime games keep full GPU ownership).
+* **Sub-Megabyte Live Updates (`.nyzd`):** Block/chunk binary diff (`Identity` entries deduplicated at FastCDC chunk granularity; preconditioned BCn/BCJ assets replaced at entry granularity) with AES-256-GCM encryption when source archives use `--password`.
 
-<details>
-<summary><b>C++17 &amp; CMake (Unreal Engine / Native Engines)</b> &mdash; click to expand</summary>
+<p align="center">
+  <img src="docs/charts/game_vfs_and_ram_scaling.svg" alt="Nyzro Zero-Disk Game VFS Mount Latency, Throughput & Real Delta Patching" width="880">
+</p>
 
-```cmake
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.1/cmake")
-find_package(NyzroSDK REQUIRED)
-target_link_libraries(my_game PRIVATE Nyzro::SDK)
-```
+### Measured SDK & Binary Delta Results (v0.1.2)
 
-```cpp
-#include "NyzroGameVfs.hpp"
+| Real Workload (`256 MiB` LRU Cache, 8 Reader Threads) | Raw Asset Input | Game-VFS `.nzo` Size | vs Unity `LZ4 -1` | Mount Time | Cold Decode (1 Thread) | Cached Read (8 Threads, SHA-256) |
+|---|---:|---:|---:|---:|---:|---:|
+| **Unity Build Slice (*FOUNDRY*, 117 files)** | 159.11 MiB | **36.57 MiB** (22.99%) | **-30.3%** smaller | **0.72 ms** | 212.3 MiB/s | **1,601.0 MiB/s** |
+| **DirectX BCn `.dds`/3D (*FS25*, 77 files)** | 251.58 MiB | **123.36 MiB** (49.03%) | **-23.8%** smaller | **0.74 ms** | 228.6 MiB/s | **1,407.5 MiB/s** |
+| **Silesia Mixed Corpus (12 files)** | 202.12 MiB | **55.72 MiB** (27.57%) | **-41.8%** smaller | **0.60 ms** | 259.3 MiB/s | **2,071.3 MiB/s** |
+| **Native Linker Binary (`rust-lld.exe`)** | 208.37 MiB | **44.25 MiB** (21.24%) | **-41.8%** smaller | **0.59 ms** | 224.1 MiB/s | **996.8 MiB/s** |
 
-int main() {
-    nyzro::NyzroLicense::set_license_key("NYZLIC-1.<payload>.<sig>"); // optional in local evaluation
-    auto mount = nyzro::NyzroArchiveMount::mount("game_assets.nzo", "", true, 128);
-    auto header = mount.read_range("levels/level01.pak", 0, 4096);
-    return 0;
-}
-```
-Starter: [`nyzro-ffi/examples/cpp_vfs_demo.cpp`](nyzro-ffi/examples/cpp_vfs_demo.cpp) &middot; C header: [`nyzro-ffi/include/nyzro_sdk.h`](nyzro-ffi/include/nyzro_sdk.h) &middot; C++ wrapper: [`nyzro-ffi/cpp/NyzroGameVfs.hpp`](nyzro-ffi/cpp/NyzroGameVfs.hpp)
-
-</details>
-
-<details>
-<summary><b>C# / .NET (Unity AssetBundle &amp; Godot .NET Streams)</b> &mdash; click to expand</summary>
+* **Measured `.nyzd` Binary Delta Patches (Adding Real Unmodified Game Files, Verified with `nyzro verify`):**
+  * **FOUNDRY Unity (`159.11 MiB` → added real `unity default resources` `1.49 MiB` + updated `ScriptingAssemblies.json`):** Full rebuild `36.85 MiB` → `.nyzd` patch **`270.2 KiB` (`0.72%` of full build, `99.28%` bandwidth saved)** · Diff `0.34 s` · Apply `1.19 s`.
+  * **Farming Simulator 25 DDS/3D (`251.58 MiB` → added real `claasWeights_normal.dds` `2.67 MiB`):** Full rebuild `123.52 MiB` → `.nyzd` patch **`158.5 KiB` (`0.13%` of full build, `99.87%` bandwidth saved)** · Diff `0.74 s` · Apply `2.06 s`.
 
 ```csharp
-using Nyeo.Nyzro;
-
-NyzroLicense.SetLicenseKey(Environment.GetEnvironmentVariable("NYZRO_SDK_LICENSE_KEY"));
-using var mount = NyzroArchiveMount.Mount("assets.nzo", cacheMb: 128);
-using var stream = mount.OpenStream("bundles/world_01.bundle");
-// Pass `stream` directly into AssetBundle.LoadFromStream(stream) or custom asset decoders.
+// Unity / C# Zero-Disk Mount + Stream AssetBundle (30-day free local evaluation, zero key required)
+using var mount = NyzroArchiveMount.Mount("Builds/ContentPack.nzo", cacheMb: 256);
+NyzroEntryStream stream;
+var req = NyzroAssetBundleLoader.LoadBundleAsync(mount, "bundles/level_01.bundle", out stream);
+// Keep `stream` and `mount` alive while `req` and loaded assets remain active, then Dispose() on unload.
 ```
-Starter: [`nyzro-ffi/examples/csharp_unity_stream.cs`](nyzro-ffi/examples/csharp_unity_stream.cs) &middot; Bindings: [`nyzro-ffi/csharp/NyzroSdk.cs`](nyzro-ffi/csharp/NyzroSdk.cs)
-
-</details>
-
-<details>
-<summary><b>Python (AI/ML Safetensors, Build Pipelines &amp; Binary Delta Updates)</b> &mdash; click to expand</summary>
-
-```python
-from nyzro_sdk import NyzroSDK
-
-sdk = NyzroSDK()
-with sdk.mount("model_weights.nzo", cache_mb=256) as mount:
-    with mount.open_stream("model.safetensors") as stream:
-        header_bytes = stream.read(8)
-
-sdk.create_delta_patch("build_v1.nzo", "build_v2.nzo", "update.nyzd")
-sdk.apply_delta_patch("build_v1.nzo", "update.nyzd", "build_v2_rebuilt.nzo")
-```
-Starter: [`nyzro-ffi/examples/python_ml_vfs.py`](nyzro-ffi/examples/python_ml_vfs.py) &middot; Wrapper: [`nyzro-ffi/python/nyzro_sdk.py`](nyzro-ffi/python/nyzro_sdk.py)
-
-</details>
 
 ---
 
-## Licensing &amp; Repository Scope
+## 📊 Verified Benchmarks (v0.1.2)
 
-- **Nyzro Studio &amp; CLI ([`LICENSE.md`](LICENSE.md)):** Proprietary EULA by **NYEO Digital — Inh. Nico Eichhorn**, governed by the laws of the Federal Republic of Germany (exclusive venue: Papenburg, Germany). Free for personal non-commercial use of unmodified official binaries (plus 30-day business evaluation). Archives created with Nyzro remain 100% owned by the user.
-- **Nyzro Commercial SDK ([`LICENSE_SDK_COMMERCIAL.md`](LICENSE_SDK_COMMERCIAL.md)):** Covers `nyzro_sdk.dll` / `libnyzro_sdk.so`, `nyzro_sdk.lib`, `nyzro_sdk.h`, `NyzroGameVfs.hpp`, `NyzroSdk.cs`, and `nyzro_sdk.py`. Local evaluation runs at full hardware speed with a console notice; commercial redistribution requires an offline Ed25519 commercial license (`NYZLIC-1`, contact `info@nyeo.eu`).
-- **Third-Party Compliance ([`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)):** Attribution for all permissive open-source crates (`MIT`, `Apache-2.0`, `BSD`, `Zlib`, `ISC`, `Unlicense`).
-- **Public Repository (`https://github.com/NyboTV/Nyzro`):** Publishes documentation, benchmark charts, licenses, update metadata, CMake integration, and official C / C++ / C# / Python SDK headers, bindings, and examples. Contact: **`info@nyeo.eu`** &middot; **<https://nyeo.eu>**.
+### Hardware, Methodology & Fair Disclosures
+* **Test Hardware:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060**.
+* **Run Settings:** [`scripts/benchmark_reproduce.py`](scripts/benchmark_reproduce.py) with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` on `fast`). Note: `~160–252 MiB` corpora stay hot in the Windows OS page cache across sequential runs; `256 MiB` VFS LRU cache fits the `159–252 MiB` corpora in RAM after the cold decode pass, and every VFS `read_into` call verifies per-entry SHA-256 (accounting for `997–2,071 MiB/s` cached multi-thread throughput vs raw memcpy).
+* **Native Competitor Binaries:** `7za.exe` **26.06** (`-t7z -mx=5/-mx=9 -mmt=on`), `zstd.exe` **1.6.0** (`-3`, `-19`, `--ultra -22`, `-T0` over Windows `tar.exe`), `lz4.exe` **1.11.1** (`-1`, `-9` over Windows `tar.exe` — note `tar.exe` piping adds Windows extraction overhead relative to in-memory Unity `LZ4` at `3,000+ MiB/s`), and `Rar.exe` **7.23** (`-m3`, `-m5 -s`).
+* **Units:** `MiB` = `1,048,576` bytes; `MiB/s = raw_MiB / elapsed_s`. Commercial Oodle Kraken/Selkie libraries are not open-source redistributables and are excluded from automated runs.
+
+<p align="center">
+  <img src="docs/charts/benchmark_silesia_size.svg" alt="Silesia Corpus Compressed Size vs Native 7-Zip, Zstd, WinRAR, and LZ4" width="880">
+</p>
+
+<p align="center">
+  <img src="docs/charts/benchmark_speed_vs_size.svg" alt="Speed vs Size Trade-off on Silesia and FS25 DDS/3D Assets" width="880">
+</p>
+
+<p align="center">
+  <img src="docs/charts/benchmark_categories_winrar.svg" alt="Real Game Assets & Binary Benchmark Breakdown" width="880">
+</p>
+
+<details>
+<summary><strong>Full Numeric Benchmark Tables (All 4 Corpora × All 15 Runs) — Click to Expand</strong></summary>
+
+#### 1. Standard Corpus — Silesia (`202.12 MiB` / `211,938,580 B`, 12 mixed files)
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed | Verify-on-Read |
+|---|---:|---:|---:|---:|---:|---:|
+| **`nyzro max`** | **43.74 MiB** | **21.64%** | 63.21 s | 11.19 s | 18.1 MiB/s | 34.2 MiB/s |
+| **`nyzro optimal`** | **44.25 MiB** | **21.89%** | **19.43 s** | 3.79 s | 53.4 MiB/s | 91.1 MiB/s |
+| `7-Zip 26.06 -mx9` | 46.43 MiB | 22.97% | 40.11 s | 1.36 s | 148.7 MiB/s | — |
+| `7-Zip 26.06 -mx5` | 47.30 MiB | 23.40% | 19.97 s | 0.88 s | 229.4 MiB/s | — |
+| `Zstd 1.6.0 --ultra -22` | 49.87 MiB | 24.67% | 83.28 s | 0.21 s | 970.5 MiB/s | — |
+| `Zstd 1.6.0 -19` | 50.40 MiB | 24.94% | 17.87 s | 0.23 s | 867.3 MiB/s | — |
+| `WinRAR 7.23 -m5 -s` | 50.66 MiB | 25.06% | 4.17 s | 0.44 s | 459.8 MiB/s | — |
+| `WinRAR 7.23 -m3` | 51.71 MiB | 25.58% | 2.29 s | 0.46 s | 442.2 MiB/s | — |
+| **`nyzro fast` (full verify)** | 54.27 MiB | 26.85% | 3.08 s | 0.76 s | 264.2 MiB/s | 343.3 MiB/s |
+| `nyzro fast --verify skip` | 54.27 MiB | 26.85% | 2.92 s | 0.75 s | 270.3 MiB/s | 344.4 MiB/s |
+| **`nyzro game-vfs`** | 55.72 MiB | 27.57% | 3.80 s | 0.89 s | 226.2 MiB/s | 315.4 MiB/s |
+| `Zstd 1.6.0 -3` | 63.15 MiB | 31.24% | 0.36 s | 0.21 s | 977.6 MiB/s | — |
+| `LZ4 1.11.1 -9` | 74.39 MiB | 36.80% | 0.47 s | 0.17 s | 1,160.4 MiB/s | — |
+| `LZ4 1.11.1 -1` | 95.69 MiB | 47.34% | 0.32 s | 0.19 s | 1,086.3 MiB/s | — |
+
+#### 2. Real DirectX/3D Game Assets — *Farming Simulator 25* `.dds`/`.shapes`/`.i3d`/`.ogg` (`251.58 MiB`, 77 files)
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| **`nyzro max`** | **114.93 MiB** | **45.68%** | 58.79 s | 2.86 s | 88.1 MiB/s |
+| `7-Zip 26.06 -mx9` | 115.04 MiB | 45.73% | 43.40 s | 2.09 s | 120.6 MiB/s |
+| **`nyzro optimal`** | 115.26 MiB | 45.81% | 41.02 s | 2.76 s | 91.2 MiB/s |
+| `7-Zip 26.06 -mx5` | 115.49 MiB | 45.90% | 20.52 s | 1.17 s | 214.3 MiB/s |
+| **`nyzro fast` (full verify)** | **122.73 MiB** | **48.78%** | **2.95 s** | **0.55 s** | **460.2 MiB/s** |
+| `nyzro fast --verify skip` | 122.73 MiB | 48.78% | 2.67 s | 0.55 s | 454.5 MiB/s |
+| `Zstd 1.6.0 --ultra -22` | 123.01 MiB | 48.90% | 94.05 s | 0.32 s | 792.0 MiB/s |
+| **`nyzro game-vfs`** | 123.36 MiB | 49.03% | 2.87 s | 0.84 s | 299.9 MiB/s |
+| `Zstd 1.6.0 -19` | 123.81 MiB | 49.21% | 14.90 s | 0.31 s | 807.1 MiB/s |
+| `WinRAR 7.23 -m5 -s` | 124.58 MiB | 49.52% | 6.06 s | 0.76 s | 332.7 MiB/s |
+| `WinRAR 7.23 -m3` | 124.74 MiB | 49.58% | 3.69 s | 0.71 s | 354.7 MiB/s |
+| `Zstd 1.6.0 -3` | 135.57 MiB | 53.89% | 0.35 s | 0.27 s | 938.8 MiB/s |
+| `LZ4 1.11.1 -9` | 143.99 MiB | 57.23% | 0.50 s | 0.23 s | 1,089.8 MiB/s |
+| `LZ4 1.11.1 -1` | 161.80 MiB | 64.31% | 0.36 s | 0.24 s | 1,069.7 MiB/s |
+
+#### 3. Real Unity Game Slice — *FOUNDRY* `FOUNDRY_Data` (`159.11 MiB`, 117 files)
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| `7-Zip 26.06 -mx9` | **27.44 MiB** | **17.25%** | 11.70 s | 1.00 s | 159.8 MiB/s |
+| `7-Zip 26.06 -mx5` | 27.73 MiB | 17.42% | 10.48 s | 1.02 s | 155.7 MiB/s |
+| `WinRAR 7.23 -m5 -s` | 29.56 MiB | 18.58% | 2.92 s | 0.45 s | 353.7 MiB/s |
+| **`nyzro max`** | 29.81 MiB | 18.73% | 23.94 s | 1.92 s | 82.7 MiB/s |
+| **`nyzro optimal`** | 30.05 MiB | 18.89% | 12.89 s | 1.73 s | 92.2 MiB/s |
+| `WinRAR 7.23 -m3` | 30.59 MiB | 19.23% | 1.33 s | 0.43 s | 372.1 MiB/s |
+| `Zstd 1.6.0 --ultra -22` | 31.62 MiB | 19.88% | 43.70 s | 0.20 s | 783.0 MiB/s |
+| `Zstd 1.6.0 -19` | 31.92 MiB | 20.06% | 8.71 s | 0.21 s | 759.4 MiB/s |
+| **`nyzro fast` (full verify)** | 35.86 MiB | 22.54% | 2.44 s | 1.23 s | 129.8 MiB/s |
+| `nyzro fast --verify skip` | 35.86 MiB | 22.54% | 2.32 s | 0.98 s | 161.7 MiB/s |
+| **`nyzro game-vfs`** | 36.57 MiB | 22.99% | 2.49 s | 1.05 s | 151.1 MiB/s |
+| `Zstd 1.6.0 -3` | 38.66 MiB | 24.30% | 0.32 s | 0.23 s | 684.8 MiB/s |
+| `LZ4 1.11.1 -9` | 43.64 MiB | 27.43% | 0.35 s | 0.18 s | 907.3 MiB/s |
+| `LZ4 1.11.1 -1` | 52.45 MiB | 32.96% | 0.22 s | 0.17 s | 920.6 MiB/s |
+
+#### 4. Large Native Binary — `rust-lld.exe` (`208.37 MiB` / `218,487,717 B`)
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| `7-Zip 26.06 -mx9` | **31.38 MiB** | **15.06%** | 33.53 s | 1.09 s | 191.9 MiB/s |
+| **`nyzro max`** | 32.10 MiB | 15.41% | 54.75 s | 1.45 s | 143.8 MiB/s |
+| **`nyzro optimal`** | 33.01 MiB | 15.84% | **19.20 s** | 0.89 s | 233.2 MiB/s |
+| `7-Zip 26.06 -mx5` | 34.89 MiB | 16.74% | 24.75 s | 0.96 s | 216.3 MiB/s |
+| `Zstd 1.6.0 --ultra -22` | 37.83 MiB | 18.15% | 77.95 s | 0.22 s | 960.9 MiB/s |
+| `Zstd 1.6.0 -19` | 38.68 MiB | 18.56% | 14.94 s | 0.20 s | 1,059.7 MiB/s |
+| `WinRAR 7.23 -m5 -s` | 38.97 MiB | 18.70% | 4.33 s | 0.47 s | 447.1 MiB/s |
+| `WinRAR 7.23 -m3` | 39.47 MiB | 18.94% | 2.29 s | 0.48 s | 434.2 MiB/s |
+| **`nyzro fast` (full verify)** | 42.71 MiB | 20.50% | 2.48 s | 0.46 s | 457.1 MiB/s |
+| `nyzro fast --verify skip` | 42.71 MiB | 20.50% | 2.33 s | 0.47 s | 440.1 MiB/s |
+| **`nyzro game-vfs`** | 44.25 MiB | 21.24% | 2.58 s | 0.54 s | 387.4 MiB/s |
+| `Zstd 1.6.0 -3` | 49.90 MiB | 23.95% | 0.28 s | 0.19 s | 1,082.0 MiB/s |
+| `LZ4 1.11.1 -9` | 60.62 MiB | 29.09% | 0.44 s | 0.18 s | 1,183.2 MiB/s |
+| `LZ4 1.11.1 -1` | 76.00 MiB | 36.48% | 0.27 s | 0.17 s | 1,221.8 MiB/s |
+
+</details>
+
+### Reproduce Locally in 1 Command
+
+```powershell
+# Compares nyzro.exe + nyzro_sdk.dll Game-VFS directly against installed 7z, zstd, lz4, and WinRAR
+python scripts/benchmark_reproduce.py --corpus C:\Path\To\YourCorpus --sdk-dll .\nyzro_sdk.dll --include-fast-skip --json-out bench.json
+```
+
+---
+
+## 🖥️ Desktop Studio & CLI (`.nzo`)
+
+<p align="center">
+  <img src="docs/charts/nyzro_studio_preview.png" alt="Nyzro Desktop Studio (NyzroStudio.exe)" width="880">
+</p>
+
+<p align="center">
+  <img src="docs/charts/architecture_pipeline.svg" alt="Nyzro Engine Architecture & Pipeline" width="880">
+</p>
+
+* **Desktop App (`NyzroStudio.exe`):** Built natively in pure Rust using `eframe` / `egui` — zero Chromium/Electron bloat, hardware CPU/GPU calibration, drag-and-drop packing, Win11 Explorer context-menu integration, and direct foreign archive inspection (`.zip`, `.tar`, `.gz`, `.bz2`, `.xz`, `.zst`, `.7z`, `.rar`).
+* **Container Format:** Standardized on `.nzo` archives (with read compatibility for earlier `.nyz` / `.vtx` archives).
+* **Security & Fuzzing:** **SHA-256 Verify-on-Write** (`full` 2x default / `ram` 1x / `skip`), optional Reed-Solomon parity recovery blocks, AES-256-GCM encryption for `.nzo` AND `.nyzd` delta patches, and **370 deterministic corrupt-archive & malformed-block fuzz cases** (`fuzz_corrupt_archives`) ensuring zero panics on truncated/tampered inputs.
+
+```powershell
+nyzro pack .\Assets -o Assets.nzo -p optimal --verify full
+nyzro verify .\Assets.nzo
+nyzro convert .\LegacyPack.zip -o .\Assets.nzo -p fast
+nyzro diff .\Build_v1.nzo .\Build_v2.nzo -o .\Patch_v2.nyzd
+```
+
+---
+
+## 📋 Platform Roadmap
+
+| Platform / Target | Status | Notes |
+|---|---|---|
+| **Windows x64** | **Available (`v0.1.2`)** | Desktop Studio, CLI, Setup, Explorer Shell Extension, C/C++/C#/Unity/Python SDK |
+| **Linux x64 / macOS ARM64** | Planned | Core Rust crates target cross-platform POSIX; prebuilt releases queued next |
+| **Consoles (PS5 / Xbox / Switch)** | Enterprise NDA | Custom SDK builds & static libs on request via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
+
+---
+
+## 📄 30-Day Free Evaluation & Licensing
+
+* **Desktop App & CLI (`nyzro.exe`, `NyzroStudio.exe`):** Free for personal, non-commercial desktop use under [LICENSE.md](LICENSE.md). Companies, freelancers, organizations, and servers receive a **30-day free evaluation** before requiring a paid NYEO Business License via [`info@nyeo.eu`](mailto:info@nyeo.eu).
+* **Game VFS & Delta SDK (`Nyzro-SDK-v0.1.2.zip`):**
+  1. Download [`Nyzro-SDK-v0.1.2.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/Nyzro-SDK-v0.1.2.zip) directly from GitHub Releases — **no registration or key needed to start**.
+  2. **30-Day Free Local Evaluation:** Without a license key, `nyzro_sdk.dll` runs at full speed with full VFS & `.nyzd` functionality for local development and testing (logging one evaluation notice to `stderr` and `OutputDebugStringA`).
+  3. **Commercial / Public Shipping:** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** ([NYEO Digital](https://nyeo.eu)) for pricing (`Indie` / `Studio` / `Enterprise`) and receive an offline **Ed25519-signed `NYZLIC-1` license token**. Activate offline via `NyzroLicense.SetLicenseKey(...)`, `NYZRO_SDK_LICENSE_KEY`, or `nyzro_sdk.lic` next to your binary — **zero cloud DRM, zero phone-home telemetry**.
+* See [LICENSE_SDK_COMMERCIAL.md](LICENSE_SDK_COMMERCIAL.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for complete terms and open-source attributions.
+
+---
+
+<p align="center">
+  © 2026 <strong>NYEO Digital</strong> · Nico Eichhorn · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a>
+</p>

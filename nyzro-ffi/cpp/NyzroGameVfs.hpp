@@ -536,15 +536,15 @@ public:
     }
 
     static NyzroArchiveMount mount(
-        const std::string& archive_nyz,
+        const std::string& archive_nzo,
         const std::string& password = std::string(),
-        bool use_gpu = true,
+        bool use_gpu = false,
         uint32_t cache_mb = 64
     ) {
         NyzroArchiveHandle* h = nullptr;
         const char* pw = password.empty() ? nullptr : password.c_str();
         const int32_t rc = ::nyzro_mount_archive(
-            archive_nyz.c_str(),
+            archive_nzo.c_str(),
             pw,
             use_gpu ? 1u : 0u,
             cache_mb,

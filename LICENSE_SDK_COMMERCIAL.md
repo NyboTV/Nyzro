@@ -17,14 +17,17 @@ This Commercial SDK License governs all developer and runtime components of the 
 - Shared Library / Binary Component: `nyzro_sdk.dll` (and any `libnyzro_sdk.so` / `libnyzro_sdk.dylib` builds)
 - Import Library: `nyzro_sdk.lib`
 - C/C++ Headers & Game-Engine VFS Wrappers: `nyzro_sdk.h`, `NyzroGameVfs.hpp`
-- .NET / Unity / Godot C# Bindings: `NyzroSdk.cs`
+- .NET / Unity / Godot C# Bindings & Unity UPM Package: `NyzroSdk.cs`, `unity/` (`NyzroVfsManager.cs`, `NyzroAssetBundleLoader.cs`, `NyzroBuildPackerWindow.cs`)
 - Python Bindings: `nyzro_sdk.py`
-- All FFI, Zero-Disk VFS Mount, In-Memory Buffer, Profiling, Encryption, and FEC APIs (`nyzro_*`).
+- All FFI, Zero-Disk VFS Mount, Binary Delta Patch (`.nyzd`), In-Memory Buffer (`NYZB`), Profiling, Encryption, and FEC APIs (`nyzro_*`).
 
-## 2. Free Local Development & Evaluation Only (Zero Redistribution)
-Natural persons and development teams may integrate and test the Nyzro SDK free of charge on local development machines strictly for **internal evaluation, functional verification, and local prototyping**, provided that:
+## 2. 30-Day Free Local Evaluation & Prototyping (No License Key Required)
+Natural persons, studios, and development teams may download, integrate, and test the Nyzro SDK **free of charge for up to 30 calendar days without requesting a license key** on local development machines strictly for **internal evaluation, benchmarking, functional verification, and local prototyping**, provided that:
+- all evaluation builds run locally with zero cloud DRM or telemetry (unlicensed evaluation prints a single console/stderr evaluation notice and reports `"sdk_licensed": false` in JSON metadata);
 - there is **NO redistribution** of `nyzro_sdk.dll`, `nyzro_sdk.lib`, headers, or bindings/wrappers to third parties or end users;
 - the SDK is NOT shipped, published, or deployed in public builds, demos, Early Access releases, storefronts (e.g., Steam, Epic, consoles, mobile app stores), AI production pipelines, or live/production servers.
+
+To extend a local evaluation beyond 30 days or obtain a Commercial SDK License, contact **`info@nyeo.eu`** (licenses are issued offline as cryptographically signed Ed25519 `NYZLIC-1` tokens delivered via email).
 
 ## 3. Mandatory Paid Commercial SDK License for Release or Production
 Shipping, distributing, deploying, or operating the Nyzro SDK beyond purely local development evaluation requires a **paid Nyzro Commercial SDK License** obtained in advance in writing from **NYEO Digital (`info@nyeo.eu`)**. This expressly includes:

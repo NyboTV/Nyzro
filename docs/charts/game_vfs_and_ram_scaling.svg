@@ -1,49 +1,60 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 410" width="1120" height="410" role="img" aria-label="Nyzro Game VFS SDK and Throughput Benchmark">
-  <rect width="1120" height="410" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="28" y="36" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18.5" font-weight="700">
-    Throughput &amp; Zero-Disk Game VFS SDK (Higher MB/s Is Better)
-  </text>
-  <text x="28" y="58" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
-    Final release nyzro.exe &amp; nyzro_sdk.dll (--no-calibration) on Silesia Corpus (202.12 MiB) · Windows 11 x64
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370">
+  <rect width="900" height="370" rx="12" fill="#0B1120"/>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; .nyzd Binary Delta SDK (v0.1.2)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Direct memory/buffer streaming without temp extraction (256 MiB LRU cache) + real-asset binary patch measurements</text>
 
-  <!-- Max bar width = 460 px = 1,256.6 MB/s -->
-  <text x="28" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Game VFS SDK · 8-Thread Warm Read</text>
-  <rect x="296" y="91" width="460" height="22" rx="4" fill="#1E293B"/>
-  <rect x="296" y="91" width="460.0" height="22" rx="4" fill="#A855F7"/>
-  <text x="768" y="106" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">1,256.6 MB/s · 7.49 ms mount · 0 disk writes</text>
+  <!-- Left Panel: VFS Mount & Read Throughput -->
+  <rect x="28" y="74" width="424" height="270" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="48" y="100" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Game VFS Read Throughput (nyzro_sdk.dll)</text>
+  <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Sub-ms mount · Cached 8T LRU (w/ SHA-256) vs Cold 1T decode</text>
 
-  <text x="28" y="146" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Game VFS · Verify Speed</text>
-  <rect x="296" y="131" width="460" height="22" rx="4" fill="#1E293B"/>
-  <rect x="296" y="131" width="106.1" height="22" rx="4" fill="#C084FC"/>
-  <text x="414" y="146" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">289.9 MB/s · 2 MiB micro-solid + Order-1 rANS</text>
+  <!-- Scale max 2071 MiB/s -> 260 px (0.125 px per MiB/s) -->
+  <g font-family="Segoe UI, sans-serif" font-size="11.5">
+    <text x="48" y="148" fill="#E2E8F0" font-weight="600">Silesia (202.12 MiB) · Mount 0.60 ms</text>
+    <rect x="48" y="156" width="259" height="12" rx="3" fill="#06B6D4"/>
+    <text x="315" y="166" fill="#22D3EE" font-weight="700">2,071.3 MiB/s cached</text>
+    <rect x="48" y="172" width="32.4" height="8" rx="2" fill="#3B82F6"/>
+    <text x="88" y="180" fill="#94A3B8" font-size="10.5">259.3 MiB/s cold 1-thread decode</text>
 
-  <text x="28" y="186" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Fast · Verify Speed (Full 2x)</text>
-  <rect x="296" y="171" width="460" height="22" rx="4" fill="#1E293B"/>
-  <rect x="296" y="171" width="101.6" height="22" rx="4" fill="#06B6D4"/>
-  <text x="410" y="186" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">277.6 MB/s · 0.728 s SHA-256 stream check</text>
+    <text x="48" y="208" fill="#E2E8F0" font-weight="600">FOUNDRY Unity (159.11 MiB) · Mount 0.72 ms</text>
+    <rect x="48" y="216" width="200.1" height="12" rx="3" fill="#06B6D4"/>
+    <text x="256" y="226" fill="#22D3EE" font-weight="700">1,601.0 MiB/s cached</text>
+    <rect x="48" y="232" width="26.5" height="8" rx="2" fill="#3B82F6"/>
+    <text x="82" y="240" fill="#94A3B8" font-size="10.5">212.3 MiB/s cold 1-thread decode</text>
 
-  <text x="28" y="226" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Fast · Unpack to Disk</text>
-  <rect x="296" y="211" width="460" height="22" rx="4" fill="#1E293B"/>
-  <rect x="296" y="211" width="88.1" height="22" rx="4" fill="#22D3EE"/>
-  <text x="396" y="226" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">240.6 MB/s · 0.84 s full disk extract + verify</text>
+    <text x="48" y="268" fill="#E2E8F0" font-weight="600">FS25 DDS/3D (251.58 MiB) · Mount 0.74 ms</text>
+    <rect x="48" y="276" width="175.9" height="12" rx="3" fill="#06B6D4"/>
+    <text x="232" y="286" fill="#22D3EE" font-weight="700">1,407.5 MiB/s cached</text>
+    <rect x="48" y="292" width="28.6" height="8" rx="2" fill="#3B82F6"/>
+    <text x="84" y="300" fill="#94A3B8" font-size="10.5">228.6 MiB/s cold 1-thread decode</text>
 
-  <text x="28" y="266" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Game VFS SDK · Cold 1-Thread Read</text>
-  <rect x="296" y="251" width="460" height="22" rx="4" fill="#1E293B"/>
-  <rect x="296" y="251" width="86.3" height="22" rx="4" fill="#3B82F6"/>
-  <text x="394" y="266" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">235.7 MB/s · 857.6 ms cold pass across Silesia</text>
+    <text x="48" y="330" fill="#94A3B8" font-size="10.5">256 MiB cache holds corpora in RAM after cold pass; -30.3%/-23.8% vs LZ4 -1.</text>
+  </g>
 
-  <text x="28" y="306" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="13" font-weight="600">Nyzro Game VFS · Unpack to Disk</text>
-  <rect x="296" y="291" width="460" height="22" rx="4" fill="#1E293B"/>
-  <rect x="296" y="291" width="81.3" height="22" rx="4" fill="#22C55E"/>
-  <text x="389" y="306" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">222.1 MB/s · 0.91 s full disk extract + verify</text>
+  <!-- Right Panel: Real-Asset .nyzd Binary Delta Patches -->
+  <rect x="468" y="74" width="404" height="270" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="488" y="100" fill="#4ADE80" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Real Game Updates (.nyzd Binary Delta)</text>
+  <text x="488" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Verified end-to-end with nyzro diff / patch / verify</text>
 
-  <!-- Bottom Highlights Strip -->
-  <rect x="28" y="338" width="522" height="52" rx="6" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="44" y="361" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Configurable Write Verification (Fast on Silesia):</text>
-  <text x="44" y="379" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">Skip: 1.96 s · RAM Check (1x): 2.08 s · Full Disk Readback (2x Default): 2.57 s</text>
+  <g font-family="Segoe UI, sans-serif" font-size="11.5">
+    <!-- Case 1: FOUNDRY Unity -->
+    <rect x="488" y="136" width="364" height="88" rx="8" fill="#0F172A" stroke="#1E293B"/>
+    <text x="504" y="156" fill="#F8FAFC" font-weight="700">FOUNDRY Unity Update (+1.49 MiB asset + config)</text>
+    <text x="504" y="174" fill="#94A3B8">Full v2 Build: 36.85 MiB</text>
+    <rect x="650" y="164" width="184" height="11" rx="3" fill="#334155"/>
+    <text x="504" y="196" fill="#4ADE80" font-weight="700">.nyzd Patch: 270.2 KiB</text>
+    <rect x="650" y="186" width="4" height="11" rx="2" fill="#22C55E"/>
+    <text x="662" y="196" fill="#4ADE80" font-weight="700">99.28% saved (diff 0.34s)</text>
+    <text x="504" y="214" fill="#94A3B8" font-size="10.5">Added unity default resources + ScriptingAssemblies.json (min-width bar)</text>
 
-  <rect x="568" y="338" width="524" height="52" rx="6" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="584" y="361" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Bounded Out-of-Core RAM Scaling (Optimal on Silesia):</text>
-  <text x="584" y="379" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">Auto RAM: 44.47 MiB (18.02 s) · --max-ram-mb 256: 45.04 MiB (41.82 s, valid=true)</text>
+    <!-- Case 2: FS25 DDS/3D -->
+    <rect x="488" y="236" width="364" height="88" rx="8" fill="#0F172A" stroke="#1E293B"/>
+    <text x="504" y="256" fill="#F8FAFC" font-weight="700">FS25 DDS/3D Update (+2.67 MiB BCn texture)</text>
+    <text x="504" y="274" fill="#94A3B8">Full v2 Build: 123.52 MiB</text>
+    <rect x="650" y="264" width="184" height="11" rx="3" fill="#334155"/>
+    <text x="504" y="296" fill="#4ADE80" font-weight="700">.nyzd Patch: 158.5 KiB</text>
+    <rect x="650" y="286" width="4" height="11" rx="2" fill="#22C55E"/>
+    <text x="662" y="296" fill="#4ADE80" font-weight="700">99.87% saved (diff 0.74s)</text>
+    <text x="504" y="314" fill="#94A3B8" font-size="10.5">Added claasWeights_normal.dds · patch bars clamped to 4px min sliver</text>
+  </g>
 </svg>

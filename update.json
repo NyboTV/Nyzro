@@ -1,12 +1,12 @@
 {
-  "version": "0.1.1",
-  "release_notes": "Nyzro v0.1.1: Universal multi-core engine scaling, Maximum profile LZMA2 retention fix, Nyzro Studio Explorer overhaul & 1-click Hardware Calibration, configurable write verification (Skip / RAM 1x / Full 2x), refreshed benchmark showcase charts & README, and updated Zero-Disk Game VFS SDK.",
+  "version": "0.1.2",
+  "release_notes": "Nyzro v0.1.2: Zero-Disk Game VFS & Delta-Patch SDK (Unity UPM package, IL2CPP-safe callbacks, offline NYZLIC-1 licensing with 30-day free local evaluation), AES-256-GCM encrypted .nyzd delta patches, faster BCn DDS & optimal decompression/verification, 370 fuzz tests, and Explorer .nzo shell support.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.1-x64.exe",
-      "size": 56535395,
-      "sha256": "0a6d3c59d6b5ef9a7e60447c17f15c0eb120ffce422a72f6ca6a1b7cb3c137cb",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.1/Nyzro-Setup-0.1.1-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.2-x64.exe",
+      "size": 56570661,
+      "sha256": "d559e279917ef2342d126a68407a1a7308148c5777eb9cbfb662dd6df6e4000a",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.2/Nyzro-Setup-0.1.2-x64.exe"
     }
   ]
 }

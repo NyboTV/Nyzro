@@ -1,96 +1,84 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 440" width="1120" height="440" role="img" aria-label="Nyzro Real-World Multi-Workload Comparison">
-  <rect width="1120" height="440" rx="10" fill="#0B1120" stroke="#1E293B" stroke-width="1.5"/>
-  <text x="28" y="36" fill="#F8FAFC" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="18.5" font-weight="700">
-    Real-World Benchmarks: Executables, Multi-Domain Corpus &amp; Direct Foreign Convert
-  </text>
-  <text x="28" y="58" fill="#94A3B8" font-family="Segoe UI, Inter, system-ui, sans-serif" font-size="12.5">
-    Lower archive size is better · Universal defaults (--no-calibration) · Every output verified bit-exact (SHA-256 all_valid=true)
-  </text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 530" width="900" height="530">
+  <rect width="900" height="530" rx="12" fill="#0B1120"/>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Real Game Assets &amp; Binary Comparison (% of Uncompressed Size)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">All 5 tools shown on every workload · Lower percentage = smaller build (uniform 0%–70% scale: 7.4 px per 1%)</text>
 
-  <!-- Card 1: rust-lld.exe -->
-  <rect x="28" y="78" width="524" height="164" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="44" y="102" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">rust-lld.exe Native Binary (208.37 MiB)</text>
-  <text x="44" y="128" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Max</text>
-  <rect x="190" y="116" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="116" width="131.9" height="14" rx="3" fill="#22C55E"/>
-  <text x="410" y="128" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">32.11 MiB (54.4s)</text>
+  <!-- Legend -->
+  <rect x="28" y="68" width="12" height="12" rx="2" fill="#475569"/><text x="46" y="78" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11.5">7-Zip -mx9</text>
+  <rect x="136" y="68" width="12" height="12" rx="2" fill="#64748B"/><text x="154" y="78" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11.5">WinRAR -m5 -s</text>
+  <rect x="268" y="68" width="12" height="12" rx="2" fill="#22C55E"/><text x="286" y="78" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="11.5">nyzro optimal</text>
+  <rect x="394" y="68" width="12" height="12" rx="2" fill="#06B6D4"/><text x="412" y="78" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="11.5">nyzro game-vfs</text>
+  <rect x="524" y="68" width="12" height="12" rx="2" fill="#334155"/><text x="542" y="78" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11.5">LZ4 -1 (Unity Baseline)</text>
 
-  <text x="44" y="152" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal</text>
-  <rect x="190" y="140" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="140" width="135.9" height="14" rx="3" fill="#3B82F6"/>
-  <text x="410" y="152" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">33.08 MiB (18.8s)</text>
+  <!-- Scale: 1% = 7.4 px starting at x=190 (max 64.31% -> 475.9 px) -->
+  <g font-family="Segoe UI, Inter, sans-serif" font-size="11.5">
+    <!-- Corpus 1: FOUNDRY Unity -->
+    <text x="28" y="114" fill="#38BDF8" font-size="13" font-weight="700">FOUNDRY Unity Slice (159.11 MiB, 117 files)</text>
 
-  <text x="44" y="176" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">7z (liblzma)</text>
-  <rect x="190" y="164" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="164" width="145.9" height="14" rx="3" fill="#94A3B8"/>
-  <text x="410" y="176" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">35.51 MiB (51.3s)</text>
+    <text x="180" y="136" text-anchor="end" fill="#94A3B8">7-Zip -mx9</text>
+    <rect x="190" y="124" width="127.7" height="14" rx="3" fill="#475569"/>
+    <text x="326" y="135" fill="#CBD5E1">17.25% (27.44 MiB · pack 11.70s · 159.8 MiB/s unpack)</text>
 
-  <text x="44" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m5 -s</text>
-  <rect x="190" y="188" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="188" width="160.1" height="14" rx="3" fill="#64748B"/>
-  <text x="410" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">38.97 MiB (4.5s)</text>
+    <text x="180" y="156" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
+    <rect x="190" y="144" width="137.5" height="14" rx="3" fill="#64748B"/>
+    <text x="336" y="155" fill="#CBD5E1">18.58% (29.56 MiB · pack 2.92s · 353.7 MiB/s unpack)</text>
 
-  <text x="44" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Windows ZIP</text>
-  <rect x="190" y="212" width="210" height="14" rx="3" fill="#1E293B"/><rect x="190" y="212" width="210.0" height="14" rx="3" fill="#475569"/>
-  <text x="410" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">51.12 MiB (3.9s)</text>
+    <text x="180" y="176" text-anchor="end" fill="#4ADE80">nyzro optimal</text>
+    <rect x="190" y="164" width="139.8" height="14" rx="3" fill="#22C55E"/>
+    <text x="338" y="175" fill="#F8FAFC">18.89% (30.05 MiB · pack 12.89s · 92.2 MiB/s unpack)</text>
 
-  <!-- Card 2: 93-File Multi-Domain Corpus -->
-  <rect x="568" y="78" width="524" height="164" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="584" y="102" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">93-File Multi-Domain Corpus (1.73 MiB Mixed)</text>
-  <text x="584" y="128" fill="#4ADE80" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Max</text>
-  <rect x="730" y="116" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="116" width="173.1" height="14" rx="3" fill="#22C55E"/>
-  <text x="950" y="128" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">464,822 B (-13.5%)</text>
+    <text x="180" y="196" text-anchor="end" fill="#22D3EE">nyzro game-vfs</text>
+    <rect x="190" y="184" width="170.1" height="14" rx="3" fill="#06B6D4"/>
+    <text x="368" y="195" fill="#F8FAFC">22.99% (36.57 MiB · pack 2.49s · -30.3% vs LZ4 -1)</text>
 
-  <text x="584" y="152" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal</text>
-  <rect x="730" y="140" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="140" width="174.7" height="14" rx="3" fill="#3B82F6"/>
-  <text x="950" y="152" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="12">469,145 B (-12.7%)</text>
+    <text x="180" y="216" text-anchor="end" fill="#94A3B8">LZ4 -1 (Unity style)</text>
+    <rect x="190" y="204" width="243.9" height="14" rx="3" fill="#334155"/>
+    <text x="442" y="215" fill="#CBD5E1">32.96% (52.45 MiB · pack 0.22s)</text>
 
-  <text x="584" y="176" fill="#C084FC" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Game VFS</text>
-  <rect x="730" y="164" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="164" width="188.9" height="14" rx="3" fill="#A855F7"/>
-  <text x="950" y="176" fill="#E2E8F0" font-family="Segoe UI, Inter, sans-serif" font-size="12">507,318 B (-5.6%)</text>
+    <!-- Corpus 2: FS25 DDS/3D -->
+    <text x="28" y="252" fill="#38BDF8" font-size="13" font-weight="700">Farming Simulator 25 DDS / 3D (251.58 MiB, 77 files)</text>
 
-  <text x="584" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m5 -s</text>
-  <rect x="730" y="188" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="188" width="200.2" height="14" rx="3" fill="#64748B"/>
-  <text x="950" y="200" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">537,487 B (base)</text>
+    <text x="180" y="274" text-anchor="end" fill="#94A3B8">7-Zip -mx9</text>
+    <rect x="190" y="262" width="338.4" height="14" rx="3" fill="#475569"/>
+    <text x="536" y="273" fill="#CBD5E1">45.73% (115.04 MiB · pack 43.40s)</text>
 
-  <text x="584" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m3</text>
-  <rect x="730" y="212" width="210" height="14" rx="3" fill="#1E293B"/><rect x="730" y="212" width="210.0" height="14" rx="3" fill="#475569"/>
-  <text x="950" y="224" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">563,894 B (+4.9%)</text>
+    <text x="180" y="294" text-anchor="end" fill="#4ADE80">nyzro optimal</text>
+    <rect x="190" y="282" width="339.0" height="14" rx="3" fill="#22C55E"/>
+    <text x="537" y="293" fill="#F8FAFC">45.81% (115.26 MiB · pack 41.02s)</text>
 
-  <!-- Card 3: Direct Foreign Archive Convert -->
-  <rect x="28" y="258" width="692" height="156" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="44" y="284" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">
-    Direct Foreign Convert (Zero %TEMP% Staging · Re-Compressed Game Images)
-  </text>
+    <text x="180" y="314" text-anchor="end" fill="#22D3EE">nyzro game-vfs</text>
+    <rect x="190" y="302" width="362.8" height="14" rx="3" fill="#06B6D4"/>
+    <text x="561" y="313" fill="#F8FAFC">49.03% (123.36 MiB · pack 2.87s · -23.8% vs LZ4 -1)</text>
 
-  <text x="44" y="314" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Source .zip (1.20 GiB raw)</text>
-  <rect x="240" y="301" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="301" width="260.0" height="15" rx="3" fill="#64748B"/>
-  <text x="512" y="313" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">1,030.18 MiB (.zip)</text>
+    <text x="180" y="334" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
+    <rect x="190" y="322" width="366.4" height="14" rx="3" fill="#64748B"/>
+    <text x="564" y="333" fill="#CBD5E1">49.52% (124.58 MiB · pack 6.06s)</text>
 
-  <text x="44" y="338" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal Convert</text>
-  <rect x="240" y="325" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="325" width="225.5" height="15" rx="3" fill="#3B82F6"/>
-  <text x="512" y="337" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">893.46 MiB (-13.27%) · 51.33 s</text>
+    <text x="180" y="354" text-anchor="end" fill="#94A3B8">LZ4 -1 (Unity style)</text>
+    <rect x="190" y="342" width="475.9" height="14" rx="3" fill="#334155"/>
+    <text x="674" y="353" fill="#CBD5E1">64.31% (161.80 MiB · pack 0.36s)</text>
 
-  <text x="44" y="368" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Source .7z Solid (884 MiB raw)</text>
-  <rect x="240" y="355" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="355" width="210.0" height="15" rx="3" fill="#64748B"/>
-  <text x="512" y="367" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">583.60 MiB (.7z solid)</text>
+    <!-- Corpus 3: rust-lld.exe -->
+    <text x="28" y="390" fill="#38BDF8" font-size="13" font-weight="700">Large Linker Binary: rust-lld.exe (208.37 MiB)</text>
 
-  <text x="44" y="392" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="600">Nyzro Optimal Convert</text>
-  <rect x="240" y="379" width="260" height="15" rx="3" fill="#1E293B"/><rect x="240" y="379" width="204.4" height="15" rx="3" fill="#3B82F6"/>
-  <text x="512" y="391" fill="#60A5FA" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">568.01 MiB (-2.67% vs .7z) · 59.45 s</text>
+    <text x="180" y="412" text-anchor="end" fill="#94A3B8">7-Zip -mx9</text>
+    <rect x="190" y="400" width="111.4" height="14" rx="3" fill="#475569"/>
+    <text x="309" y="411" fill="#CBD5E1">15.06% (31.38 MiB · pack 33.53s · 191.9 MiB/s unpack)</text>
 
-  <!-- Card 4: Precompressed Media Bypass -->
-  <rect x="736" y="258" width="356" height="156" rx="8" fill="#111827" stroke="#1E293B" stroke-width="1"/>
-  <text x="752" y="284" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="14.5" font-weight="700">
-    Precompressed Media Bypass (117.6 MiB .mp4)
-  </text>
-  <text x="752" y="314" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12.5" font-weight="700">Nyzro Fast (-p fast)</text>
-  <rect x="896" y="302" width="120" height="14" rx="3" fill="#1E293B"/><rect x="896" y="302" width="35.5" height="14" rx="3" fill="#06B6D4"/>
-  <text x="1024" y="313" fill="#22D3EE" font-family="Segoe UI, Inter, sans-serif" font-size="12" font-weight="700">0.81 s</text>
+    <text x="180" y="432" text-anchor="end" fill="#4ADE80">nyzro optimal</text>
+    <rect x="190" y="420" width="117.2" height="14" rx="3" fill="#22C55E"/>
+    <text x="315" y="431" fill="#F8FAFC">15.84% (33.01 MiB · pack 19.20s · 233.2 MiB/s unpack)</text>
 
-  <text x="752" y="344" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">Windows ZIP</text>
-  <rect x="896" y="332" width="120" height="14" rx="3" fill="#1E293B"/><rect x="896" y="332" width="95.9" height="14" rx="3" fill="#64748B"/>
-  <text x="1024" y="343" fill="#CBD5E1" font-family="Segoe UI, Inter, sans-serif" font-size="12">2.19 s</text>
+    <text x="180" y="452" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
+    <rect x="190" y="440" width="138.4" height="14" rx="3" fill="#64748B"/>
+    <text x="336" y="451" fill="#CBD5E1">18.70% (38.97 MiB · pack 4.33s · 447.1 MiB/s unpack)</text>
 
-  <text x="752" y="374" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12.5">WinRAR -m5 -s</text>
-  <rect x="896" y="362" width="120" height="14" rx="3" fill="#1E293B"/><rect x="896" y="362" width="120.0" height="14" rx="3" fill="#475569"/>
-  <text x="1024" y="373" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">2.74 s</text>
+    <text x="180" y="472" text-anchor="end" fill="#22D3EE">nyzro game-vfs</text>
+    <rect x="190" y="460" width="157.2" height="14" rx="3" fill="#06B6D4"/>
+    <text x="355" y="471" fill="#F8FAFC">21.24% (44.25 MiB · pack 2.58s · 387.4 MiB/s unpack)</text>
 
-  <text x="752" y="400" fill="#64748B" font-family="Segoe UI, Inter, sans-serif" font-size="12">3.4x faster media pass w/ full SHA-256</text>
+    <text x="180" y="492" text-anchor="end" fill="#94A3B8">LZ4 -1 (Unity style)</text>
+    <rect x="190" y="480" width="270.0" height="14" rx="3" fill="#334155"/>
+    <text x="468" y="491" fill="#CBD5E1">36.48% (76.00 MiB · pack 0.27s · 1,221.8 MiB/s unpack)</text>
+  </g>
 </svg>

@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.1.1)
+# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.1.2)
 # Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
 # Usage:
 #   list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/third_party/nyzro-sdk/cmake")
@@ -12,7 +12,7 @@ endif()
 get_filename_component(_NYZRO_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
 get_filename_component(NyzroSDK_ROOT_DIR "${_NYZRO_CMAKE_DIR}/.." ABSOLUTE)
 
-set(NyzroSDK_VERSION "0.1.1")
+set(NyzroSDK_VERSION "0.1.2")
 set(NyzroSDK_INCLUDE_DIRS
     "${NyzroSDK_ROOT_DIR}/include"
     "${NyzroSDK_ROOT_DIR}/cpp"
@@ -22,10 +22,14 @@ if(WIN32)
     set(_NYZRO_DLL "${NyzroSDK_ROOT_DIR}/bin/win-x64/nyzro_sdk.dll")
     set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/lib/win-x64/nyzro_sdk.lib")
     if(NOT EXISTS "${_NYZRO_DLL}")
-        set(_NYZRO_DLL "${NyzroSDK_ROOT_DIR}/target/release/nyzro_sdk.dll")
+        set(_NYZRO_DLL "${NyzroSDK_ROOT_DIR}/../target/release/nyzro_sdk.dll")
     endif()
     if(NOT EXISTS "${_NYZRO_LIB}")
-        set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/target/release/nyzro_sdk.dll.lib")
+        if(EXISTS "${NyzroSDK_ROOT_DIR}/../target/release/nyzro_sdk.lib")
+            set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/../target/release/nyzro_sdk.lib")
+        else()
+            set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/../target/release/nyzro_sdk.dll.lib")
+        endif()
     endif()
 
     add_library(Nyzro::SDK SHARED IMPORTED)
