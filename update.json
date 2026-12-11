@@ -1,12 +1,12 @@
 {
-  "version": "0.1.6",
-  "release_notes": "Nyzro v0.1.6: Panic hook & rolling logs, corrupt settings recovery, bundled FFmpeg SHA-256 verification & hardened subprocess security, split volume 9999 & atomic .nzpart guard, Game-Mode auto-throttle, two-lane Game-VFS FPS protection & handle registry across C/C++/C#/Unity/Python SDKs, Smart Split, Direct Media Shrink, and First-Setup Wizard.",
+  "version": "0.1.7",
+  "release_notes": "Nyzro v0.1.7: Automatic shutdown of running Nyzro processes on install/repair/uninstall (eliminates lingering .nyzro_setup_backup_*.bak locks), race-free uninstaller self-delete, clean First-Setup wizard reset & user-data cleanup option on uninstall/reinstall, and smart Setup maintenance mode (Update / Repair / Modify / Uninstall).",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.6-x64.exe",
-      "size": 107392234,
-      "sha256": "39e5eb273babba9e0bd4c0477883184a303bcc9833e539094575324ca2427cec",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/Nyzro-Setup-0.1.6-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.7-x64.exe",
+      "size": 107500103,
+      "sha256": "1e673a6e2b9afe1971412b49a9bc0e4fe9665244e74ca4aa2f8529d2d8366354",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.7/Nyzro-Setup-0.1.7-x64.exe"
     }
   ]
 }

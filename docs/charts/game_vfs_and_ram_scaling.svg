@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370">
   <rect width="900" height="370" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; Realistic .nyzd Binary Delta SDK (Nyzro v0.1.6)</text>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; Realistic .nyzd Binary Delta SDK (Nyzro v0.1.7)</text>
   <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Direct memory/buffer streaming without temp extraction (256 MiB LRU cache) + in-place mutated binary patch measurements</text>
 
   <!-- Left Panel: VFS Mount & Read Throughput -->
