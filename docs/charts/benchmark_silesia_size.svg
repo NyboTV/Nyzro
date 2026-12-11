@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 450" width="900" height="450">
   <rect width="900" height="450" rx="12" fill="#0B1120"/>
   <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Silesia Corpus (202.12 MiB) — Compressed Archive Size (Smaller is Better)</text>
-  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Nyzro v0.1.4 vs native 7-Zip 26.01 &amp; WinRAR 7.23 (3x median except max/-mx9, i7-13700F, --verify full) + Zstd/LZ4 size refs</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Nyzro v0.1.5 vs native 7-Zip 26.01 &amp; WinRAR 7.23 (3x median except max/-mx9, i7-13700F, --verify full) + Zstd/LZ4 size refs</text>
 
   <!-- Axis baseline at x=210, uniform linear scale: 4.0 px per MiB -->
   <line x1="210" y1="74" x2="210" y2="424" stroke="#334155" stroke-width="1"/>

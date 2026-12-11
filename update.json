@@ -1,12 +1,12 @@
 {
-  "version": "0.1.4",
-  "release_notes": "Nyzro v0.1.4: Permanently free personal desktop/CLI use (zero nag screens, zero trial limits, no key required — paid licensing applies strictly to commercial/business use & commercial SDK distribution), updated in-app License modal & EULA, unchanged v0.1.3+ breakthrough engine (VDDS Mode 6, VEXE v3, 4/4 size wins vs 7-Zip -mx9, Game VFS SDK, realistic .nyzd deltas).",
+  "version": "0.1.5",
+  "release_notes": "Nyzro v0.1.5: Low-RAM OOM guard preventing 4 GiB VM aborts in Ultra/max with 128 MiB windows & RAM verify, true 4-stage pipeline progress & disk-write tracking (no early 100% stall), non-overlapping Bottleneck Detector & RAM Budget layout, Setup Theme ComboBox dropdown (no clipping), and persisted installer Theme selection in NyzroStudio settings.json.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.4-x64.exe",
-      "size": 56605477,
-      "sha256": "ca3f2dab6af9c3d5863f3b0b881eb2eb38a603098c88f6082f1cdce72c525492",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.4/Nyzro-Setup-0.1.4-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.5-x64.exe",
+      "size": 56624336,
+      "sha256": "58c78e6cd23b21b92c0623771fe0b60c8679893c5356eb8b9b5711e7401fdfe4",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/Nyzro-Setup-0.1.5-x64.exe"
     }
   ]
 }
