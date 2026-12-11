@@ -30,6 +30,8 @@ extern "C" {
 #define NYZRO_ERR_INVALID_ARG           (-1)
 #define NYZRO_ERR_INVALID_JSON          (-1)
 #define NYZRO_ERR_IO_ERROR              (-1)
+#define NYZRO_ERR_INVALID_HANDLE        (-2)
+#define NYZRO_ERR_BUSY                  (-3)
 #define NYZRO_ERR_BUFFER_TOO_SMALL      (-4)
 #define NYZRO_ERR_NOT_A_NYZRO_ARCHIVE   (-10)
 #define NYZRO_ERR_UNSUPPORTED_FLAGS     (-11)
@@ -51,13 +53,38 @@ extern "C" {
 #define NYZRO_ERR_INTERNAL_PANIC        (-99)
 
 typedef void (*NyzroProgressCallback)(const char* event_json, void* user_data);
+typedef void (*NyzroLogCallback)(uint32_t level, const char* message, void* user_data);
 typedef struct NyzroArchiveHandle NyzroArchiveHandle;
 typedef struct NyzroJobControl NyzroJobControl;
+typedef struct NyzroVfsReaderHandle NyzroVfsReaderHandle;
+
+typedef struct NyzroVfsStats {
+    uint32_t struct_size;
+    uint32_t active_decodes;
+    uint64_t cache_hits;
+    uint64_t cache_misses;
+    uint64_t bytes_read_total;
+    uint64_t bytes_decoded_cold;
+    uint64_t prefetch_queued;
+    uint64_t prefetch_completed;
+    uint64_t prefetch_dropped;
+    uint32_t max_concurrent_decodes;
+    uint32_t max_throughput_mb_s;
+    uint32_t allow_gpu;
+    uint32_t oversized_solid_block_warning;
+} NyzroVfsStats;
+
+#ifdef __cplusplus
+static_assert(sizeof(NyzroVfsStats) == 80, "NyzroVfsStats ABI size mismatch");
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+_Static_assert(sizeof(NyzroVfsStats) == 80, "NyzroVfsStats ABI size mismatch");
+#endif
 
 /* --- Core Info, Diagnostics & Offline Commercial Licensing --- */
 
 const char* nyzro_sdk_version(void);
 const char* nyzro_last_error(void);
+int32_t nyzro_set_log_callback(NyzroLogCallback cb, void* user_data);
 
 int32_t nyzro_sdk_set_license_key(const char* key);
 int32_t nyzro_sdk_license_status_json(uint8_t* out_buf, size_t out_cap);
@@ -294,6 +321,8 @@ int32_t nyzro_mount_archive(
 
 void nyzro_unmount_archive(NyzroArchiveHandle* handle);
 void nyzro_mount_close(NyzroArchiveHandle* handle);
+int32_t nyzro_unmount_archive_ex(NyzroArchiveHandle* handle, uint32_t timeout_ms);
+int32_t nyzro_shutdown_all(void);
 
 int32_t nyzro_vfs_entry_count(
     const NyzroArchiveHandle* handle,
@@ -350,6 +379,82 @@ int32_t nyzro_vfs_read_range(
     size_t dst_cap,
     size_t* out_written
 );
+
+/* Dynamically tune live VFS runtime limits at any time (0 = unlimited). */
+int32_t nyzro_vfs_set_budget(
+    NyzroArchiveHandle* handle,
+    uint32_t max_concurrent_decodes,
+    uint32_t max_throughput_mb_s,
+    uint32_t allow_gpu
+);
+
+int32_t nyzro_vfs_get_budget(
+    const NyzroArchiveHandle* handle,
+    uint32_t* out_max_concurrent_decodes,
+    uint32_t* out_max_throughput_mb_s,
+    uint32_t* out_allow_gpu
+);
+
+int32_t nyzro_vfs_prefetch_json(
+    NyzroArchiveHandle* handle,
+    const char* paths_json_array,
+    size_t* out_queued
+);
+
+int32_t nyzro_vfs_stats_json(
+    const NyzroArchiveHandle* handle,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_vfs_set_budget_ex(
+    NyzroArchiveHandle* handle,
+    uint32_t max_concurrent_decodes,
+    uint32_t max_throughput_mb_s,
+    uint32_t allow_gpu,
+    uint32_t throttle_foreground_reads
+);
+
+int32_t nyzro_vfs_get_budget_ex(
+    const NyzroArchiveHandle* handle,
+    uint32_t* out_max_concurrent_decodes,
+    uint32_t* out_max_throughput_mb_s,
+    uint32_t* out_allow_gpu,
+    uint32_t* out_throttle_foreground_reads
+);
+
+int32_t nyzro_vfs_get_stats(
+    const NyzroArchiveHandle* handle,
+    NyzroVfsStats* out_stats
+);
+
+int32_t nyzro_vfs_warmup_gpu(
+    const NyzroArchiveHandle* handle,
+    uint32_t* out_ready
+);
+
+int32_t nyzro_vfs_prefetch_clear(NyzroArchiveHandle* handle);
+
+int32_t nyzro_vfs_set_verify_on_read(
+    NyzroArchiveHandle* handle,
+    uint32_t enabled
+);
+
+int32_t nyzro_vfs_open_reader(
+    NyzroArchiveHandle* handle,
+    const char* rel_path,
+    NyzroVfsReaderHandle** out_reader,
+    uint64_t* out_total_size
+);
+
+int32_t nyzro_vfs_reader_read(
+    NyzroVfsReaderHandle* reader,
+    uint8_t* dst,
+    size_t dst_cap,
+    size_t* out_read
+);
+
+void nyzro_vfs_reader_close(NyzroVfsReaderHandle* reader);
 
 #ifdef __cplusplus
 }

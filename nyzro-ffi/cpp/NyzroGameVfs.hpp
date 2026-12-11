@@ -127,13 +127,32 @@ inline std::string read_probe_string(ProbeFn&& fn, const char* context) {
     return out;
 }
 
-inline void progress_trampoline(const char* event_json, void* user_data) {
+inline void progress_trampoline(const char* event_json, void* user_data) noexcept {
     if (user_data == nullptr || event_json == nullptr) {
         return;
     }
-    const auto* cb = static_cast<const ProgressCallback*>(user_data);
-    if (*cb) {
-        (*cb)(event_json);
+    try {
+        const auto* cb = static_cast<const ProgressCallback*>(user_data);
+        if (*cb) {
+            (*cb)(event_json);
+        }
+    } catch (...) {
+        // Never unwind C++ exceptions across extern "C" FFI boundary
+    }
+}
+
+using LogCallback = std::function<void(uint32_t level, const char* message)>;
+
+inline void log_trampoline(uint32_t level, const char* message, void* user_data) noexcept {
+    if (user_data == nullptr || message == nullptr) {
+        return;
+    }
+    try {
+        const auto* cb = static_cast<const LogCallback*>(user_data);
+        if (*cb) {
+            (*cb)(level, message);
+        }
+    } catch (...) {
     }
 }
 
@@ -141,6 +160,20 @@ inline void progress_trampoline(const char* event_json, void* user_data) {
 
 class NyzroLicense final {
 public:
+    static int32_t shutdown_all() noexcept {
+        return ::nyzro_shutdown_all();
+    }
+
+    static void set_log_callback(LogCallback cb) {
+        static LogCallback s_cb;
+        s_cb = std::move(cb);
+        const int32_t rc = s_cb
+            ? ::nyzro_set_log_callback(&detail::log_trampoline, &s_cb)
+            : ::nyzro_set_log_callback(nullptr, nullptr);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_set_log_callback failed");
+        }
+    }
     static std::string sdk_version() {
         const char* ver = ::nyzro_sdk_version();
         return ver ? std::string(ver) : std::string();
@@ -563,8 +596,204 @@ public:
         }
     }
 
+    bool unmount_with_timeout(uint32_t timeout_ms) {
+        if (handle_ == nullptr) {
+            return true;
+        }
+        NyzroArchiveHandle* h = std::exchange(handle_, nullptr);
+        const int32_t rc = ::nyzro_unmount_archive_ex(h, timeout_ms);
+        if (rc == NYZRO_OK) {
+            return true;
+        }
+        if (rc == NYZRO_ERR_BUSY) {
+            return false;
+        }
+        detail::throw_nyzro_error(rc, "nyzro_unmount_archive_ex failed");
+    }
+
     bool is_open() const noexcept { return handle_ != nullptr; }
     NyzroArchiveHandle* raw_handle() const noexcept { return handle_; }
+
+    /// Dynamically adjust runtime VFS resource limits (`0` = unlimited).
+    void set_budget(
+        uint32_t max_concurrent_decodes,
+        uint32_t max_throughput_mb_s,
+        bool allow_gpu,
+        bool throttle_foreground_reads = false
+    ) const {
+        ensure_open();
+        const int32_t rc = ::nyzro_vfs_set_budget_ex(
+            handle_,
+            max_concurrent_decodes,
+            max_throughput_mb_s,
+            allow_gpu ? 1u : 0u,
+            throttle_foreground_reads ? 1u : 0u
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_set_budget_ex failed");
+        }
+    }
+
+    void set_gameplay_safe_budget() const { set_budget(2u, 200u, false, false); }
+    void set_unlimited_budget(bool allow_gpu = false) const { set_budget(0u, 0u, allow_gpu, false); }
+
+    void get_budget(
+        uint32_t& out_max_concurrent_decodes,
+        uint32_t& out_max_throughput_mb_s,
+        bool& out_allow_gpu
+    ) const {
+        ensure_open();
+        uint32_t gpu_flag = 0;
+        const int32_t rc = ::nyzro_vfs_get_budget(
+            handle_,
+            &out_max_concurrent_decodes,
+            &out_max_throughput_mb_s,
+            &gpu_flag
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_get_budget failed");
+        }
+        out_allow_gpu = (gpu_flag != 0u);
+    }
+
+    void get_budget_ex(
+        uint32_t& out_max_concurrent_decodes,
+        uint32_t& out_max_throughput_mb_s,
+        bool& out_allow_gpu,
+        bool& out_throttle_foreground_reads
+    ) const {
+        ensure_open();
+        uint32_t gpu_flag = 0;
+        uint32_t fg_flag = 0;
+        const int32_t rc = ::nyzro_vfs_get_budget_ex(
+            handle_,
+            &out_max_concurrent_decodes,
+            &out_max_throughput_mb_s,
+            &gpu_flag,
+            &fg_flag
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_get_budget_ex failed");
+        }
+        out_allow_gpu = (gpu_flag != 0u);
+        out_throttle_foreground_reads = (fg_flag != 0u);
+    }
+
+    bool warmup_gpu() const {
+        ensure_open();
+        uint32_t ready = 0;
+        const int32_t rc = ::nyzro_vfs_warmup_gpu(handle_, &ready);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_warmup_gpu failed");
+        }
+        return ready != 0u;
+    }
+
+    void prefetch_clear() const {
+        ensure_open();
+        const int32_t rc = ::nyzro_vfs_prefetch_clear(handle_);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_prefetch_clear failed");
+        }
+    }
+
+    void set_verify_on_read(bool enabled) const {
+        ensure_open();
+        const int32_t rc = ::nyzro_vfs_set_verify_on_read(handle_, enabled ? 1u : 0u);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_set_verify_on_read failed");
+        }
+    }
+
+    NyzroVfsStats get_stats() const {
+        ensure_open();
+        NyzroVfsStats st{};
+        st.struct_size = static_cast<uint32_t>(sizeof(NyzroVfsStats));
+        const int32_t rc = ::nyzro_vfs_get_stats(handle_, &st);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_get_stats failed");
+        }
+        return st;
+    }
+
+    class NyzroVfsReader final {
+    public:
+        NyzroVfsReader() noexcept = default;
+        ~NyzroVfsReader() noexcept { close(); }
+
+        NyzroVfsReader(const NyzroVfsReader&) = delete;
+        NyzroVfsReader& operator=(const NyzroVfsReader&) = delete;
+
+        NyzroVfsReader(NyzroVfsReader&& other) noexcept
+            : reader_(std::exchange(other.reader_, nullptr)), total_size_(other.total_size_) {}
+
+        NyzroVfsReader& operator=(NyzroVfsReader&& other) noexcept {
+            if (this != &other) {
+                close();
+                reader_ = std::exchange(other.reader_, nullptr);
+                total_size_ = other.total_size_;
+            }
+            return *this;
+        }
+
+        void close() noexcept {
+            if (reader_ != nullptr) {
+                ::nyzro_vfs_reader_close(reader_);
+                reader_ = nullptr;
+            }
+        }
+
+        uint64_t total_size() const noexcept { return total_size_; }
+
+        size_t read_chunk(uint8_t* dst, size_t dst_cap) {
+            if (reader_ == nullptr) {
+                throw NyzroException(NYZRO_ERR_INVALID_HANDLE, std::string(), "NyzroVfsReader is closed");
+            }
+            size_t got = 0;
+            const int32_t rc = ::nyzro_vfs_reader_read(reader_, dst, dst_cap, &got);
+            if (rc != NYZRO_OK) {
+                detail::throw_nyzro_error(rc, "nyzro_vfs_reader_read failed");
+            }
+            return got;
+        }
+
+    private:
+        friend class NyzroArchiveMount;
+        NyzroVfsReader(::NyzroVfsReaderHandle* r, uint64_t sz) noexcept : reader_(r), total_size_(sz) {}
+        ::NyzroVfsReaderHandle* reader_ = nullptr;
+        uint64_t total_size_ = 0;
+    };
+
+    NyzroVfsReader open_reader(const std::string& rel_path) const {
+        ensure_open();
+        ::NyzroVfsReaderHandle* r = nullptr;
+        uint64_t total_sz = 0;
+        const int32_t rc = ::nyzro_vfs_open_reader(handle_, rel_path.c_str(), &r, &total_sz);
+        if (rc != NYZRO_OK || r == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_open_reader failed");
+        }
+        return NyzroVfsReader(r, total_sz);
+    }
+
+    size_t prefetch_json(const std::string& paths_json_array) const {
+        ensure_open();
+        size_t queued = 0;
+        const int32_t rc = ::nyzro_vfs_prefetch_json(handle_, paths_json_array.c_str(), &queued);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_prefetch_json failed");
+        }
+        return queued;
+    }
+
+    std::string stats_json() const {
+        ensure_open();
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_vfs_stats_json(handle_, guard.ptr_addr(), guard.len_addr());
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_stats_json failed");
+        }
+        return guard.to_string();
+    }
 
     size_t entry_count() const {
         ensure_open();

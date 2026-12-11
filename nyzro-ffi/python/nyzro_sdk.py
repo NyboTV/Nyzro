@@ -21,6 +21,7 @@ import io
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 from typing import Any, Callable, Optional, Sequence, Union
 
@@ -32,6 +33,8 @@ PROFILE_GAME_VFS = 3
 ERR_INVALID_ARG = -1
 ERR_INVALID_JSON = -1
 ERR_IO_ERROR = -1
+ERR_INVALID_HANDLE = -2
+ERR_BUSY = -3
 ERR_BUFFER_TOO_SMALL = -4
 ERR_NOT_A_NYZRO_ARCHIVE = -10
 ERR_UNSUPPORTED_ARCHIVE_FLAGS = -11
@@ -59,6 +62,25 @@ OVERWRITE_ASK = "ask"
 OVERWRITE_ERROR = "error"
 
 NYZRO_PROGRESS_CB = ctypes.CFUNCTYPE(None, ctypes.c_char_p, ctypes.c_void_p)
+NYZRO_LOG_CB = ctypes.CFUNCTYPE(None, ctypes.c_uint32, ctypes.c_char_p, ctypes.c_void_p)
+
+
+class NyzroVfsStats(ctypes.Structure):
+    _fields_ = [
+        ("struct_size", ctypes.c_uint32),
+        ("active_decodes", ctypes.c_uint32),
+        ("cache_hits", ctypes.c_uint64),
+        ("cache_misses", ctypes.c_uint64),
+        ("bytes_read_total", ctypes.c_uint64),
+        ("bytes_decoded_cold", ctypes.c_uint64),
+        ("prefetch_queued", ctypes.c_uint64),
+        ("prefetch_completed", ctypes.c_uint64),
+        ("prefetch_dropped", ctypes.c_uint64),
+        ("max_concurrent_decodes", ctypes.c_uint32),
+        ("max_throughput_mb_s", ctypes.c_uint32),
+        ("allow_gpu", ctypes.c_uint32),
+        ("oversized_solid_block_warning", ctypes.c_uint32),
+    ]
 
 
 class NyzroError(RuntimeError):
@@ -482,6 +504,102 @@ class NyzroSDK:
         ]
         self._lib.nyzro_vfs_read_range.restype = ctypes.c_int32
 
+        self._lib.nyzro_vfs_set_budget.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+        ]
+        self._lib.nyzro_vfs_set_budget.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_get_budget.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.POINTER(ctypes.c_uint32),
+        ]
+        self._lib.nyzro_vfs_get_budget.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_prefetch_json.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_prefetch_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_stats_json.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_stats_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_set_log_callback.argtypes = [NYZRO_LOG_CB, ctypes.c_void_p]
+        self._lib.nyzro_set_log_callback.restype = ctypes.c_int32
+
+        self._lib.nyzro_unmount_archive_ex.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        self._lib.nyzro_unmount_archive_ex.restype = ctypes.c_int32
+
+        self._lib.nyzro_shutdown_all.argtypes = []
+        self._lib.nyzro_shutdown_all.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_set_budget_ex.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+        ]
+        self._lib.nyzro_vfs_set_budget_ex.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_get_budget_ex.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.POINTER(ctypes.c_uint32),
+            ctypes.POINTER(ctypes.c_uint32),
+        ]
+        self._lib.nyzro_vfs_get_budget_ex.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_get_stats.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(NyzroVfsStats),
+        ]
+        self._lib.nyzro_vfs_get_stats.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_warmup_gpu.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_uint32),
+        ]
+        self._lib.nyzro_vfs_warmup_gpu.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_prefetch_clear.argtypes = [ctypes.c_void_p]
+        self._lib.nyzro_vfs_prefetch_clear.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_set_verify_on_read.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+        self._lib.nyzro_vfs_set_verify_on_read.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_open_reader.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_void_p),
+            ctypes.POINTER(ctypes.c_uint64),
+        ]
+        self._lib.nyzro_vfs_open_reader.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_reader_read.argtypes = [
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_vfs_reader_read.restype = ctypes.c_int32
+
+        self._lib.nyzro_vfs_reader_close.argtypes = [ctypes.c_void_p]
+        self._lib.nyzro_vfs_reader_close.restype = None
+
+        self._log_cb_ref: Any = None
+
     def last_error(self) -> str:
         raw = self._lib.nyzro_last_error()
         if not raw:
@@ -543,6 +661,31 @@ class NyzroSDK:
 
     def version(self) -> str:
         return self._lib.nyzro_sdk_version().decode("utf-8")
+
+    def set_log_callback(self, callback: Optional[Callable[[int, str], None]]) -> None:
+        if callback is None:
+            self._log_cb_ref = None
+            rc = self._lib.nyzro_set_log_callback(NYZRO_LOG_CB(0), None)
+        else:
+            @NYZRO_LOG_CB
+            def _trampoline(level: int, msg_ptr: Optional[bytes], _ud: Any) -> None:
+                if not msg_ptr:
+                    return
+                try:
+                    callback(int(level), msg_ptr.decode("utf-8", errors="replace"))
+                except Exception:
+                    pass
+
+            self._log_cb_ref = _trampoline
+            rc = self._lib.nyzro_set_log_callback(_trampoline, None)
+        if rc != 0:
+            self._raise_error(rc, "nyzro_set_log_callback failed")
+
+    def shutdown_all(self) -> int:
+        rc = self._lib.nyzro_shutdown_all()
+        if rc != 0 and rc != ERR_BUSY:
+            self._raise_error(rc, "nyzro_shutdown_all failed")
+        return rc
 
     def set_license_key(self, key: Optional[str]) -> None:
         raw = key.encode("utf-8") if key is not None else None
@@ -1085,6 +1228,54 @@ class NyzroEntryStream(io.RawIOBase):
         return data
 
 
+class NyzroVfsReader:
+    """Chunked sequential VFS entry reader backed by nyzro_vfs_open_reader."""
+
+    def __init__(self, sdk: NyzroSDK, handle: ctypes.c_void_p, total_size: int) -> None:
+        self._sdk = sdk
+        self._handle = handle
+        self._total_size = int(total_size)
+        self._lock = threading.Lock()
+
+    @property
+    def total_size(self) -> int:
+        return self._total_size
+
+    def __enter__(self) -> "NyzroVfsReader":
+        return self
+
+    def __exit__(self, _exc_type: Any, _exc: Any, _tb: Any) -> None:
+        self.close()
+
+    def close(self) -> None:
+        with self._lock:
+            h = getattr(self, "_handle", None)
+            if h and h.value:
+                self._sdk._lib.nyzro_vfs_reader_close(h)
+                self._handle = ctypes.c_void_p()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
+
+    def read_chunk(self, max_bytes: int = 65536) -> bytes:
+        with self._lock:
+            if not self._handle or not self._handle.value:
+                raise NyzroError("NyzroVfsReader is closed", code="INVALID_HANDLE", exit_code=ERR_INVALID_HANDLE)
+            if max_bytes <= 0:
+                return b""
+            buf = bytearray(max_bytes)
+            arr_t = ctypes.c_uint8 * max_bytes
+            ptr = arr_t.from_buffer(buf)
+            got = ctypes.c_size_t(0)
+            rc = self._sdk._lib.nyzro_vfs_reader_read(self._handle, ptr, max_bytes, ctypes.byref(got))
+            if rc != 0:
+                self._sdk._raise_error(rc, "nyzro_vfs_reader_read failed")
+            return bytes(buf[: int(got.value)])
+
+
 class NyzroVfsMount:
     """Context-managed zero-disk VFS mount for .nzo (and legacy .nyz / .vtx) archives."""
 
@@ -1099,6 +1290,7 @@ class NyzroVfsMount:
     ) -> None:
         self._sdk = sdk
         self._handle = ctypes.c_void_p()
+        self._close_lock = threading.Lock()
         rc = sdk._lib.nyzro_mount_archive(
             os.fspath(archive_nzo).encode("utf-8"),
             password.encode("utf-8") if password is not None else None,
@@ -1115,10 +1307,19 @@ class NyzroVfsMount:
     def __exit__(self, _exc_type: Any, _exc: Any, _tb: Any) -> None:
         self.close()
 
-    def close(self) -> None:
-        if getattr(self, "_handle", None) and self._handle.value:
-            self._sdk._lib.nyzro_unmount_archive(self._handle)
-            self._handle = ctypes.c_void_p()
+    def close(self, timeout_ms: Optional[int] = None) -> int:
+        with self._close_lock:
+            if getattr(self, "_handle", None) and self._handle.value:
+                h = self._handle
+                self._handle = ctypes.c_void_p()
+                if timeout_ms is None:
+                    self._sdk._lib.nyzro_unmount_archive(h)
+                    return 0
+                rc = self._sdk._lib.nyzro_unmount_archive_ex(h, int(timeout_ms))
+                if rc != 0 and rc != ERR_BUSY:
+                    self._sdk._raise_error(rc, "nyzro_unmount_archive_ex failed")
+                return rc
+            return 0
 
     def __del__(self) -> None:
         try:
@@ -1263,3 +1464,135 @@ class NyzroVfsMount:
     def open_stream(self, rel_path: str) -> NyzroEntryStream:
         self._ensure_open()
         return NyzroEntryStream(self, rel_path)
+
+    def open_reader(self, rel_path: str) -> NyzroVfsReader:
+        """Open a sequential chunked VFS reader without buffering the whole entry in RAM."""
+        self._ensure_open()
+        reader_h = ctypes.c_void_p()
+        total_sz = ctypes.c_uint64(0)
+        rc = self._sdk._lib.nyzro_vfs_open_reader(
+            self._handle,
+            rel_path.encode("utf-8"),
+            ctypes.byref(reader_h),
+            ctypes.byref(total_sz),
+        )
+        if rc != 0 or not reader_h.value:
+            self._sdk._raise_error(rc, "nyzro_vfs_open_reader failed")
+        return NyzroVfsReader(self._sdk, reader_h, int(total_sz.value))
+
+    def set_budget(
+        self,
+        *,
+        max_concurrent_decodes: int = 0,
+        max_throughput_mb_s: int = 0,
+        allow_gpu: bool = False,
+        throttle_foreground_reads: bool = False,
+    ) -> None:
+        """Dynamically configure runtime VFS throttling & GPU policy (0 = unlimited)."""
+        self._ensure_open()
+        rc = self._sdk._lib.nyzro_vfs_set_budget_ex(
+            self._handle,
+            int(max_concurrent_decodes),
+            int(max_throughput_mb_s),
+            1 if allow_gpu else 0,
+            1 if throttle_foreground_reads else 0,
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_set_budget_ex failed")
+
+    def get_budget(self) -> dict[str, Any]:
+        """Return currently active runtime VFS resource budget."""
+        self._ensure_open()
+        c_decodes = ctypes.c_uint32(0)
+        c_mb_s = ctypes.c_uint32(0)
+        c_gpu = ctypes.c_uint32(0)
+        c_fg = ctypes.c_uint32(0)
+        rc = self._sdk._lib.nyzro_vfs_get_budget_ex(
+            self._handle,
+            ctypes.byref(c_decodes),
+            ctypes.byref(c_mb_s),
+            ctypes.byref(c_gpu),
+            ctypes.byref(c_fg),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_get_budget_ex failed")
+        return {
+            "max_concurrent_decodes": int(c_decodes.value),
+            "max_throughput_mb_s": int(c_mb_s.value),
+            "allow_gpu": bool(c_gpu.value),
+            "throttle_foreground_reads": bool(c_fg.value),
+        }
+
+    def warmup_gpu(self) -> bool:
+        self._ensure_open()
+        ready = ctypes.c_uint32(0)
+        rc = self._sdk._lib.nyzro_vfs_warmup_gpu(self._handle, ctypes.byref(ready))
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_warmup_gpu failed")
+        return bool(ready.value)
+
+    def prefetch_clear(self) -> None:
+        self._ensure_open()
+        rc = self._sdk._lib.nyzro_vfs_prefetch_clear(self._handle)
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_prefetch_clear failed")
+
+    def set_verify_on_read(self, enabled: bool) -> None:
+        self._ensure_open()
+        rc = self._sdk._lib.nyzro_vfs_set_verify_on_read(self._handle, 1 if enabled else 0)
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_set_verify_on_read failed")
+
+    def get_stats(self) -> dict[str, Any]:
+        """Return binary runtime telemetry snapshot without JSON allocation."""
+        self._ensure_open()
+        st = NyzroVfsStats()
+        st.struct_size = ctypes.sizeof(NyzroVfsStats)
+        rc = self._sdk._lib.nyzro_vfs_get_stats(self._handle, ctypes.byref(st))
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_get_stats failed")
+        return {
+            "struct_size": int(st.struct_size),
+            "active_decodes": int(st.active_decodes),
+            "cache_hits": int(st.cache_hits),
+            "cache_misses": int(st.cache_misses),
+            "bytes_read_total": int(st.bytes_read_total),
+            "bytes_decoded_cold": int(st.bytes_decoded_cold),
+            "prefetch_queued": int(st.prefetch_queued),
+            "prefetch_completed": int(st.prefetch_completed),
+            "prefetch_dropped": int(st.prefetch_dropped),
+            "max_concurrent_decodes": int(st.max_concurrent_decodes),
+            "max_throughput_mb_s": int(st.max_throughput_mb_s),
+            "allow_gpu": bool(st.allow_gpu),
+            "oversized_solid_block_warning": bool(st.oversized_solid_block_warning),
+        }
+
+    def prefetch(self, rel_paths: list[str]) -> int:
+        """Asynchronously pre-warm streams for the given archive entry paths."""
+        self._ensure_open()
+        queued = ctypes.c_size_t(0)
+        payload = json.dumps(list(rel_paths)).encode("utf-8")
+        rc = self._sdk._lib.nyzro_vfs_prefetch_json(
+            self._handle,
+            payload,
+            ctypes.byref(queued),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_vfs_prefetch_json failed")
+        return int(queued.value)
+
+    def stats(self) -> dict[str, Any]:
+        """Return live VFS cache, decode, bandwidth, and prefetch telemetry."""
+        self._ensure_open()
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._sdk._lib.nyzro_vfs_stats_json(
+            self._handle,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._sdk._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._sdk._raise_error(rc, "nyzro_vfs_stats_json failed")
+        return self._sdk._consume_json(out_ptr, out_len)

@@ -1,12 +1,12 @@
 {
-  "version": "0.1.5",
-  "release_notes": "Nyzro v0.1.5: Low-RAM OOM guard preventing 4 GiB VM aborts in Ultra/max with 128 MiB windows & RAM verify, true 4-stage pipeline progress & disk-write tracking (no early 100% stall), non-overlapping Bottleneck Detector & RAM Budget layout, Setup Theme ComboBox dropdown (no clipping), and persisted installer Theme selection in NyzroStudio settings.json.",
+  "version": "0.1.6",
+  "release_notes": "Nyzro v0.1.6: Panic hook & rolling logs, corrupt settings recovery, bundled FFmpeg SHA-256 verification & hardened subprocess security, split volume 9999 & atomic .nzpart guard, Game-Mode auto-throttle, two-lane Game-VFS FPS protection & handle registry across C/C++/C#/Unity/Python SDKs, Smart Split, Direct Media Shrink, and First-Setup Wizard.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.5-x64.exe",
-      "size": 56624336,
-      "sha256": "58c78e6cd23b21b92c0623771fe0b60c8679893c5356eb8b9b5711e7401fdfe4",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/Nyzro-Setup-0.1.5-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.6-x64.exe",
+      "size": 107392234,
+      "sha256": "39e5eb273babba9e0bd4c0477883184a303bcc9833e539094575324ca2427cec",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/Nyzro-Setup-0.1.6-x64.exe"
     }
   ]
 }

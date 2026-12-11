@@ -7,8 +7,8 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/NyboTV/Nyzro/releases/tag/v0.1.5">
-    <img src="https://img.shields.io/badge/release-v0.1.5-2563eb?style=for-the-badge" alt="Release v0.1.5">
+  <a href="https://github.com/NyboTV/Nyzro/releases/tag/v0.1.6">
+    <img src="https://img.shields.io/badge/release-v0.1.6-2563eb?style=for-the-badge" alt="Release v0.1.6">
   </a>
   <img src="https://img.shields.io/badge/Zero--Disk%20VFS-Unity%20%7C%20C%23%20%7C%20C%2B%2B17%20%7C%20Python-06b6d4?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
   <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2098.9%E2%80%9399.7%25%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
@@ -35,7 +35,7 @@
 
 ## Why Nyzro?
 
-Most general archivers force a false trade-off between **build size**, **runtime I/O**, and **patch bandwidth**. **Nyzro (`v0.1.5`)** solves that gap with two tightly coupled pure-Rust products:
+Most general archivers force a false trade-off between **build size**, **runtime I/O**, and **patch bandwidth**. **Nyzro (`v0.1.6`)** solves that gap with two tightly coupled pure-Rust products:
 
 1. **Zero-Disk Game VFS & Binary Delta SDK (`nyzro_sdk.dll`)** — Mount `.nzo` asset bundles in **0.70–1.01 ms** inside Unity (C# UPM), C++17, or Python without unpacking to disk, decode cold on 1 thread at **264.5–494.3 MiB/s**, serve cached 8-thread reads (256 MiB LRU, per-entry SHA-256 verified once on first decode) at **1,055.8–2,603.7 MiB/s**, and distribute **98.90–99.68% smaller `.nyzd` binary delta updates** on realistic mutated DLL/JSON/asset/DDS diffs (`405–412 KiB` vs `36.7–122.6 MiB` full builds).
 2. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — Native `eframe`/`egui` Windows x64 `.nzo` archiver featuring **VDDS Mode 6** (`BC1–BC7` endpoint/index & mode-group stream splitting), **VEXE v3** (multi-stream BCJ2 + `0x0F 0x80..0x8F` `Jcc` x86/x64 transforms), hardware calibration, and **SHA-256 Verify-on-Write** (`full` 2x default / `ram` 1x / `skip`) — **free forever for personal non-commercial use (zero nag screens, zero trial popups, no license keys; commercial licensing applies to business use only)**:
@@ -49,18 +49,18 @@ Most general archivers force a false trade-off between **build size**, **runtime
 
 ## 📦 Quick Start
 
-Download from **[Releases v0.1.5](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.5)**:
+Download from **[Releases v0.1.6](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.6)**:
 
 | Download | Purpose | Notes |
 |---|---|---|
-| [`Nyzro-Setup-0.1.5-x64.exe`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/Nyzro-Setup-0.1.5-x64.exe) | Full Windows x64 Installer | Installs `NyzroStudio.exe`, `nyzro.exe`, Win11 Explorer context menu, & optional SDK |
-| [`Nyzro-0.1.5-Windows-x64-Portable.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/Nyzro-0.1.5-Windows-x64-Portable.zip) | Portable CLI + Studio Bundle | Zero registry writes (`nyzro.exe`, `NyzroStudio.exe`, `nyzro_sdk.dll`) |
-| [`Nyzro-SDK-v0.1.5.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/Nyzro-SDK-v0.1.5.zip) | **Game VFS & Delta SDK** | Turnkey Unity UPM (`unity/` + pre-placed `.dll` & `.meta`), C++17, C#/.NET, Python, `.lib` |
-| [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/SHA256SUMS.txt) | Verification Checksums | Exact SHA-256 digests for all v0.1.5 release archives |
+| [`Nyzro-Setup-0.1.6-x64.exe`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/Nyzro-Setup-0.1.6-x64.exe) | Full Windows x64 Installer | Installs `NyzroStudio.exe`, `nyzro.exe`, Win11 Explorer context menu, & optional SDK |
+| [`Nyzro-0.1.6-Windows-x64-Portable.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/Nyzro-0.1.6-Windows-x64-Portable.zip) | Portable CLI + Studio Bundle | Zero registry writes (`nyzro.exe`, `NyzroStudio.exe`, `nyzro_sdk.dll`) |
+| [`Nyzro-SDK-v0.1.6.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/Nyzro-SDK-v0.1.6.zip) | **Game VFS & Delta SDK** | Turnkey Unity UPM (`unity/` + pre-placed `.dll` & `.meta`), C++17, C#/.NET, Python, `.lib` |
+| [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/SHA256SUMS.txt) | Verification Checksums | Exact SHA-256 digests for all v0.1.6 release archives |
 
 ```powershell
 # Verify downloaded installer hash on Windows before running
-Get-FileHash .\Nyzro-Setup-0.1.5-x64.exe -Algorithm SHA256
+Get-FileHash .\Nyzro-Setup-0.1.6-x64.exe -Algorithm SHA256
 ```
 
 ---
@@ -68,7 +68,7 @@ Get-FileHash .\Nyzro-Setup-0.1.5-x64.exe -Algorithm SHA256
 ## 🎮 Zero-Disk Game VFS & Delta SDK
 
 ### Built for Unity, Custom Engines, Launchers & Game Servers
-* **Turnkey Unity UPM Package (`unity/` in `Nyzro-SDK-v0.1.5.zip`):** Install via *Window → Package Manager → `+` → Add package from disk...* (`com.nyeo.nyzro.vfs`). Pre-bundles `nyzro_sdk.dll` + Unity `.meta` import settings (`Plugins/x86_64/`), IL2CPP-safe callbacks, `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream` / `LoadFromStreamAsync`), and the async **Tools → Nyzro → Game VFS Packer & Delta Builder** Editor window. *(Note: a raw GitHub source checkout omits binaries — download `Nyzro-SDK-v0.1.5.zip` for turnkey UPM.)*
+* **Turnkey Unity UPM Package (`unity/` in `Nyzro-SDK-v0.1.6.zip`):** Install via *Window → Package Manager → `+` → Add package from disk...* (`com.nyeo.nyzro.vfs`). Pre-bundles `nyzro_sdk.dll` + Unity `.meta` import settings (`Plugins/x86_64/`), IL2CPP-safe callbacks, `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream` / `LoadFromStreamAsync`), and the async **Tools → Nyzro → Game VFS Packer & Delta Builder** Editor window. *(Note: a raw GitHub source checkout omits binaries — download `Nyzro-SDK-v0.1.6.zip` for turnkey UPM.)*
 * **No Temp-Folder Unpacking:** Assets decompress directly from `2 MiB` solid blocks via `nyzro_sdk.dll` (`useGpu = false` by default on VFS mounts so runtime games keep full GPU ownership).
 * **Sub-Megabyte Live Updates (`.nyzd`):** Block/chunk binary diff (`Identity` entries deduplicated at FastCDC chunk granularity; preconditioned BCn/BCJ assets replaced cleanly per changed entry) with AES-256-GCM encryption when source archives use `--password`.
 
@@ -76,7 +76,7 @@ Get-FileHash .\Nyzro-Setup-0.1.5-x64.exe -Algorithm SHA256
   <img src="docs/charts/game_vfs_and_ram_scaling.svg" alt="Nyzro Zero-Disk Game VFS Mount Latency, Throughput & Realistic Mutated Delta Patching" width="880">
 </p>
 
-### Measured SDK & Realistic Binary Delta Results (`v0.1.5`)
+### Measured SDK & Realistic Binary Delta Results (`v0.1.6`)
 
 | Real Workload (`256 MiB` LRU Cache, 8 Reader Threads) | Raw Asset Input | Game-VFS `.nzo` Size | vs `LZ4` (Deterministic Size Ref) | Mount Time | Cold Decode (1 Thread) | Cached Read (8T, SHA-256 on 1st Read) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -118,7 +118,7 @@ var req = NyzroAssetBundleLoader.LoadBundleAsync(mount, "bundles/level_01.bundle
 </p>
 
 <p align="center">
-  <img src="docs/charts/benchmark_categories_winrar.svg" alt="Real Game Assets & Binary Benchmark Breakdown (Nyzro v0.1.5 vs 7-Zip and WinRAR)" width="880">
+  <img src="docs/charts/benchmark_categories_winrar.svg" alt="Real Game Assets & Binary Benchmark Breakdown (Nyzro v0.1.6 vs 7-Zip and WinRAR)" width="880">
 </p>
 
 <details>
@@ -229,7 +229,7 @@ nyzro diff .\Build_v1.nzo .\Build_v2.nzo -o .\Patch_v2.nyzd
 
 | Platform / Target | Status | Notes |
 |---|---|---|
-| **Windows x64** | **Available (`v0.1.5`)** | Desktop Studio, CLI, Setup, Explorer Shell Extension, C/C++/C#/Unity/Python SDK |
+| **Windows x64** | **Available (`v0.1.6`)** | Desktop Studio, CLI, Setup, Explorer Shell Extension, C/C++/C#/Unity/Python SDK |
 | **Linux x64 / macOS ARM64** | Planned | Core Rust crates target cross-platform POSIX; prebuilt releases queued next |
 | **Consoles (PS5 / Xbox / Switch)** | Enterprise NDA | Custom SDK builds & static libs on request via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
 
@@ -238,8 +238,8 @@ nyzro diff .\Build_v1.nzo .\Build_v2.nzo -o .\Patch_v2.nyzd
 ## 📄 Free Forever Personal Use & Commercial Licensing
 
 * **Desktop App & CLI (`nyzro.exe`, `NyzroStudio.exe`):** **100% free forever for personal, non-commercial use** under [LICENSE.md](LICENSE.md) — **zero nag screens, zero trial popups, zero expiration, and no license key required**. Paid licensing applies **exclusively** to commercial/business use: companies, freelancers, organizations, and servers receive a 30-day evaluation before requiring a paid NYEO Business License via [`info@nyeo.eu`](mailto:info@nyeo.eu).
-* **Game VFS & Delta SDK (`Nyzro-SDK-v0.1.5.zip`):**
-  1. Download [`Nyzro-SDK-v0.1.5.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.5/Nyzro-SDK-v0.1.5.zip) directly from GitHub Releases — **no registration or key needed to start**.
+* **Game VFS & Delta SDK (`Nyzro-SDK-v0.1.6.zip`):**
+  1. Download [`Nyzro-SDK-v0.1.6.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.6/Nyzro-SDK-v0.1.6.zip) directly from GitHub Releases — **no registration or key needed to start**.
   2. **30-Day Free Local Evaluation:** Without a license key, `nyzro_sdk.dll` runs at full speed with full VFS & `.nyzd` functionality for local development and testing (logging one evaluation notice to `stderr` and `OutputDebugStringA`).
   3. **Commercial / Public Shipping:** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** ([NYEO Digital](https://nyeo.eu)) for pricing (`Indie` / `Studio` / `Enterprise`) and receive an offline **Ed25519-signed `NYZLIC-1` license token**. Activate offline via `NyzroLicense.SetLicenseKey(...)`, `NYZRO_SDK_LICENSE_KEY`, or `nyzro_sdk.lic` next to your binary — **zero cloud DRM, zero phone-home telemetry**.
 * See [LICENSE_SDK_COMMERCIAL.md](LICENSE_SDK_COMMERCIAL.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) for complete terms and open-source attributions.

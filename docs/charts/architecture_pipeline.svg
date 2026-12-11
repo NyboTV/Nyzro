@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 288" width="900" height="288">
   <rect width="900" height="288" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Nyzro v0.1.5 Architecture — Preconditioned .nzo Pipeline &amp; Zero-Disk VFS</text>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Nyzro v0.1.6 Architecture — Preconditioned .nzo Pipeline &amp; Zero-Disk VFS</text>
   <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Pure Rust core · Domain transforms · Semantic solid bucketing · Configurable SHA-256 verify-on-write (full 2x / ram 1x / skip)</text>
 
   <!-- Stage 1 -->

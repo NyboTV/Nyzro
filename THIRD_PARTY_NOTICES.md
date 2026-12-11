@@ -1,6 +1,6 @@
 # Third-Party Notices & Open-Source Attributions
 
-> **Product:** Nyzro Studio / Nyzro Archiver (v0.1.5)
+> **Product:** Nyzro Studio / Nyzro Archiver (v0.1.6)
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**
 > **Audit Result (Cargo.lock / cargo metadata):** 0 GPL, 0 LGPL, and 0 AGPL crates on the Windows target (all permissive / RARLAB reader-permitted terms).
 
@@ -47,6 +47,10 @@ is not available, and in source code comments of resulting package.
 
 ### Crypto, FEC, IO & Platform (aes-gcm, argon2, sha2, reed-solomon-erasure, windows, windows-sys, clap, rfd, self_cell)
 - **Notice:** Permissively licensed under `MIT`, `Apache-2.0`, or `MIT OR Apache-2.0`. For dual-licensed `self_cell` (`1.3.0`, `Apache-2.0 OR GPL-2.0-only`), Nyzro strictly elects the permissive `Apache-2.0` license.
+
+### FFmpeg Standalone CLI Tool (LGPL-3.0-or-later, `tools/ffmpeg.exe`)
+- **Upstream:** https://ffmpeg.org (built via https://github.com/BtbN/FFmpeg-Builds `win64-lgpl`)
+- **Notice:** Optional standalone LGPL-3.0 executable (`tools/ffmpeg.exe`, zero `--enable-gpl`, zero `--enable-nonfree`) invoked strictly as a separate OS subprocess (`CreateProcess`) exclusively when the user explicitly enables Smart Media Optimize. Nyzro links no LGPL/GPL libraries into its core binaries or SDK.
 
 ---
 

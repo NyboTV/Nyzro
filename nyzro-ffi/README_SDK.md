@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK (`v0.1.5`)
+# Nyzro Developer & Game Engine SDK (`v0.1.6`)
 
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**  
 > **30-Day Free Local Trial:** Full hardware speed with **no license key required** for 30 days.  
@@ -28,10 +28,10 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; C-ABI ready for Linux/SteamOS
 
 ---
 
-## Bundle Layout (`Nyzro-SDK-v0.1.5`)
+## Bundle Layout (`Nyzro-SDK-v0.1.6`)
 
 ```text
-Nyzro-SDK-v0.1.5/
+Nyzro-SDK-v0.1.6/
   bin/win-x64/nyzro_sdk.dll
   lib/win-x64/nyzro_sdk.lib
   include/nyzro_sdk.h
@@ -58,14 +58,14 @@ Nyzro-SDK-v0.1.5/
 ## Quick Start
 
 ### 1. Unity UPM Package (`unity/`)
-1. Extract `Nyzro-SDK-v0.1.5.zip`.
-2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> pick `Nyzro-SDK-v0.1.5/unity/package.json`.
+1. Extract `Nyzro-SDK-v0.1.6.zip`.
+2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> pick `Nyzro-SDK-v0.1.6/unity/package.json`.
 3. Pack your assets with **Tools -> Nyzro -> Game VFS Packer & Delta Builder**, add `NyzroVfsManager`, and stream directly with `NyzroAssetBundleLoader.LoadBundle(mount, "bundles/level_01.bundle")`.
 
 ### 2. CMake (C / C++17 / Unreal Engine)
 
 ```cmake
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.5/cmake")
+list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.6/cmake")
 find_package(NyzroSDK REQUIRED)
 target_link_libraries(my_game PRIVATE Nyzro::SDK)
 
@@ -112,7 +112,7 @@ with sdk.mount("model_weights.nzo", cache_mb=256) as m:
 
 ## Distribution, 30-Day Evaluation & Offline License Activation
 
-1. **Download:** Grab `Nyzro-SDK-v0.1.5.zip` directly from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.5) (or select *"Install Developer SDK (C / C++ / C# / Python & Game VFS)"* in `Nyzro-Setup-0.1.5-x64.exe`).
+1. **Download:** Grab `Nyzro-SDK-v0.1.6.zip` directly from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.6) (or select *"Install Developer SDK (C / C++ / C# / Python & Game VFS)"* in `Nyzro-Setup-0.1.6-x64.exe`).
 2. **30-Day Trial Without a Key:** Unlicensed local development runs immediately at full hardware speed with zero cloud phone-home (`stderr` and `OutputDebugStringA` log one evaluation notice; JSON reports emit `"sdk_licensed": false`).
 3. **Commercial Distribution (`info@nyeo.eu`):** Email **`info@nyeo.eu`** with your project/company name and target tier (`Indie`, `Studio`, or `Enterprise`) to receive a signed offline Ed25519 `NYZLIC-1` token. Activate offline with zero log banners via:
    - `nyzro_sdk_set_license_key("NYZLIC-1.<payload>.<sig>")`, **or**

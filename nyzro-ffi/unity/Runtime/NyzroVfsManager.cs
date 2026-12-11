@@ -118,6 +118,60 @@ namespace Nyeo.Nyzro
             return GetMount(mountKey).ListDirJson(dirPrefix);
         }
 
+        public void SetResourceBudget(
+            string mountKey,
+            uint maxConcurrentDecodes = 0,
+            uint maxThroughputMbPerSec = 0,
+            bool allowGpu = false,
+            bool throttleForegroundReads = false
+        )
+        {
+            GetMount(mountKey).SetResourceBudget(maxConcurrentDecodes, maxThroughputMbPerSec, allowGpu, throttleForegroundReads);
+        }
+
+        public void SetAllMountsResourceBudget(
+            uint maxConcurrentDecodes = 0,
+            uint maxThroughputMbPerSec = 0,
+            bool allowGpu = false,
+            bool throttleForegroundReads = false
+        )
+        {
+            EnsureNotDisposed();
+            List<NyzroArchiveMount> mounts;
+            lock (_gate)
+            {
+                mounts = new List<NyzroArchiveMount>(_mounts.Values);
+            }
+            foreach (var mount in mounts)
+            {
+                mount.SetResourceBudget(maxConcurrentDecodes, maxThroughputMbPerSec, allowGpu, throttleForegroundReads);
+            }
+        }
+
+        public void WarmupAllGpus()
+        {
+            EnsureNotDisposed();
+            List<NyzroArchiveMount> mounts;
+            lock (_gate)
+            {
+                mounts = new List<NyzroArchiveMount>(_mounts.Values);
+            }
+            foreach (var mount in mounts)
+            {
+                mount.WarmupGpu();
+            }
+        }
+
+        public ulong Prefetch(string mountKey, IEnumerable<string> relPaths)
+        {
+            return GetMount(mountKey).Prefetch(relPaths);
+        }
+
+        public string GetStatsJson(string mountKey)
+        {
+            return GetMount(mountKey).GetStatsJson();
+        }
+
         public static string PackGameAssets(
             string sourceDirectoryOrFile,
             string outputNzoPath,
@@ -263,37 +317,161 @@ namespace Nyeo.Nyzro
             Host = new NyzroVfsHost();
             if (!string.IsNullOrEmpty(defaultArchiveRelativePath))
             {
-                string fullPath = Path.IsPathRooted(defaultArchiveRelativePath)
-                    ? defaultArchiveRelativePath
-                    : Path.Combine(Application.streamingAssetsPath, defaultArchiveRelativePath);
-                if (File.Exists(fullPath))
+                string fullPath = ResolveDefaultArchivePath();
+                if (!string.IsNullOrEmpty(fullPath) && File.Exists(fullPath))
                 {
-                    Host.MountArchive(
-                        DefaultMountKey,
-                        fullPath,
-                        string.IsNullOrEmpty(archivePassword) ? null : archivePassword,
-                        useGpu: false,
-                        cacheMb: (uint)Mathf.Max(8, streamCacheMb)
-                    );
+                    if (mountAsynchronously)
+                    {
+                        StartCoroutine(MountDefaultArchiveCoroutine(fullPath));
+                    }
+                    else
+                    {
+                        MountResolvedPath(fullPath);
+                    }
+                }
+                else
+                {
+#if UNITY_ANDROID && !UNITY_EDITOR
+                    StartCoroutine(StageAndroidStreamingAssetAndMountCoroutine(defaultArchiveRelativePath));
+#else
+                    Debug.LogWarning("[Nyzro] StreamingAssets archive not found: " + (fullPath ?? defaultArchiveRelativePath));
+#endif
                 }
             }
         }
+
+        [Tooltip("Mount default archive via background thread coroutine instead of blocking Awake().")]
+        public bool mountAsynchronously = false;
+
+        public bool IsDefaultMounted
+        {
+            get
+            {
+                if (Host == null) return false;
+                try { return Host.GetMount(DefaultMountKey) != null; }
+                catch { return false; }
+            }
+        }
+
+        private string ResolveDefaultArchivePath()
+        {
+            if (Path.IsPathRooted(defaultArchiveRelativePath))
+            {
+                return defaultArchiveRelativePath;
+            }
+            string staged = Path.Combine(Application.persistentDataPath, defaultArchiveRelativePath);
+            if (File.Exists(staged))
+            {
+                return staged;
+            }
+            return Path.Combine(Application.streamingAssetsPath, defaultArchiveRelativePath);
+        }
+
+        private void MountResolvedPath(string fullPath)
+        {
+            Host.MountArchive(
+                DefaultMountKey,
+                fullPath,
+                string.IsNullOrEmpty(archivePassword) ? null : archivePassword,
+                useGpu: false,
+                cacheMb: (uint)Mathf.Max(8, streamCacheMb)
+            );
+        }
+
+        private System.Collections.IEnumerator MountDefaultArchiveCoroutine(string fullPath)
+        {
+            System.Threading.Tasks.Task task = System.Threading.Tasks.Task.Run(() => MountResolvedPath(fullPath));
+            while (!task.IsCompleted)
+            {
+                yield return null;
+            }
+            if (task.IsFaulted && task.Exception != null)
+            {
+                Debug.LogError("[Nyzro] Async VFS mount failed: " + task.Exception.GetBaseException().Message);
+            }
+        }
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+        private System.Collections.IEnumerator StageAndroidStreamingAssetAndMountCoroutine(string relPath)
+        {
+            string dstPath = Path.Combine(Application.persistentDataPath, relPath);
+            if (!File.Exists(dstPath))
+            {
+                string srcUri = Application.streamingAssetsPath.TrimEnd('/') + "/" + relPath.TrimStart('/');
+                using (var req = UnityEngine.Networking.UnityWebRequest.Get(srcUri))
+                {
+                    yield return req.SendWebRequest();
+                    if (req.result != UnityEngine.Networking.UnityWebRequest.Result.Success)
+                    {
+                        Debug.LogWarning("[Nyzro] Android StreamingAssets copy failed (" + srcUri + "): " + req.error);
+                        yield break;
+                    }
+                    byte[] payload = req.downloadHandler.data;
+                    try
+                    {
+                        string root = Path.GetPathRoot(dstPath);
+                        if (!string.IsNullOrEmpty(root))
+                        {
+                            var di = new DriveInfo(root);
+                            if (di.AvailableFreeSpace < (long)payload.Length + (8L * 1024L * 1024L))
+                            {
+                                Debug.LogError("[Nyzro] Insufficient persistentDataPath disk space for " + relPath);
+                                yield break;
+                            }
+                        }
+                    }
+                    catch { }
+                    string parent = Path.GetDirectoryName(dstPath);
+                    if (!string.IsNullOrEmpty(parent)) Directory.CreateDirectory(parent);
+                    string tmp = dstPath + ".tmp";
+                    File.WriteAllBytes(tmp, payload);
+                    if (File.Exists(dstPath)) File.Delete(dstPath);
+                    File.Move(tmp, dstPath);
+                }
+            }
+            MountResolvedPath(dstPath);
+        }
+#endif
 
         public NyzroArchiveMount DefaultMount
         {
             get { return Host.GetMount(DefaultMountKey); }
         }
 
+        public void SetResourceBudget(
+            uint maxConcurrentDecodes = 0,
+            uint maxThroughputMbPerSec = 0,
+            bool allowGpu = false,
+            bool throttleForegroundReads = false
+        )
+        {
+            if (Host != null)
+            {
+                Host.SetAllMountsResourceBudget(maxConcurrentDecodes, maxThroughputMbPerSec, allowGpu, throttleForegroundReads);
+            }
+        }
+
+        private void OnApplicationQuit()
+        {
+            CleanupAllMounts();
+            try { NyzroLicense.ShutdownAll(); } catch { }
+        }
+
         private void OnDestroy()
+        {
+            CleanupAllMounts();
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+        }
+
+        private void CleanupAllMounts()
         {
             if (Host != null)
             {
                 Host.Dispose();
                 Host = null;
-            }
-            if (Instance == this)
-            {
-                Instance = null;
             }
         }
     }

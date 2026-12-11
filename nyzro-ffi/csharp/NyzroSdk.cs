@@ -30,6 +30,8 @@ namespace Nyeo.Nyzro
     {
         Ok = 0,
         InvalidArg = -1,
+        InvalidHandle = -2,
+        Busy = -3,
         BufferTooSmall = -4,
         NotANyzroArchive = -10,
         UnsupportedArchiveFlags = -11,
@@ -91,12 +93,44 @@ namespace Nyeo.Nyzro
         }
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    public struct NyzroVfsStats
+    {
+        public uint StructSize;
+        public uint ActiveDecodes;
+        public ulong CacheHits;
+        public ulong CacheMisses;
+        public ulong BytesReadTotal;
+        public ulong BytesDecodedCold;
+        public ulong PrefetchQueued;
+        public ulong PrefetchCompleted;
+        public ulong PrefetchDropped;
+        public uint MaxConcurrentDecodes;
+        public uint MaxThroughputMbPerSec;
+        public uint AllowGpu;
+        public uint OversizedSolidBlockWarning;
+    }
+
+    internal sealed class NyzroVfsReaderSafeHandle : SafeHandleZeroOrMinusOneIsInvalid
+    {
+        private NyzroVfsReaderSafeHandle() : base(true) { }
+
+        protected override bool ReleaseHandle()
+        {
+            NativeMethods.nyzro_vfs_reader_close(handle);
+            return true;
+        }
+    }
+
     internal static class NativeMethods
     {
         private const string DllName = "nyzro_sdk";
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate void NativeProgressCallback(IntPtr eventJsonPtr, IntPtr userData);
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        internal delegate void NativeLogCallback(uint level, IntPtr messagePtr, IntPtr userData);
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern IntPtr nyzro_sdk_version();
@@ -339,6 +373,103 @@ namespace Nyeo.Nyzro
             UIntPtr dstCap,
             out UIntPtr outWritten
         );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_set_budget(
+            NyzroArchiveSafeHandle handle,
+            uint maxConcurrentDecodes,
+            uint maxThroughputMbPerSec,
+            uint allowGpu
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_get_budget(
+            NyzroArchiveSafeHandle handle,
+            out uint outMaxConcurrentDecodes,
+            out uint outMaxThroughputMbPerSec,
+            out uint outAllowGpu
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_prefetch_json(
+            NyzroArchiveSafeHandle handle,
+            byte[] pathsJsonArrayUtf8,
+            out UIntPtr outQueued
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_stats_json(
+            NyzroArchiveSafeHandle handle,
+            out IntPtr outPtr,
+            out UIntPtr outLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_set_log_callback(NativeLogCallback cb, IntPtr userData);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_unmount_archive_ex(IntPtr handle, uint timeoutMs);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_shutdown_all();
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_set_budget_ex(
+            NyzroArchiveSafeHandle handle,
+            uint maxConcurrentDecodes,
+            uint maxThroughputMbPerSec,
+            uint allowGpu,
+            uint throttleForegroundReads
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_get_budget_ex(
+            NyzroArchiveSafeHandle handle,
+            out uint outMaxConcurrentDecodes,
+            out uint outMaxThroughputMbPerSec,
+            out uint outAllowGpu,
+            out uint outThrottleForegroundReads
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_get_stats(
+            NyzroArchiveSafeHandle handle,
+            ref NyzroVfsStats outStats
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_warmup_gpu(
+            NyzroArchiveSafeHandle handle,
+            out uint outReady
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_prefetch_clear(NyzroArchiveSafeHandle handle);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_set_verify_on_read(
+            NyzroArchiveSafeHandle handle,
+            uint enabled
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_open_reader(
+            NyzroArchiveSafeHandle handle,
+            byte[] relPathUtf8,
+            out NyzroVfsReaderSafeHandle outReader,
+            out ulong outTotalSize
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_reader_read(
+            NyzroVfsReaderSafeHandle reader,
+            IntPtr dst,
+            UIntPtr dstCap,
+            out UIntPtr outRead
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void nyzro_vfs_reader_close(IntPtr reader);
     }
 
     internal static class Utf8Native
@@ -492,6 +623,12 @@ namespace Nyeo.Nyzro
         private static readonly NativeMethods.NativeProgressCallback NativeProgressTrampolinePtr =
             new NativeMethods.NativeProgressCallback(NativeProgressTrampoline);
 
+        private static readonly NativeMethods.NativeLogCallback NativeLogTrampolinePtr =
+            new NativeMethods.NativeLogCallback(NativeLogTrampoline);
+
+        private static Action<uint, string> _managedLogHandler;
+        private static readonly object _logLock = new object();
+
 #if UNITY_2019_1_OR_NEWER
         [AOT.MonoPInvokeCallback(typeof(NativeMethods.NativeProgressCallback))]
 #endif
@@ -501,17 +638,70 @@ namespace Nyeo.Nyzro
             {
                 return;
             }
-            GCHandle handle = GCHandle.FromIntPtr(userData);
-            Action<string> cb = handle.Target as Action<string>;
-            if (cb != null)
+            try
             {
-                cb(PtrToUtf8String(eventJsonPtr));
+                GCHandle handle = GCHandle.FromIntPtr(userData);
+                Action<string> cb = handle.Target as Action<string>;
+                if (cb != null)
+                {
+                    cb(PtrToUtf8String(eventJsonPtr));
+                }
+            }
+            catch
+            {
+                // Never propagate managed exceptions back across native FFI boundary
+            }
+        }
+
+#if UNITY_2019_1_OR_NEWER
+        [AOT.MonoPInvokeCallback(typeof(NativeMethods.NativeLogCallback))]
+#endif
+        private static void NativeLogTrampoline(uint level, IntPtr messagePtr, IntPtr userData)
+        {
+            if (messagePtr == IntPtr.Zero) return;
+            try
+            {
+                Action<uint, string> cb;
+                lock (_logLock) { cb = _managedLogHandler; }
+                if (cb != null)
+                {
+                    cb(level, PtrToUtf8String(messagePtr));
+                }
+            }
+            catch
+            {
+            }
+        }
+
+        internal static void SetLogCallback(Action<uint, string> onLog)
+        {
+            lock (_logLock)
+            {
+                _managedLogHandler = onLog;
+                int rc = NativeMethods.nyzro_set_log_callback(onLog != null ? NativeLogTrampolinePtr : null, IntPtr.Zero);
+                if (rc != 0)
+                {
+                    throw BuildException(rc, "nyzro_set_log_callback failed");
+                }
             }
         }
     }
 
     public static class NyzroLicense
     {
+        public static void SetLogCallback(Action<uint, string> onLog)
+        {
+            Utf8Native.SetLogCallback(onLog);
+        }
+
+        public static void ShutdownAll()
+        {
+            int rc = NativeMethods.nyzro_shutdown_all();
+            if (rc != 0 && rc != (int)NyzroErrorCode.Busy)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_shutdown_all failed");
+            }
+        }
         public static string SdkVersion()
         {
             return Utf8Native.PtrToUtf8String(NativeMethods.nyzro_sdk_version());
@@ -1186,7 +1376,7 @@ namespace Nyeo.Nyzro
             NyzroArchiveSafeHandle handle;
             int rc = NativeMethods.nyzro_mount_archive(
                 Utf8Native.ToNullTerminatedUtf8(archiveNzo),
-                password == null ? null : Utf8Native.ToNullTerminatedUtf8(password),
+                string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
                 useGpu ? 1u : 0u,
                 cacheMb,
                 out handle
@@ -1427,6 +1617,186 @@ namespace Nyeo.Nyzro
             return outBuf;
         }
 
+        /// <summary>
+        /// Dynamically configures runtime VFS throttling &amp; GPU policy (<c>0</c> = unlimited).
+        /// </summary>
+        public void SetResourceBudget(
+            uint maxConcurrentDecodes = 0,
+            uint maxThroughputMbPerSec = 0,
+            bool allowGpu = false,
+            bool throttleForegroundReads = false
+        )
+        {
+            EnsureOpen();
+            int rc = NativeMethods.nyzro_vfs_set_budget_ex(
+                _handle,
+                maxConcurrentDecodes,
+                maxThroughputMbPerSec,
+                allowGpu ? 1u : 0u,
+                throttleForegroundReads ? 1u : 0u
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_set_budget_ex failed");
+            }
+        }
+
+        public void SetGameplaySafeBudget()
+        {
+            SetResourceBudget(2u, 200u, false, false);
+        }
+
+        public void SetUnlimitedBudget(bool allowGpu = false)
+        {
+            SetResourceBudget(0u, 0u, allowGpu, false);
+        }
+
+        public bool WarmupGpu()
+        {
+            EnsureOpen();
+            uint ready;
+            int rc = NativeMethods.nyzro_vfs_warmup_gpu(_handle, out ready);
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_warmup_gpu failed");
+            }
+            return ready != 0u;
+        }
+
+        public void PrefetchClear()
+        {
+            EnsureOpen();
+            int rc = NativeMethods.nyzro_vfs_prefetch_clear(_handle);
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_prefetch_clear failed");
+            }
+        }
+
+        public void SetVerifyOnRead(bool enabled)
+        {
+            EnsureOpen();
+            int rc = NativeMethods.nyzro_vfs_set_verify_on_read(_handle, enabled ? 1u : 0u);
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_set_verify_on_read failed");
+            }
+        }
+
+        public NyzroVfsStats GetStats()
+        {
+            EnsureOpen();
+            var st = new NyzroVfsStats { StructSize = (uint)Marshal.SizeOf(typeof(NyzroVfsStats)) };
+            int rc = NativeMethods.nyzro_vfs_get_stats(_handle, ref st);
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_get_stats failed");
+            }
+            return st;
+        }
+
+        public NyzroVfsReader OpenReader(string relPath)
+        {
+            EnsureOpen();
+            if (relPath == null) throw new ArgumentNullException("relPath");
+            NyzroVfsReaderSafeHandle reader;
+            ulong totalSize;
+            int rc = NativeMethods.nyzro_vfs_open_reader(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(relPath),
+                out reader,
+                out totalSize
+            );
+            if (rc != 0 || reader == null || reader.IsInvalid)
+            {
+                if (reader != null) reader.Dispose();
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_open_reader failed");
+            }
+            return new NyzroVfsReader(reader, totalSize);
+        }
+
+        public void GetResourceBudget(
+            out uint maxConcurrentDecodes,
+            out uint maxThroughputMbPerSec,
+            out bool allowGpu
+        )
+        {
+            EnsureOpen();
+            uint gpuFlag;
+            int rc = NativeMethods.nyzro_vfs_get_budget(
+                _handle,
+                out maxConcurrentDecodes,
+                out maxThroughputMbPerSec,
+                out gpuFlag
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_get_budget failed");
+            }
+            allowGpu = gpuFlag != 0u;
+        }
+
+        public ulong PrefetchJson(string pathsJsonArray)
+        {
+            EnsureOpen();
+            if (pathsJsonArray == null) throw new ArgumentNullException("pathsJsonArray");
+            UIntPtr queued;
+            int rc = NativeMethods.nyzro_vfs_prefetch_json(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(pathsJsonArray),
+                out queued
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_prefetch_json failed");
+            }
+            return queued.ToUInt64();
+        }
+
+        public ulong Prefetch(IEnumerable<string> relPaths)
+        {
+            if (relPaths == null) throw new ArgumentNullException("relPaths");
+            var sb = new StringBuilder();
+            sb.Append('[');
+            bool first = true;
+            foreach (string p in relPaths)
+            {
+                if (p == null) continue;
+                if (!first) sb.Append(',');
+                first = false;
+                sb.Append('"');
+                foreach (char c in p)
+                {
+                    if (c == '\\') sb.Append("\\\\");
+                    else if (c == '"') sb.Append("\\\"");
+                    else if (c == '\b') sb.Append("\\b");
+                    else if (c == '\f') sb.Append("\\f");
+                    else if (c == '\n') sb.Append("\\n");
+                    else if (c == '\r') sb.Append("\\r");
+                    else if (c == '\t') sb.Append("\\t");
+                    else if (c < 0x20) sb.AppendFormat("\\u{0:X4}", (int)c);
+                    else sb.Append(c);
+                }
+                sb.Append('"');
+            }
+            sb.Append(']');
+            return PrefetchJson(sb.ToString());
+        }
+
+        public string GetStatsJson()
+        {
+            EnsureOpen();
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_vfs_stats_json(_handle, out outPtr, out outLen);
+            if (rc != 0)
+            {
+                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_stats_json failed");
+            }
+            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+        }
+
         public NyzroEntryStream OpenStream(string relPath, int bufferSize = 65536)
         {
             EnsureOpen();
@@ -1460,6 +1830,65 @@ namespace Nyeo.Nyzro
             if (_disposed || _handle == null || _handle.IsInvalid || _handle.IsClosed)
             {
                 throw new ObjectDisposedException("NyzroArchiveMount");
+            }
+        }
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _disposed = true;
+                if (_handle != null && !_handle.IsInvalid)
+                {
+                    _handle.Dispose();
+                }
+            }
+        }
+    }
+
+    public sealed class NyzroVfsReader : IDisposable
+    {
+        private NyzroVfsReaderSafeHandle _handle;
+        private bool _disposed;
+
+        internal NyzroVfsReader(NyzroVfsReaderSafeHandle handle, ulong totalSize)
+        {
+            _handle = handle;
+            TotalSize = totalSize;
+        }
+
+        public ulong TotalSize { get; private set; }
+
+        public int ReadChunk(byte[] dst, int offset, int count)
+        {
+            if (_disposed || _handle == null || _handle.IsInvalid || _handle.IsClosed)
+            {
+                throw new ObjectDisposedException("NyzroVfsReader");
+            }
+            if (dst == null && count > 0) throw new ArgumentNullException("dst");
+            if (offset < 0 || count < 0 || (dst != null && count > dst.Length - offset))
+            {
+                throw new ArgumentOutOfRangeException("count");
+            }
+            if (count == 0)
+            {
+                return 0;
+            }
+            GCHandle pin = GCHandle.Alloc(dst, GCHandleType.Pinned);
+            try
+            {
+                IntPtr ptr = IntPtr.Add(pin.AddrOfPinnedObject(), offset);
+                UIntPtr readLen;
+                int rc = NativeMethods.nyzro_vfs_reader_read(_handle, ptr, new UIntPtr((uint)count), out readLen);
+                if (rc != 0)
+                {
+                    throw Utf8Native.BuildException(rc, "nyzro_vfs_reader_read failed");
+                }
+                return checked((int)readLen.ToUInt64());
+            }
+            finally
+            {
+                pin.Free();
             }
         }
 
