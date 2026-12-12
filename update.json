@@ -1,12 +1,12 @@
 {
-  "version": "0.1.10",
-  "release_notes": "Nyzro v0.1.10: Complete Swiss-Minimal split-sidebar redesign of Nyzro-Setup and Nyzro-Uninstall (vector icons, vertical stepper, 1-click Express Install + Customize, modern toggle switches, interactive Maintenance action cards, live install milestone checklist, and pill completion summary), plus v0.1.9 universal CPU budget, incompressible fast-skip, and auto-FEC unpack repair.",
+  "version": "0.1.11",
+  "release_notes": "Nyzro v0.1.11: Redesigned multi-step Nyzro-Setup (What to Expect welcome page, dedicated License step, direct-canvas Options with Auto-Update enabled by default, narrower clickable sidebar, zero scrollbars, dedicated Uninstall confirmation view, Quick Start tips on completion), clean previous-folder migration on path change preserving user settings, unified official Nyzro file-icon branding across apps, titlebars & GitHub banners, and zero compiler warnings.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.10-x64.exe",
-      "size": 107823462,
-      "sha256": "b7dedc5b13328bb637b869c9b1def1e5f805a5288afddbf8c88da0c5188f37c5",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.10/Nyzro-Setup-0.1.10-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.11-x64.exe",
+      "size": 107808032,
+      "sha256": "f81de18dbe8b57268dc180ed16d4973ddcd70e4ec54d8779e398eb4fa5add187",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.11/Nyzro-Setup-0.1.11-x64.exe"
     }
   ]
 }
