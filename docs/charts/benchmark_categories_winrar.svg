@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="900" height="550">
   <rect width="900" height="550" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Real Game Assets &amp; Binary Comparison (% of Uncompressed Size)</text>
-  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Nyzro v0.1.12 vs concurrent native 7-Zip 26.01 &amp; WinRAR 7.23 (i7-13700F 24T, --verify full) · Lower % = smaller (7.4 px per 1%)</text>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Game Files &amp; Binary Comparison (% of Uncompressed Size)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Nyzro v0.1.12 vs concurrent native 7-Zip 26.01 &amp; WinRAR 7.23 (i7-13700F 24T, --verify full) · Lower % = smaller (5.8 px per 1%)</text>
 
   <!-- Legend -->
   <rect x="28" y="68" width="12" height="12" rx="2" fill="#16A34A"/><text x="46" y="78" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="11.5">nyzro max</text>
@@ -10,92 +10,92 @@
   <rect x="358" y="68" width="12" height="12" rx="2" fill="#06B6D4"/><text x="376" y="78" fill="#E2E8F0" font-family="Segoe UI, sans-serif" font-size="11.5">nyzro game-vfs</text>
   <rect x="492" y="68" width="12" height="12" rx="2" fill="#64748B"/><text x="510" y="78" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11.5">WinRAR -m5 -s</text>
 
-  <!-- Scale: 1% = 7.4 px starting at x=190 (max 49.52% -> 366.4 px) -->
+  <!-- Scale: 1% = 5.8 px starting at x=190 (max 60.85% -> 352.9 px) -->
   <g font-family="Segoe UI, Inter, sans-serif" font-size="11.5">
-    <!-- Corpus 1: FS25 DDS/3D (251.58 MiB, 77 files) -->
-    <text x="28" y="112" fill="#38BDF8" font-size="13" font-weight="700">Farming Simulator 25 DDS / 3D (251.58 MiB, 77 files · 3x median except max/mx9)</text>
+    <!-- Corpus 1: Game Files (FS25 Textures & 3D, 260.81 MiB, 173 files) -->
+    <text x="28" y="112" fill="#38BDF8" font-size="13" font-weight="700">Game Files: FS25 Textures &amp; 3D Assets (260.81 MiB, 173 files · 3x median except max/mx9)</text>
 
-    <!-- 44.69% * 7.4 = 330.7 -->
+    <!-- 57.41% * 5.8 = 333.0 -->
     <text x="180" y="134" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro max</text>
-    <rect x="190" y="122" width="330.7" height="14" rx="3" fill="#16A34A"/>
-    <text x="529" y="133" fill="#F8FAFC">44.69% (112.44 MiB · pack 95.16s · 119.4 MiB/s)</text>
+    <rect x="190" y="122" width="333.0" height="14" rx="3" fill="#16A34A"/>
+    <text x="531" y="133" fill="#F8FAFC">57.41% (149.73 MiB · pack 59.88s · 127.0 MiB/s)</text>
 
-    <!-- 44.83% * 7.4 = 331.7 -->
+    <!-- 57.50% * 5.8 = 333.5 -->
     <text x="180" y="154" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro optimal</text>
-    <rect x="190" y="142" width="331.7" height="14" rx="3" fill="#22C55E"/>
-    <text x="530" y="153" fill="#F8FAFC">44.83% (112.79 MiB · pack 24.37s · 202.6 MiB/s)</text>
+    <rect x="190" y="142" width="333.5" height="14" rx="3" fill="#22C55E"/>
+    <text x="532" y="153" fill="#F8FAFC">57.50% (149.97 MiB · pack 10.86s · 372.1 MiB/s)</text>
 
-    <!-- 45.73% * 7.4 = 338.4 -->
+    <!-- 58.20% * 5.8 = 337.6 -->
     <text x="180" y="174" text-anchor="end" fill="#94A3B8">7-Zip -mx9</text>
-    <rect x="190" y="162" width="338.4" height="14" rx="3" fill="#475569"/>
-    <text x="536" y="173" fill="#CBD5E1">45.73% (115.04 MiB · pack 66.43s · 89.9 MiB/s)</text>
+    <rect x="190" y="162" width="337.6" height="14" rx="3" fill="#475569"/>
+    <text x="536" y="173" fill="#CBD5E1">58.20% (151.79 MiB · pack 34.69s · 128.8 MiB/s)</text>
 
-    <!-- 48.72% * 7.4 = 360.5 -->
+    <!-- 59.99% * 5.8 = 347.9 -->
     <text x="180" y="194" text-anchor="end" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <rect x="190" y="182" width="360.5" height="14" rx="3" fill="#06B6D4"/>
-    <text x="559" y="193" fill="#F8FAFC">48.72% (122.58 MiB · pack 3.10s · 731.4 MiB/s)</text>
+    <rect x="190" y="182" width="347.9" height="14" rx="3" fill="#06B6D4"/>
+    <text x="546" y="193" fill="#F8FAFC">59.99% (156.45 MiB · pack 3.22s · 902.4 MiB/s)</text>
 
-    <!-- 49.52% * 7.4 = 366.4 -->
+    <!-- 60.85% * 5.8 = 352.9 -->
     <text x="180" y="214" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
-    <rect x="190" y="202" width="366.4" height="14" rx="3" fill="#64748B"/>
-    <text x="564" y="213" fill="#CBD5E1">49.52% (124.58 MiB · pack 8.69s · 257.8 MiB/s)</text>
+    <rect x="190" y="202" width="352.9" height="14" rx="3" fill="#64748B"/>
+    <text x="551" y="213" fill="#CBD5E1">60.85% (158.69 MiB · pack 6.96s · 331.4 MiB/s)</text>
 
-    <!-- Corpus 2: FOUNDRY Unity Slice (159.55 MiB, 121 files) -->
-    <text x="28" y="254" fill="#38BDF8" font-size="13" font-weight="700">FOUNDRY Unity Slice (159.55 MiB, 121 files · 3x median except max/mx9)</text>
+    <!-- Corpus 2: Game Files: FOUNDRY Unity Slice (159.55 MiB, 121 files, baseline ref) -->
+    <text x="28" y="254" fill="#38BDF8" font-size="13" font-weight="700">Game Files: FOUNDRY Unity Slice (159.55 MiB, 121 files · reference baseline)</text>
 
-    <!-- 17.63% * 7.4 = 130.5 -->
+    <!-- 17.63% * 5.8 = 102.3 -->
     <text x="180" y="276" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro max</text>
-    <rect x="190" y="264" width="130.5" height="14" rx="3" fill="#16A34A"/>
-    <text x="329" y="275" fill="#F8FAFC">17.63% (28.12 MiB · pack 60.17s · 101.8 MiB/s)</text>
+    <rect x="190" y="264" width="102.3" height="14" rx="3" fill="#16A34A"/>
+    <text x="300" y="275" fill="#F8FAFC">17.63% (28.12 MiB · pack 60.17s · 101.8 MiB/s)</text>
 
-    <!-- 17.63% * 7.4 = 130.5 -->
+    <!-- 17.63% * 5.8 = 102.3 -->
     <text x="180" y="296" text-anchor="end" fill="#94A3B8">7-Zip -mx9</text>
-    <rect x="190" y="284" width="130.5" height="14" rx="3" fill="#475569"/>
-    <text x="329" y="295" fill="#CBD5E1">17.63% (28.13 MiB · pack 17.49s · 129.0 MiB/s)</text>
+    <rect x="190" y="284" width="102.3" height="14" rx="3" fill="#475569"/>
+    <text x="300" y="295" fill="#CBD5E1">17.63% (28.13 MiB · pack 17.49s · 129.0 MiB/s)</text>
 
-    <!-- 17.97% * 7.4 = 133.0 -->
+    <!-- 17.97% * 5.8 = 104.2 -->
     <text x="180" y="316" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro optimal</text>
-    <rect x="190" y="304" width="133.0" height="14" rx="3" fill="#22C55E"/>
-    <text x="331" y="315" fill="#F8FAFC">17.97% (28.68 MiB · pack 16.87s · 185.7 MiB/s)</text>
+    <rect x="190" y="304" width="104.2" height="14" rx="3" fill="#22C55E"/>
+    <text x="302" y="315" fill="#F8FAFC">17.97% (28.68 MiB · pack 16.87s · 185.7 MiB/s)</text>
 
-    <!-- 19.08% * 7.4 = 141.2 -->
+    <!-- 19.08% * 5.8 = 110.7 -->
     <text x="180" y="336" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
-    <rect x="190" y="324" width="141.2" height="14" rx="3" fill="#64748B"/>
-    <text x="339" y="335" fill="#CBD5E1">19.08% (30.44 MiB · pack 4.15s · 284.4 MiB/s)</text>
+    <rect x="190" y="324" width="110.7" height="14" rx="3" fill="#64748B"/>
+    <text x="309" y="335" fill="#CBD5E1">19.08% (30.44 MiB · pack 4.15s · 284.4 MiB/s)</text>
 
-    <!-- 22.99% * 7.4 = 170.1 -->
+    <!-- 22.99% * 5.8 = 133.3 -->
     <text x="180" y="356" text-anchor="end" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <rect x="190" y="344" width="170.1" height="14" rx="3" fill="#06B6D4"/>
-    <text x="368" y="355" fill="#F8FAFC">22.99% (36.68 MiB · pack 1.86s · 398.7 MiB/s)</text>
+    <rect x="190" y="344" width="133.3" height="14" rx="3" fill="#06B6D4"/>
+    <text x="331" y="355" fill="#F8FAFC">22.99% (36.68 MiB · pack 1.86s · 398.7 MiB/s)</text>
 
-    <!-- Corpus 3: rust-lld.exe (208.37 MiB) -->
-    <text x="28" y="396" fill="#38BDF8" font-size="13" font-weight="700">Large Linker Binary: rust-lld.exe (208.37 MiB · 3x median except max/mx9)</text>
+    <!-- Corpus 3: Executable Binary: rust-lld.exe (208.37 MiB, reference baseline) -->
+    <text x="28" y="396" fill="#38BDF8" font-size="13" font-weight="700">Executable Binary: rust-lld.exe (208.37 MiB · reference baseline)</text>
 
-    <!-- 14.92% * 7.4 = 110.4 -->
+    <!-- 14.92% * 5.8 = 86.5 -->
     <text x="180" y="418" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro max</text>
-    <rect x="190" y="406" width="110.4" height="14" rx="3" fill="#16A34A"/>
-    <text x="309" y="417" fill="#F8FAFC">14.92% (31.10 MiB · pack 90.84s · 104.5 MiB/s)</text>
+    <rect x="190" y="406" width="86.5" height="14" rx="3" fill="#16A34A"/>
+    <text x="284" y="417" fill="#F8FAFC">14.92% (31.10 MiB · pack 90.84s · 104.5 MiB/s)</text>
 
-    <!-- 15.06% * 7.4 = 111.4 -->
+    <!-- 15.06% * 5.8 = 87.3 -->
     <text x="180" y="438" text-anchor="end" fill="#94A3B8">7-Zip -mx9</text>
-    <rect x="190" y="426" width="111.4" height="14" rx="3" fill="#475569"/>
-    <text x="310" y="437" fill="#CBD5E1">15.06% (31.38 MiB · pack 50.18s · 154.0 MiB/s)</text>
+    <rect x="190" y="426" width="87.3" height="14" rx="3" fill="#475569"/>
+    <text x="285" y="437" fill="#CBD5E1">15.06% (31.38 MiB · pack 50.18s · 154.0 MiB/s)</text>
 
-    <!-- 15.72% * 7.4 = 116.3 -->
+    <!-- 15.72% * 5.8 = 91.2 -->
     <text x="180" y="458" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro optimal</text>
-    <rect x="190" y="446" width="116.3" height="14" rx="3" fill="#22C55E"/>
-    <text x="315" y="457" fill="#F8FAFC">15.72% (32.75 MiB · pack 25.79s · 173.6 MiB/s)</text>
+    <rect x="190" y="446" width="91.2" height="14" rx="3" fill="#22C55E"/>
+    <text x="289" y="457" fill="#F8FAFC">15.72% (32.75 MiB · pack 25.79s · 173.6 MiB/s)</text>
 
-    <!-- 18.70% * 7.4 = 138.4 -->
+    <!-- 18.70% * 5.8 = 108.5 -->
     <text x="180" y="478" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
-    <rect x="190" y="466" width="138.4" height="14" rx="3" fill="#64748B"/>
-    <text x="336" y="477" fill="#CBD5E1">18.70% (38.97 MiB · pack 6.07s · 345.8 MiB/s)</text>
+    <rect x="190" y="466" width="108.5" height="14" rx="3" fill="#64748B"/>
+    <text x="306" y="477" fill="#CBD5E1">18.70% (38.97 MiB · pack 6.07s · 345.8 MiB/s)</text>
 
-    <!-- 20.92% * 7.4 = 154.8 -->
+    <!-- 20.92% * 5.8 = 121.3 -->
     <text x="180" y="498" text-anchor="end" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <rect x="190" y="486" width="154.8" height="14" rx="3" fill="#06B6D4"/>
-    <text x="353" y="497" fill="#F8FAFC">20.92% (43.60 MiB · pack 2.80s · 344.4 MiB/s)</text>
+    <rect x="190" y="486" width="121.3" height="14" rx="3" fill="#06B6D4"/>
+    <text x="319" y="497" fill="#F8FAFC">20.92% (43.60 MiB · pack 2.80s · 344.4 MiB/s)</text>
 
-    <text x="28" y="532" fill="#94A3B8" font-size="10.5">nyzro max is smallest across all 4 corpora vs 7-Zip -mx9 (including Silesia 42.09 vs 46.43 MiB); optimal &amp; fast sweep FS25 speed and ratio.</text>
+    <text x="28" y="532" fill="#94A3B8" font-size="10.5">All Nyzro Game Files (FS25) profiles sweep both 7-Zip -mx9 (max/optimal size &amp; speed) and WinRAR -m5 -s (game-vfs/fast throughput).</text>
   </g>
 </svg>

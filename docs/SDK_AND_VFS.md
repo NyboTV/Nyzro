@@ -96,8 +96,8 @@ Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads
 | Workload | Raw Size | `game-vfs` `.nzo` | vs `LZ4` Size Ref | Mount Latency | Cold 1T Decode | Cached 8T Read |
 |---|---:|---:|---:|---:|---:|---:|
 | **Unity *FOUNDRY* Slice (121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | — | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
-| **FS25 `.dds`/3D Assets (77 files)** | 251.58 MiB | **122.58 MiB** (48.72%) | **-14.9%** vs `LZ4 -9` · **-24.2%** vs `LZ4 -1` | **0.85 ms** | **288.3 MiB/s** | **1,413.0 MiB/s** |
-| **Silesia Mixed Corpus (12 files)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **1.01 ms** | **264.5 MiB/s** | **1,084.6 MiB/s** |
+| **Game Files (`FS25 horsch`, 173 files, `v0.1.12`)** | 260.81 MiB | **156.45 MiB** (59.99%) | Smaller & faster than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
+| **Mixed Files (Silesia, 12 files, `v0.1.12`)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
 | **Native Binary (`rust-lld.exe`)** | 208.37 MiB | **43.60 MiB** (20.92%) | **-28.1%** vs `LZ4 -9` · **-42.6%** vs `LZ4 -1` | **0.70 ms** | **318.3 MiB/s** | **1,055.8 MiB/s** |
 
 ---
