@@ -1,12 +1,12 @@
 {
-  "version": "0.1.11",
-  "release_notes": "Nyzro v0.1.11: Redesigned multi-step Nyzro-Setup (What to Expect welcome page, dedicated License step, direct-canvas Options with Auto-Update enabled by default, narrower clickable sidebar, zero scrollbars, dedicated Uninstall confirmation view, Quick Start tips on completion), clean previous-folder migration on path change preserving user settings, unified official Nyzro file-icon branding across apps, titlebars & GitHub banners, and zero compiler warnings.",
+  "version": "0.1.12",
+  "release_notes": "Nyzro v0.1.12: Faster compression and unpacking across Smart and Fast profiles, bounded debug trace cache limits, taskbar thumbnail close responsiveness, updated Game VFS integrations for Unity, Godot 4, Unreal Engine 5, and Ren'Py, plus CPU-only mobile/server build support.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.11-x64.exe",
-      "size": 107808032,
-      "sha256": "f81de18dbe8b57268dc180ed16d4973ddcd70e4ec54d8779e398eb4fa5add187",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.11/Nyzro-Setup-0.1.11-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.12-x64.exe",
+      "size": 107964020,
+      "sha256": "1ab34557d72bcd9d21e16c8abea890b81e1938ac1e99914535a0db566813a09e",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-Setup-0.1.12-x64.exe"
     }
   ]
 }

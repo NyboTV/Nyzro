@@ -1,0 +1,120 @@
+# Zero-Disk Game VFS & Delta SDK (`nyzro_sdk.dll`)
+
+> Mount compressed `.nzo` asset bundles in **~1 ms**, stream byte ranges directly into engine memory with zero temp-folder extraction, keep 100% GPU headroom during gameplay, and ship **98.9–99.7% smaller `.nyzd` updates**.
+
+---
+
+## 1. Engine & Language Support (`Nyzro-SDK-v0.1.12.zip`)
+
+Download [`Nyzro-SDK-v0.1.12.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.12):
+
+* **Native Binary (`Windows x64`):** `bin/win-x64/nyzro_sdk.dll` & `lib/win-x64/nyzro_sdk.lib` (zero external runtime DLL dependencies; C-ABI ready for CPU-only `--no-default-features` builds on Linux/SteamOS, macOS Apple Silicon, and Android ARM64/ARMv7 via CI / studio request).
+* **Unity UPM (`unity/`):** Install via *Window -> Package Manager -> `+` -> Add package from disk...* (`unity/package.json`)
+  * Pre-bundled `Plugins/x86_64/nyzro_sdk.dll` + `.meta` files, IL2CPP-safe callbacks, `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream` / `LoadFromStreamAsync`)
+  * Built-in Editor tool: **Tools -> Nyzro -> Game VFS Packer & Delta Builder**
+* **Godot 4 (`godot/`):** Drop-in Godot 4 .NET `NyzroGodotVfs.cs` node + `nyzro.gdextension` / `NyzroGodotExtension.hpp` / `CMakeLists.txt` C++ GDExtension bridge for GDScript. → [`nyzro-ffi/godot/README.md`](../nyzro-ffi/godot/README.md)
+* **Unreal Engine 5 (`unreal/`):** Ready-to-drop `NyzroVfs.uplugin` + `NyzroVfs.Build.cs` (`Win64`, `Linux`, `Mac`, `Android`) + `NyzroUnrealVfs.h` returning `TArray<uint8>` with gameplay-safe throttling. → [`nyzro-ffi/unreal/README.md`](../nyzro-ffi/unreal/README.md)
+* **Ren'Py (`renpy/`):** Drop-in `nyzro_renpy.rpy` Visual Novel DLC mount & `.nyzd` patch applier for MEGA/itch.io/Patreon updates. → [`nyzro-ffi/renpy/README.md`](../nyzro-ffi/renpy/README.md)
+* **C / C++17 & CMake (`include/`, `cpp/`, `cmake/`):** Panic-safe C-ABI (`nyzro_sdk.h`), RAII `NyzroGameVfs.hpp`, `find_package(NyzroSDK REQUIRED)` with Win/Linux/macOS/Android targets (works with GameMaker / custom C++ engines too).
+* **C# / .NET (`csharp/`) & Python (`python/`):** Full bindings + `examples/{cpp_vfs_demo.cpp, csharp_unity_stream.cs, python_ml_vfs.py}`.
+
+---
+
+## 2. Quick Integration Examples
+
+### Unity C# (`AssetBundle.LoadFromStreamAsync`)
+
+```csharp
+using var mount = NyzroArchiveMount.Mount("Builds/ContentPack.nzo", cacheMb: 256);
+NyzroEntryStream stream;
+var req = NyzroAssetBundleLoader.LoadBundleAsync(mount, "bundles/level_01.bundle", out stream);
+// Keep `stream` and `mount` alive while `req` and loaded assets remain active, then Dispose() on unload.
+```
+
+### Godot 4 C# (`NyzroGodotVfs`)
+
+```csharp
+var vfs = GetNode<Nyeo.Nyzro.Godot.NyzroGodotVfs>("/root/NyzroVfs");
+vfs.MountPack("dlc", "user://packs/content_v1.nzo");
+byte[] config = vfs.ReadEntryBytes("dlc", "configs/items.json");
+vfs.ApplyDeltaPatch("user://packs/content_v1.nzo", "user://Update_v1_to_v2.nyzd", remountKey: "dlc");
+```
+
+### Unreal Engine 5 (`NyzroUnrealVfs.h`)
+
+```cpp
+auto Mount = NyzroUE::FNyzroArchiveMount::Mount(
+    FPaths::ProjectContentDir() / TEXT("Packs/WorldData.nzo"),
+    TEXT(""), false, 256
+);
+TArray<uint8> Header = Mount.ReadRange(TEXT("meshes/hero_chunk.bin"), 0, 4096);
+```
+
+### C++17 (`NyzroGameVfs.hpp`) & Python (`nyzro_sdk.py`)
+
+```cpp
+#include "NyzroGameVfs.hpp"
+
+int main() {
+    auto mount = nyzro::NyzroArchiveMount::mount("game_assets.nzo", "", false, 128);
+    mount.set_gameplay_safe_budget(); // cap concurrent decodes & MB/s for stable FPS
+    auto header = mount.read_range("levels/level01.pak", 0, 4096);
+    auto entries_json = mount.list_dir();
+    return 0;
+}
+```
+
+```python
+from nyzro_sdk import NyzroSDK
+
+sdk = NyzroSDK()
+sdk.pack_ex(["./assets"], "game_assets.nzo", profile="game_vfs", use_gpu=False)
+
+with sdk.mount("game_assets.nzo", cache_mb=128) as m:
+    with m.open_stream("levels/config.json") as stream:
+        data = stream.read()
+```
+
+---
+
+## 3. Runtime Safety, FPS Throttling & Mobile CPU-Only Builds
+
+* **`GameVfs` Fast-Seek Profile (`-p game-vfs`):** Packs into `2 MiB` folder-local solid blocks using fast-decode `Zstd` or `Order-1 rANS` (**never** slow decoders like LZMA2 on runtime VFS mounts).
+* **Full Game GPU Ownership:** VFS mounts default to `useGpu = false` so the running game keeps 100% of GPU compute/render capacity with zero VRAM contention.
+* **Dynamic Developer FPS/CPU/Throughput Throttling:**
+  * Call `nyzro_vfs_set_budget_ex(handle, max_concurrent_decodes, max_throughput_mb_s, allow_gpu, throttle_foreground_reads)` (or C++/C# `set_gameplay_safe_budget()` -> `2` workers, `200 MiB/s`, `allowGpu = false`) during active gameplay, or `set_unlimited_budget()` during loading screens.
+  * Inspect live cache hits, cold bytes decoded, and active decodes via `nyzro_vfs_get_stats`.
+* **CPU-Only Mobile / Server Flag (`--no-default-features`):** Compiles `nyzro-core` and `nyzro-ffi` without desktop GPU (`wgpu`/shader) runtime overhead — designed for Android (`arm64-v8a` / `armeabi-v7a`) and headless Linux patch/build servers.
+* **Encrypted Builds:** Full AES-256-GCM support for payloads, manifests, and `.nyzd` delta patches via `--password`.
+
+---
+
+## 4. Verified Game-VFS Benchmarks (`v0.1.12`)
+
+Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads — full methodology & tables in **[Verified Benchmarks](BENCHMARKS.md)**):
+
+| Workload | Raw Size | `game-vfs` `.nzo` | vs `LZ4` Size Ref | Mount Latency | Cold 1T Decode | Cached 8T Read |
+|---|---:|---:|---:|---:|---:|---:|
+| **Unity *FOUNDRY* Slice (121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | — | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
+| **FS25 `.dds`/3D Assets (77 files)** | 251.58 MiB | **122.58 MiB** (48.72%) | **-14.9%** vs `LZ4 -9` · **-24.2%** vs `LZ4 -1` | **0.85 ms** | **288.3 MiB/s** | **1,413.0 MiB/s** |
+| **Silesia Mixed Corpus (12 files)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **1.01 ms** | **264.5 MiB/s** | **1,084.6 MiB/s** |
+| **Native Binary (`rust-lld.exe`)** | 208.37 MiB | **43.60 MiB** (20.92%) | **-28.1%** vs `LZ4 -9` · **-42.6%** vs `LZ4 -1` | **0.70 ms** | **318.3 MiB/s** | **1,055.8 MiB/s** |
+
+---
+
+## 5. Platform Support & Offline Licensing
+
+| Platform / Target | Status | Details |
+|---|---|---|
+| **Windows x64** | **Available (`v0.1.12`)** | Turnkey Unity UPM, Godot 4, Unreal 5, Ren'Py, C/C++17, C#/.NET, Python (`nyzro_sdk.dll`) |
+| **Linux x64 / macOS ARM64** | **Source + CI Pipeline Ready** | Portable C-ABI + `--no-default-features` CPU-only target; prebuilt binaries via CI / studio request |
+| **Android ARM64 / ARMv7** | **CPU-Only C-ABI Ready** | Zero desktop GPU dependencies via `--no-default-features`; Godot/UE5/Ren'Py mobile templates included |
+| **Consoles (PS5 / Xbox / Switch)** | Enterprise NDA | Custom static libraries via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
+
+* **30-Day Free Local Evaluation:** Works immediately out of the box with no key or registration (logs one evaluation notice to `stderr` and `OutputDebugStringA`).
+* **Commercial / Public Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** for offline Ed25519-signed licenses (`Indie` / `Studio` / `Enterprise`). Activate via `NyzroLicense.SetLicenseKey(...)`, `NYZRO_SDK_LICENSE_KEY`, or `nyzro_sdk.lic` next to your binary — **zero cloud DRM, zero telemetry**.
+* Full terms: [`LICENSE_SDK_COMMERCIAL.md`](../LICENSE_SDK_COMMERCIAL.md) · [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
+
+---
+
+[Back to README](../README.md) · [Benchmarks & Methodology](BENCHMARKS.md) · [Serverless `.nyzd` Delta Patching](DELTA_PATCHING.md) · [Desktop Studio & CLI Reference](DESKTOP_AND_CLI.md)

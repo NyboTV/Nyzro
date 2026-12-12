@@ -1,0 +1,28 @@
+{
+  "FileVersion": 3,
+  "Version": 1,
+  "VersionName": "0.1.12",
+  "FriendlyName": "Nyzro Zero-Disk Game VFS & Delta Patch SDK",
+  "Description": "Mount compressed .nzo asset packs in ~1 ms, stream byte ranges into Unreal Engine 5 memory without disk extraction, and apply compact .nyzd binary delta patches.",
+  "Category": "Compression",
+  "CreatedBy": "NYEO Digital - Inh. Nico Eichhorn",
+  "CreatedByURL": "https://nyeo.eu",
+  "DocsURL": "https://github.com/NyboTV/Nyzro",
+  "SupportURL": "mailto:info@nyeo.eu",
+  "EnabledByDefault": true,
+  "CanContainContent": false,
+  "IsBetaVersion": true,
+  "Modules": [
+    {
+      "Name": "NyzroVfs",
+      "Type": "Runtime",
+      "LoadingPhase": "PreDefault",
+      "PlatformAllowList": [
+        "Win64",
+        "Linux",
+        "Mac",
+        "Android"
+      ]
+    }
+  ]
+}

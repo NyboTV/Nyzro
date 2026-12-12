@@ -1,0 +1,54 @@
+# Nyzro Game VFS & Delta Patch SDK — Godot 4 Integration (`v0.1.12`)
+
+> Mount compressed `.nzo` asset bundles in **~1 ms** inside **Godot 4** (either **Godot 4 .NET C#** or **GDScript via C++ GDExtension**) and ship **98.9–99.7% smaller `.nyzd` binary delta patches** with **zero custom patch server** (MEGA, itch.io, Patreon, Gofile, GitHub Releases).
+
+---
+
+## Option A: Godot 4 .NET / C# (Fastest Drop-In — Zero C++ Build)
+
+1. From `Nyzro-SDK-v0.1.12.zip`, copy:
+   * `csharp/NyzroSdk.cs` -> `res://Scripts/Nyzro/NyzroSdk.cs`
+   * `godot/NyzroGodotVfs.cs` -> `res://Scripts/Nyzro/NyzroGodotVfs.cs`
+   * Native library (`bin/win-x64/nyzro_sdk.dll`, and platform `.so`/`.dylib` alongside exported executables)
+2. Add `NyzroGodotVfs.cs` as a **Project -> Project Settings -> Autoload** (`NyzroVfs`) or attach it to your bootstrap node.
+3. Pack & stream or patch in C#:
+
+```csharp
+var vfs = GetNode<Nyeo.Nyzro.Godot.NyzroGodotVfs>("/root/NyzroVfs");
+vfs.MountPack("dlc", "user://packs/content_v1.nzo");
+
+byte[] rawJson = vfs.ReadEntryBytes("dlc", "configs/items.json");
+string dirJson = vfs.ListDirJson("dlc");
+
+// Apply a compact serverless .nyzd patch downloaded by the player:
+vfs.ApplyDeltaPatch("user://packs/content_v1.nzo", "user://Update_v1_to_v2.nyzd", remountKey: "dlc");
+```
+
+---
+
+## Option B: GDScript via C++ GDExtension (`nyzro.gdextension` + `NyzroGodotExtension.hpp`)
+
+1. Point `CMakeLists.txt` at your matching `godot-cpp` branch (`4.2+`) + `NyzroSDKConfig.cmake`.
+2. Add a small `module_registration.cpp` registering `godot::NyzroVfsClient` on `MODULE_INITIALIZATION_LEVEL_SCENE` with entry symbol `nyzro_gdextension_init`.
+3. Place `nyzro.gdextension` and the built binaries under `res://addons/nyzro_vfs/`:
+
+```gdscript
+var vfs := NyzroVfsClient.new()
+vfs.mount_archive("dlc", ProjectSettings.globalize_path("user://packs/assets.nzo"), "", 128, false)
+var data: PackedByteArray = vfs.read_entry("dlc", "scenes/intro_data.bin")
+```
+
+---
+
+## Practical Godot `.pck` vs `.nzo` Tip (No Recompression Overhead)
+
+* Keep Godot's lightweight scripts/menus inside your main `.pck`, and move heavy **DLC packs, texture/3D libraries, audio packs, or custom data blobs** into `GameVfs` `.nzo` (`-p game-vfs`) — **14.9–28.1% smaller than `LZ4 -9`**, **~1 ms mount**, and **99%+ bandwidth savings** on `.nyzd` updates.
+* **Already-compressed media (`.mp4`, `.webm`, `.ogg`, `.jpg`, `.png`):** Pack with `--exclude *.mp4` or fast `Store`/copy routing so you don't waste CPU recompressing videos, while unchanged videos still reuse **100% by SHA-256 hash** during `.nyzd` diffing (**0 bytes** re-downloaded for untouched videos!).
+* **Android ARM64 / ARMv7:** Compile `nyzro-ffi` with `--no-default-features` (`cargo ndk -t arm64-v8a build --release -p nyzro-ffi --no-default-features`) to exclude desktop `wgpu`/shader runtime crates cleanly.
+
+---
+
+## Commercial Licensing & 30-Day Evaluation
+
+* **30-Day Free Local Evaluation:** Zero key required during local development and testing.
+* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([NYEO Digital](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).

@@ -1,6 +1,6 @@
 {
   "name": "com.nyeo.nyzro.vfs",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "displayName": "Nyzro Game VFS & Delta Patch SDK",
   "description": "Zero-disk Virtual File System (VFS), AssetBundle streaming, and binary .nyzd delta-patching runtime & Editor packer for Unity, powered by the pure-Rust Nyzro engine (nyzro_sdk.dll).",
   "unity": "2021.3",

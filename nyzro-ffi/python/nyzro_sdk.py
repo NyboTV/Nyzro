@@ -121,6 +121,10 @@ def _resolve_library_path(dll_path: Optional[Union[str, os.PathLike[str]]]) -> s
         here,
         here.parent / "bin" / "win-x64",
         here.parent / "bin" / "linux-x64",
+        here.parent / "bin" / "linux-arm64",
+        here.parent / "bin" / "macos-arm64",
+        here.parent / "bin" / "macos-x64",
+        here.parent / "bin" / "android-arm64",
         here.parents[1] / "target" / "release",
         here.parents[1] / "target" / "debug",
     ]

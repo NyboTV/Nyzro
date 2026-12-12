@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.1.11)
+# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.1.12)
 # Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
 # Usage:
 #   list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/third_party/nyzro-sdk/cmake")
@@ -12,7 +12,7 @@ endif()
 get_filename_component(_NYZRO_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
 get_filename_component(NyzroSDK_ROOT_DIR "${_NYZRO_CMAKE_DIR}/.." ABSOLUTE)
 
-set(NyzroSDK_VERSION "0.1.11")
+set(NyzroSDK_VERSION "0.1.12")
 set(NyzroSDK_INCLUDE_DIRS
     "${NyzroSDK_ROOT_DIR}/include"
     "${NyzroSDK_ROOT_DIR}/cpp"
@@ -39,8 +39,27 @@ if(WIN32)
         INTERFACE_INCLUDE_DIRECTORIES "${NyzroSDK_INCLUDE_DIRS}"
         INTERFACE_COMPILE_FEATURES cxx_std_17
     )
+elseif(ANDROID)
+    if(ANDROID_ABI STREQUAL "armeabi-v7a")
+        set(_NYZRO_ANDROID_SO "${NyzroSDK_ROOT_DIR}/bin/android-armv7/libnyzro_sdk.so")
+    else()
+        set(_NYZRO_ANDROID_SO "${NyzroSDK_ROOT_DIR}/bin/android-arm64/libnyzro_sdk.so")
+    endif()
+    add_library(Nyzro::SDK SHARED IMPORTED)
+    set_target_properties(Nyzro::SDK PROPERTIES
+        IMPORTED_LOCATION "${_NYZRO_ANDROID_SO}"
+        INTERFACE_INCLUDE_DIRECTORIES "${NyzroSDK_INCLUDE_DIRS}"
+        INTERFACE_COMPILE_FEATURES cxx_std_17
+    )
 elseif(APPLE)
-    set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/bin/macos-arm64/libnyzro_sdk.dylib")
+    if(CMAKE_OSX_ARCHITECTURES MATCHES "x86_64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
+        set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/bin/macos-x64/libnyzro_sdk.dylib")
+    else()
+        set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/bin/macos-arm64/libnyzro_sdk.dylib")
+    endif()
+    if(NOT EXISTS "${_NYZRO_DYLIB}")
+        set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/bin/macos-arm64/libnyzro_sdk.dylib")
+    endif()
     if(NOT EXISTS "${_NYZRO_DYLIB}")
         set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/target/release/libnyzro_sdk.dylib")
     endif()
@@ -51,7 +70,14 @@ elseif(APPLE)
         INTERFACE_COMPILE_FEATURES cxx_std_17
     )
 else()
-    set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/bin/linux-x64/libnyzro_sdk.so")
+    if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64|arm64|ARM64")
+        set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/bin/linux-arm64/libnyzro_sdk.so")
+    else()
+        set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/bin/linux-x64/libnyzro_sdk.so")
+    endif()
+    if(NOT EXISTS "${_NYZRO_SO}")
+        set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/bin/linux-x64/libnyzro_sdk.so")
+    endif()
     if(NOT EXISTS "${_NYZRO_SO}")
         set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/target/release/libnyzro_sdk.so")
     endif()

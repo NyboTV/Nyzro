@@ -1,0 +1,23 @@
+[configuration]
+entry_symbol = "nyzro_gdextension_init"
+compatibility_minimum = "4.2"
+
+[libraries]
+windows.debug.x86_64 = "res://addons/nyzro_vfs/bin/win-x64/nyzro_godot_vfs.dll"
+windows.release.x86_64 = "res://addons/nyzro_vfs/bin/win-x64/nyzro_godot_vfs.dll"
+linux.debug.x86_64 = "res://addons/nyzro_vfs/bin/linux-x64/libnyzro_godot_vfs.so"
+linux.release.x86_64 = "res://addons/nyzro_vfs/bin/linux-x64/libnyzro_godot_vfs.so"
+macos.debug = "res://addons/nyzro_vfs/bin/macos-arm64/libnyzro_godot_vfs.dylib"
+macos.release = "res://addons/nyzro_vfs/bin/macos-arm64/libnyzro_godot_vfs.dylib"
+android.debug.arm64 = "res://addons/nyzro_vfs/bin/android-arm64/libnyzro_godot_vfs.so"
+android.release.arm64 = "res://addons/nyzro_vfs/bin/android-arm64/libnyzro_godot_vfs.so"
+
+[dependencies]
+windows.debug.x86_64 = {"res://addons/nyzro_vfs/bin/win-x64/nyzro_sdk.dll": ""}
+windows.release.x86_64 = {"res://addons/nyzro_vfs/bin/win-x64/nyzro_sdk.dll": ""}
+linux.debug.x86_64 = {"res://addons/nyzro_vfs/bin/linux-x64/libnyzro_sdk.so": ""}
+linux.release.x86_64 = {"res://addons/nyzro_vfs/bin/linux-x64/libnyzro_sdk.so": ""}
+macos.debug = {"res://addons/nyzro_vfs/bin/macos-arm64/libnyzro_sdk.dylib": ""}
+macos.release = {"res://addons/nyzro_vfs/bin/macos-arm64/libnyzro_sdk.dylib": ""}
+android.debug.arm64 = {"res://addons/nyzro_vfs/bin/android-arm64/libnyzro_sdk.so": ""}
+android.release.arm64 = {"res://addons/nyzro_vfs/bin/android-arm64/libnyzro_sdk.so": ""}
