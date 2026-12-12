@@ -12,7 +12,7 @@
   </a>
   <img src="https://img.shields.io/badge/Game%20VFS-Unity%20%7C%20Godot%204%20%7C%20UE5%20%7C%20Ren'Py-06b6d4?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
   <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2098.9%E2%80%9399.7%25%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
-  <img src="https://img.shields.io/badge/Windows%20x64-Available%20Now-0f172a?style=for-the-badge" alt="Windows x64">
+  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-v0.1.12%20SDK-0f172a?style=for-the-badge" alt="Multi-Platform v0.1.12">
   <a href="LICENSE.md">
     <img src="https://img.shields.io/badge/license-Free%20Forever%20Personal%20%2F%20Commercial%20Only-475569?style=for-the-badge" alt="Free Forever Personal / Commercial License Only">
   </a>
@@ -54,8 +54,10 @@ Download from **[Releases v0.1.12](https://github.com/NyboTV/Nyzro/releases/tag/
 | Download | Purpose | Notes |
 |---|---|---|
 | [`Nyzro-Setup-0.1.12-x64.exe`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-Setup-0.1.12-x64.exe) | Full Windows x64 Installer | Installs `NyzroStudio.exe`, `nyzro.exe`, Win11 Explorer context menu & optional SDK |
-| [`Nyzro-0.1.12-Windows-x64-Portable.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Windows-x64-Portable.zip) | Portable Studio + CLI | Zero registry writes (`nyzro.exe`, `NyzroStudio.exe`, `nyzro_sdk.dll`) |
-| [`Nyzro-SDK-v0.1.12.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) | **Game VFS & Delta SDK** | Unity UPM, Godot 4 (C# + GDExtension), Unreal 5 plugin, Ren'Py module, C++17, C#, Python |
+| [`Nyzro-0.1.12-Windows-x64-Portable.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Windows-x64-Portable.zip) | Portable Windows Studio + CLI | Zero registry writes (`nyzro.exe`, `NyzroStudio.exe`, `nyzro_sdk.dll`) |
+| [`Nyzro-0.1.12-Linux-x64.tar.gz`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Linux-x64.tar.gz) | Linux x64 Bundle *(CI Build)* | CPU-only `nyzro`, `NyzroStudio`, `libnyzro_sdk.so` |
+| [`Nyzro-0.1.12-macOS-arm64.tar.gz`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-macOS-arm64.tar.gz) | macOS Apple Silicon *(CI Build)* | CPU-only `nyzro`, `NyzroStudio`, `libnyzro_sdk.dylib` (unsigned) |
+| [`Nyzro-SDK-v0.1.12.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) | **Multi-Platform Game VFS SDK** | Prebuilt libs for Win64, Linux x64, macOS ARM64 & Android ARM64/ARMv7 + Unity/Godot/UE5/Ren'Py |
 | [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/SHA256SUMS.txt) | Verification Checksums | Exact SHA-256 digests for every v0.1.12 release file |
 
 ```powershell
@@ -112,9 +114,10 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 
 | Platform / Target | Current Status (`v0.1.12`) | Details |
 |---|---|---|
-| **Windows x64** | **Prebuilt Release Available** | Setup installer, Portable bundle, Desktop Studio, CLI, Explorer Shell Extension, `nyzro_sdk.dll` + Unity/Godot/UE5/Ren'Py SDKs |
-| **Linux x64 / macOS ARM64** | **Source + `eframe` Host & CI Ready** | Core Rust crates + CPU-only (`--no-default-features`) SDK & cross-platform `eframe` Studio host + GitHub Actions CI pipeline ready *(prebuilt binaries via CI / studio request)* |
-| **Android ARM64 / ARMv7** | **CPU-Only C-ABI + Engine Wrappers Ready** | Zero desktop GPU deps (`--no-default-features`), CMake Android ABI rules, Godot `.gdextension` & Ren'Py/UE5 mobile integration *(prebuilt `.so` via CI / studio request)* |
+| **Windows x64** | **Prebuilt & Hardware-Verified** | Setup installer, Portable bundle, Desktop Studio, CLI, Explorer Shell Extension, GPU-enabled `nyzro_sdk.dll` + all engine SDKs |
+| **Linux x64** | **Prebuilt (CI-Built & Tested)** | `Nyzro-0.1.12-Linux-x64.tar.gz` (`nyzro`, `NyzroStudio`, `libnyzro_sdk.so`) + `bin/linux-x64/` & `unity/Plugins/Linux/` in SDK ZIP *(unit-tested in CI)* |
+| **macOS ARM64 (Apple Silicon)** | **Prebuilt (CI-Built & Tested)** | `Nyzro-0.1.12-macOS-arm64.tar.gz` (`nyzro`, `NyzroStudio`, `libnyzro_sdk.dylib`) + `bin/macos-arm64/` & `unity/Plugins/macOS/` in SDK ZIP *(unsigned, unit-tested in CI)* |
+| **Android ARM64 / ARMv7** | **Prebuilt SDK `.so` (CI-Built)** | CPU-only `--no-default-features` libraries in `bin/android-{arm64,armv7}/` & `unity/Plugins/Android/` *(compiled with `cargo-ndk` in CI; device validation pending)* |
 | **Consoles (PS5 / Xbox / Switch)** | **Enterprise NDA** | Custom static SDK libraries on studio request via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
 
 ---

@@ -8,9 +8,13 @@
 
 Download [`Nyzro-SDK-v0.1.12.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.12):
 
-* **Native Binary (`Windows x64`):** `bin/win-x64/nyzro_sdk.dll` & `lib/win-x64/nyzro_sdk.lib` (zero external runtime DLL dependencies; C-ABI ready for CPU-only `--no-default-features` builds on Linux/SteamOS, macOS Apple Silicon, and Android ARM64/ARMv7 via CI / studio request).
+* **Prebuilt Native Binaries Included:**
+  * **Windows x64:** `bin/win-x64/nyzro_sdk.dll` & `lib/win-x64/nyzro_sdk.lib` (GPU + CPU, hardware-verified)
+  * **Linux x64 (CI-built):** `bin/linux-x64/libnyzro_sdk.so` (CPU-only `--no-default-features`)
+  * **macOS ARM64 (CI-built):** `bin/macos-arm64/libnyzro_sdk.dylib` (Apple Silicon, CPU-only)
+  * **Android ARM64 & ARMv7 (CI-built):** `bin/android-arm64/libnyzro_sdk.so` & `bin/android-armv7/libnyzro_sdk.so` (CPU-only via `cargo-ndk`)
 * **Unity UPM (`unity/`):** Install via *Window -> Package Manager -> `+` -> Add package from disk...* (`unity/package.json`)
-  * Pre-bundled `Plugins/x86_64/nyzro_sdk.dll` + `.meta` files, IL2CPP-safe callbacks, `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream` / `LoadFromStreamAsync`)
+  * Pre-bundled `Plugins/` binaries + `.meta` files across Windows x64, Linux x64, macOS ARM64, and Android (`arm64-v8a` / `armeabi-v7a`), IL2CPP-safe callbacks, `NyzroVfsManager`, `NyzroAssetBundleLoader` (`AssetBundle.LoadFromStream` / `LoadFromStreamAsync`)
   * Built-in Editor tool: **Tools -> Nyzro -> Game VFS Packer & Delta Builder**
 * **Godot 4 (`godot/`):** Drop-in Godot 4 .NET `NyzroGodotVfs.cs` node + `nyzro.gdextension` / `NyzroGodotExtension.hpp` / `CMakeLists.txt` C++ GDExtension bridge for GDScript. → [`nyzro-ffi/godot/README.md`](../nyzro-ffi/godot/README.md)
 * **Unreal Engine 5 (`unreal/`):** Ready-to-drop `NyzroVfs.uplugin` + `NyzroVfs.Build.cs` (`Win64`, `Linux`, `Mac`, `Android`) + `NyzroUnrealVfs.h` returning `TArray<uint8>` with gameplay-safe throttling. → [`nyzro-ffi/unreal/README.md`](../nyzro-ffi/unreal/README.md)

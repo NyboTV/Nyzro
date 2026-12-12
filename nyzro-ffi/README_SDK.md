@@ -28,7 +28,12 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; portable CPU-only `--no-defau
 
 ```text
 Nyzro-SDK-v0.1.12/
-  bin/win-x64/nyzro_sdk.dll
+  bin/
+    win-x64/nyzro_sdk.dll
+    linux-x64/libnyzro_sdk.so
+    macos-arm64/libnyzro_sdk.dylib
+    android-arm64/libnyzro_sdk.so
+    android-armv7/libnyzro_sdk.so
   lib/win-x64/nyzro_sdk.lib
   include/nyzro_sdk.h
   cpp/NyzroGameVfs.hpp
@@ -37,7 +42,11 @@ Nyzro-SDK-v0.1.12/
   cmake/NyzroSDKConfig.cmake
   unity/
     package.json, README.md, LICENSE_SDK_COMMERCIAL.md
-    Plugins/x86_64/{nyzro_sdk.dll, nyzro_sdk.dll.meta}
+    Plugins/
+      x86_64/nyzro_sdk.dll (+ .meta)
+      Linux/x86_64/libnyzro_sdk.so (+ .meta)
+      macOS/libnyzro_sdk.dylib (+ .meta)
+      Android/{arm64-v8a,armeabi-v7a}/libnyzro_sdk.so (+ .meta)
     Runtime/{NyzroSdk.cs, NyzroVfsManager.cs, NyzroAssetBundleLoader.cs, Nyzro.Vfs.Runtime.asmdef}
     Editor/{NyzroBuildPackerWindow.cs, Nyzro.Vfs.Editor.asmdef}
   godot/
@@ -59,10 +68,10 @@ Nyzro-SDK-v0.1.12/
 
 | Engine / Language | Bundle Path | Platform Readiness | Notes |
 |---|---|---|---|
-| **Unity (2021.3+)** | `unity/` | **Windows x64 Prebuilt**; Linux/macOS/Android via CI / studio build | UPM (`package.json`), IL2CPP-safe, `AssetBundle.LoadFromStreamAsync` |
-| **Godot 4 (.NET & GDScript)** | `godot/` | **Windows x64 Prebuilt (C#)**; C++ GDExtension template for Win/Linux/macOS/Android | See [`godot/README.md`](./godot/README.md) |
-| **Unreal Engine 5 (5.3+)** | `unreal/` | `Win64` Prebuilt; `Linux`/`Mac`/`Android` `.Build.cs` rules included | See [`unreal/README.md`](./unreal/README.md) |
-| **Ren'Py** | `renpy/` | **Windows x64 Prebuilt**; Linux/macOS/Android via `libnyzro_sdk` | Drop-in `nyzro_renpy.rpy` for `.nzo` + `.nyzd` patches |
+| **Unity (2021.3+)** | `unity/` | **Prebuilt: Win64, Linux x64, macOS ARM64, Android ARM64/ARMv7** | UPM (`package.json`), IL2CPP-safe, `AssetBundle.LoadFromStreamAsync` |
+| **Godot 4 (.NET & GDScript)** | `godot/` | **Prebuilt C# bindings across all 5 SDK binaries**; C++ GDExtension template for Win/Linux/macOS/Android | See [`godot/README.md`](./godot/README.md) |
+| **Unreal Engine 5 (5.3+)** | `unreal/` | **Prebuilt Win64/Linux/Mac/Android binaries in `bin/`** + `.Build.cs` rules included | See [`unreal/README.md`](./unreal/README.md) |
+| **Ren'Py** | `renpy/` | **Prebuilt Win64/Linux/macOS/Android shared libs in `bin/`** | Drop-in `nyzro_renpy.rpy` for `.nzo` + `.nyzd` patches |
 | **C / C++17 / GameMaker / Custom** | `include/`, `cpp/`, `cmake/` | `find_package(NyzroSDK)` with Win/Linux/macOS/Android resolution | See `examples/cpp_vfs_demo.cpp` |
 | **C# / .NET** | `csharp/NyzroSdk.cs` | Auto-loads `nyzro_sdk` across Windows/Linux/macOS | See `examples/csharp_unity_stream.cs` |
 | **Python (ML / Pipelines)** | `python/nyzro_sdk.py` | Raw `io.RawIOBase` range streaming + safetensors/PyTorch helpers | See `examples/python_ml_vfs.py` |
