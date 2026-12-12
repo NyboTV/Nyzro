@@ -56,6 +56,7 @@ private:
 };
 
 using ProgressCallback = std::function<void(const char* event_json)>;
+using LogCallback = std::function<void(uint32_t level, const char* message)>;
 
 namespace detail {
 
@@ -140,8 +141,6 @@ inline void progress_trampoline(const char* event_json, void* user_data) noexcep
         // Never unwind C++ exceptions across extern "C" FFI boundary
     }
 }
-
-using LogCallback = std::function<void(uint32_t level, const char* message)>;
 
 inline void log_trampoline(uint32_t level, const char* message, void* user_data) noexcept {
     if (user_data == nullptr || message == nullptr) {

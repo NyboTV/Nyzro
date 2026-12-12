@@ -11,6 +11,7 @@
  */
 
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Text;
@@ -495,7 +496,7 @@ namespace Nyeo.Nyzro
         internal static extern int nyzro_updater_apply(
             byte[] optionsJson,
             IntPtr ctrl,
-            NativeProgressDelegate cb,
+            NativeProgressCallback cb,
             IntPtr userData,
             out IntPtr outReportPtr,
             out UIntPtr outReportLen
