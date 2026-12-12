@@ -1,12 +1,12 @@
 {
-  "version": "0.1.9",
-  "release_notes": "Nyzro v0.1.9: Smart-Installer Maintenance Mode detection (Repair/Update/Uninstall), hard global ThreadPermitPool CPU budget + safe 40%/50%/70% auto defaults across all hardware, Smart Probe fast-skip for incompressible data + live compress heartbeat, automatic RS-FEC repair during unpack + Inspect Repair shortcut, right-aligned MiniProgress buttons, non-overlapping solid scrollbars, and redesigned toast cards.",
+  "version": "0.1.10",
+  "release_notes": "Nyzro v0.1.10: Complete Swiss-Minimal split-sidebar redesign of Nyzro-Setup and Nyzro-Uninstall (vector icons, vertical stepper, 1-click Express Install + Customize, modern toggle switches, interactive Maintenance action cards, live install milestone checklist, and pill completion summary), plus v0.1.9 universal CPU budget, incompressible fast-skip, and auto-FEC unpack repair.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.9-x64.exe",
-      "size": 107757585,
-      "sha256": "f5e1698b3fbc0de9ff363ddd81c0b81ba3946c46f6006e4c1d2bbf5a19acdf4d",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.9/Nyzro-Setup-0.1.9-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.10-x64.exe",
+      "size": 107823462,
+      "sha256": "b7dedc5b13328bb637b869c9b1def1e5f805a5288afddbf8c88da0c5188f37c5",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.10/Nyzro-Setup-0.1.10-x64.exe"
     }
   ]
 }
