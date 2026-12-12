@@ -54,11 +54,11 @@ Download from **[Releases v0.1.12](https://github.com/NyboTV/Nyzro/releases/tag/
 | Download | Purpose | Notes |
 |---|---|---|
 | [`Nyzro-Setup-0.1.12-x64.exe`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-Setup-0.1.12-x64.exe) | Full Windows x64 Installer | Installs `NyzroStudio.exe`, `nyzro.exe`, Win11 Explorer context menu & optional SDK |
-| [`Nyzro-0.1.12-Windows-x64-Portable.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Windows-x64-Portable.zip) | Portable Windows Studio + CLI | Zero registry writes (`nyzro.exe`, `NyzroStudio.exe`, `nyzro_sdk.dll`) |
-| [`Nyzro-0.1.12-Linux-x64.tar.gz`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Linux-x64.tar.gz) | Linux x64 Bundle *(CI Build)* | CPU-only `nyzro`, `NyzroStudio`, `libnyzro_sdk.so` |
-| [`Nyzro-0.1.12-macOS-arm64.tar.gz`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-macOS-arm64.tar.gz) | macOS Apple Silicon *(CI Build)* | CPU-only `nyzro`, `NyzroStudio`, `libnyzro_sdk.dylib` (unsigned) |
-| [`Nyzro-SDK-v0.1.12.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) | **Multi-Platform Game VFS SDK** | Prebuilt libs for Win64, Linux x64, macOS ARM64 & Android ARM64/ARMv7 + Unity/Godot/UE5/Ren'Py |
-| [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/SHA256SUMS.txt) | Verification Checksums | Exact SHA-256 digests for every v0.1.12 release file |
+| [`Portable .nzo (14.98 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Windows-x64-Portable.nzo) · [`.zip (34.18 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Windows-x64-Portable.zip) | Portable Windows Studio + CLI | **-56.18% smaller** as `.nzo` *(incl. 3% Reed-Solomon auto-repair)*; zero registry writes |
+| [`Linux .nzo (14.81 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Linux-x64.nzo) · [`.tar.gz (28.37 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-Linux-x64.tar.gz) | Linux x64 Bundle *(CI Build)* | **-47.81% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only binaries |
+| [`macOS .nzo (8.88 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-macOS-arm64.nzo) · [`.tar.gz (21.27 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-0.1.12-macOS-arm64.tar.gz) | macOS Apple Silicon *(CI Build)* | **-58.23% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only (unsigned) |
+| [`SDK .nzo (20.57 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.nzo) · [`.zip (70.64 MiB)`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) | **Multi-Platform Game VFS SDK** | **-70.88% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; Win64, Linux, macOS & Android libs |
+| [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/SHA256SUMS.txt) | Verification Checksums | Exact SHA-256 digests for every `.exe`, `.zip`, `.tar.gz`, and `.nzo` release file |
 
 ```powershell
 # Verify downloaded installer hash on Windows before running
