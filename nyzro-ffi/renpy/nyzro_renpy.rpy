@@ -132,4 +132,107 @@ init -50 python:
             for key in list(self._mounts.keys()):
                 self.unmount(key)
 
+        def register_loader(self, mount_name, strip_prefix=""):
+            """
+            Hooks Ren'Py's `renpy.loader` so standard images/audio/scripts packed inside
+            `mount_name` resolve transparently without extracting files to disk.
+            """
+            import io
+            try:
+                import renpy.loader as rloader
+            except Exception:
+                return False
+
+            if getattr(self, "_loader_installed", False):
+                self._loader_mounts.append((mount_name, strip_prefix.strip("/")))
+                return True
+
+            self._loader_mounts = [(mount_name, strip_prefix.strip("/"))]
+            orig_load_core = rloader.load_core
+            orig_loadable = rloader.loadable
+            mgr = self
+
+            def _resolve_mount_path(rel_name):
+                norm = rel_name.replace("\\", "/").lstrip("/")
+                for mname, pref in reversed(mgr._loader_mounts):
+                    candidate = (pref + "/" + norm) if pref else norm
+                    try:
+                        m = mgr.get_mount(mname)
+                        if m.contains(candidate):
+                            return m, candidate
+                    except Exception:
+                        pass
+                return None, None
+
+            def _nyzro_load_core(name):
+                m, cand = _resolve_mount_path(name)
+                if m is not None:
+                    return io.BytesIO(m.read(cand))
+                return orig_load_core(name)
+
+            def _nyzro_loadable(name, **kwargs):
+                m, _ = _resolve_mount_path(name)
+                if m is not None:
+                    return True
+                return orig_loadable(name, **kwargs)
+
+            rloader.load_core = _nyzro_load_core
+            rloader.loadable = _nyzro_loadable
+            self._loader_installed = True
+            return True
+
+        def check_update(self, manifest_source, current_version, public_key_b64=None):
+            return self.sdk().updater_check(
+                manifest_source,
+                current_version,
+                public_key_b64=public_key_b64,
+            )
+
+        def apply_update(self, manifest_source, current_version, target_archive, public_key_b64=None, password=None, remount_key=None, on_progress=None):
+            if remount_key:
+                self.unmount(remount_key)
+            rep = self.sdk().updater_apply(
+                manifest_source,
+                current_version,
+                target_archive,
+                public_key_b64=public_key_b64,
+                password=password,
+                on_progress=on_progress,
+            )
+            if remount_key:
+                self.mount(remount_key, target_archive, password=password)
+            return rep
+
+        def apply_local_patch(self, target_archive, patch_path_or_dir, password=None, remount_key=None):
+            if remount_key:
+                self.unmount(remount_key)
+            rep = self.sdk().updater_apply_local_patch(
+                target_archive,
+                patch_path_or_dir,
+                password=password,
+            )
+            if remount_key:
+                self.mount(remount_key, target_archive, password=password)
+            return rep
+
     nyzro_vfs = NyzroRenpyManager()
+
+screen nyzro_updater(manifest_url, current_version, target_archive, public_key_b64="", remount_key="main"):
+    default update_status = "Ready to check for updates."
+    frame:
+        xalign 0.5
+        yalign 0.5
+        padding (28, 24)
+        vbox:
+            spacing 14
+            text "Game Update (.nyzd)" size 28 bold True
+            text "[update_status]" size 18
+            hbox:
+                spacing 12
+                textbutton "Check & Update":
+                    action [
+                        SetScreenVariable("update_status", "Checking & updating..."),
+                        Function(nyzro_vfs.apply_update, manifest_url, current_version, target_archive, public_key_b64 or None, None, remount_key),
+                        SetScreenVariable("update_status", "Update check/apply finished.")
+                    ]
+                textbutton "Close" action Hide("nyzro_updater")

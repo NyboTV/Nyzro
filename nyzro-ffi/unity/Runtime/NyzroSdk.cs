@@ -470,6 +470,44 @@ namespace Nyeo.Nyzro
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void nyzro_vfs_reader_close(IntPtr reader);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_updater_keygen_json(
+            out IntPtr outPtr,
+            out UIntPtr outLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_updater_build_manifest_json(
+            byte[] requestJson,
+            out IntPtr outPtr,
+            out UIntPtr outLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_updater_check_json(
+            byte[] optionsJson,
+            out IntPtr outPtr,
+            out UIntPtr outLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_updater_apply(
+            byte[] optionsJson,
+            IntPtr ctrl,
+            NativeProgressDelegate cb,
+            IntPtr userData,
+            out IntPtr outReportPtr,
+            out UIntPtr outReportLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_updater_apply_local_patch(
+            byte[] optionsJson,
+            IntPtr ctrl,
+            out IntPtr outReportPtr,
+            out UIntPtr outReportLen
+        );
     }
 
     internal static class Utf8Native
@@ -1179,6 +1217,122 @@ namespace Nyeo.Nyzro
                 }
                 return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
             }
+        }
+    }
+
+    /// <summary>
+    /// Universal auto-updater client: Ed25519 manifest keygen/builder, online check/planning
+    /// (delta, multi-hop delta chain, or full fallback), resumable download + SHA-256/rollback-safe apply,
+    /// and offline .nyzd drop-in patching.
+    /// </summary>
+    public static class NyzroUpdater
+    {
+        public static string KeygenJson()
+        {
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_updater_keygen_json(out outPtr, out outLen);
+            if (rc != 0)
+            {
+                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                throw Utf8Native.BuildException(rc, "nyzro_updater_keygen_json failed");
+            }
+            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+        }
+
+        public static string BuildManifestJson(string requestJson)
+        {
+            if (string.IsNullOrEmpty(requestJson))
+            {
+                throw new ArgumentException("requestJson must be non-empty", "requestJson");
+            }
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_updater_build_manifest_json(
+                Utf8Native.ToNullTerminatedUtf8(requestJson),
+                out outPtr,
+                out outLen
+            );
+            if (rc != 0)
+            {
+                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                throw Utf8Native.BuildException(rc, "nyzro_updater_build_manifest_json failed");
+            }
+            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+        }
+
+        public static string CheckJson(string optionsJson)
+        {
+            if (string.IsNullOrEmpty(optionsJson))
+            {
+                throw new ArgumentException("optionsJson must be non-empty", "optionsJson");
+            }
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_updater_check_json(
+                Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                out outPtr,
+                out outLen
+            );
+            if (rc != 0)
+            {
+                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                throw Utf8Native.BuildException(rc, "nyzro_updater_check_json failed");
+            }
+            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+        }
+
+        public static string Apply(
+            string optionsJson,
+            NyzroJobControl control = null,
+            Action<string> onProgress = null
+        )
+        {
+            if (string.IsNullOrEmpty(optionsJson))
+            {
+                throw new ArgumentException("optionsJson must be non-empty", "optionsJson");
+            }
+            using (Utf8Native.ProgressCallbackScope progress = new Utf8Native.ProgressCallbackScope(onProgress))
+            {
+                IntPtr outPtr;
+                UIntPtr outLen;
+                int rc = NativeMethods.nyzro_updater_apply(
+                    Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    progress.Callback,
+                    progress.UserData,
+                    out outPtr,
+                    out outLen
+                );
+                if (rc != 0)
+                {
+                    if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                    throw Utf8Native.BuildException(rc, "nyzro_updater_apply failed");
+                }
+                return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+            }
+        }
+
+        public static string ApplyLocalPatch(string optionsJson, NyzroJobControl control = null)
+        {
+            if (string.IsNullOrEmpty(optionsJson))
+            {
+                throw new ArgumentException("optionsJson must be non-empty", "optionsJson");
+            }
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_updater_apply_local_patch(
+                Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                out outPtr,
+                out outLen
+            );
+            if (rc != 0)
+            {
+                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                throw Utf8Native.BuildException(rc, "nyzro_updater_apply_local_patch failed");
+            }
+            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
         }
     }
 

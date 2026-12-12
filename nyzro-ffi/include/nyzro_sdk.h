@@ -456,6 +456,41 @@ int32_t nyzro_vfs_reader_read(
 
 void nyzro_vfs_reader_close(NyzroVfsReaderHandle* reader);
 
+/* --- Universal Auto-Updater & Signed Manifest Engine (Online / BYO / Offline) --- */
+
+int32_t nyzro_updater_keygen_json(
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_updater_build_manifest_json(
+    const char* request_json,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_updater_check_json(
+    const char* options_json,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_updater_apply(
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    NyzroProgressCallback cb,
+    void* user_data,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_updater_apply_local_patch(
+    const char* options_json,
+    const NyzroJobControl* ctrl,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
 #ifdef __cplusplus
 }
 #endif

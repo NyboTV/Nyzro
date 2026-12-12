@@ -20,6 +20,11 @@ namespace Nyeo.Nyzro.Editor
         private string _oldArchivePath = "";
         private string _newArchivePath = "";
         private string _outDeltaPatchPath = "Builds/patch.nyzd";
+        private string _appId = "com.studio.mygame";
+        private string _manifestVersion = "1.0.1";
+        private string _manifestBaseUrl = "https://example.com/releases/";
+        private string _manifestPrivateKey = "";
+        private string _manifestOutPath = "Builds/nyzro-manifest.json";
         private string _statusMessage = "Ready. Supports 30-day free local evaluation without a license key.";
 
         private readonly object _jobLock = new object();
@@ -64,6 +69,27 @@ namespace Nyeo.Nyzro.Editor
             {
                 StartCreatePatchJob();
             }
+
+            EditorGUILayout.Space(12);
+            GUILayout.Label("3. Auto-Updater Signed Manifest Builder", EditorStyles.boldLabel);
+            _appId = EditorGUILayout.TextField("App ID", _appId);
+            _manifestVersion = EditorGUILayout.TextField("Target Version", _manifestVersion);
+            _manifestBaseUrl = EditorGUILayout.TextField("Base Download URL", _manifestBaseUrl);
+            _manifestPrivateKey = EditorGUILayout.TextField("Ed25519 Private Key", _manifestPrivateKey);
+            _manifestOutPath = EditorGUILayout.TextField("Output Manifest JSON", _manifestOutPath);
+
+            EditorGUILayout.BeginHorizontal();
+            if (GUILayout.Button("Generate Ed25519 Keypair"))
+            {
+                string kp = NyzroUpdater.KeygenJson();
+                _statusMessage = "Generated Ed25519 keypair (save securely):\n" + kp;
+            }
+            if (GUILayout.Button("Build Signed Manifest JSON"))
+            {
+                BuildSignedManifest();
+            }
+            EditorGUILayout.EndHorizontal();
+
             GUI.enabled = true;
 
             if (_isRunning && GUILayout.Button("Cancel Active Job"))
@@ -145,6 +171,51 @@ namespace Nyeo.Nyzro.Editor
                     reportJson
                 );
             });
+        }
+
+        private void BuildSignedManifest()
+        {
+            try
+            {
+                string fullFile = Path.GetFullPath(string.IsNullOrEmpty(_newArchivePath) ? _outputArchive : _newArchivePath);
+                string baseUrl = _manifestBaseUrl.EndsWith("/") ? _manifestBaseUrl : (_manifestBaseUrl + "/");
+                string fullUrl = baseUrl + Path.GetFileName(fullFile);
+                string Esc(string v) => (v ?? "").Replace("\\", "\\\\").Replace("\"", "\\\"");
+                string deltasPart = "[]";
+                if (File.Exists(_outDeltaPatchPath))
+                {
+                    string patchFull = Path.GetFullPath(_outDeltaPatchPath);
+                    deltasPart = string.Format(
+                        "[{{\"from_version\":\"1.0.0\",\"to_version\":\"{0}\",\"url\":\"{1}\",\"file_path\":\"{2}\",\"target_file_path\":\"{3}\"}}]",
+                        Esc(_manifestVersion),
+                        Esc(baseUrl + Path.GetFileName(patchFull)),
+                        Esc(patchFull),
+                        Esc(fullFile)
+                    );
+                }
+                string pkField = string.IsNullOrWhiteSpace(_manifestPrivateKey)
+                    ? ""
+                    : string.Format(",\"private_key_b64\":\"{0}\"", Esc(_manifestPrivateKey.Trim()));
+                string req = string.Format(
+                    "{{\"app_id\":\"{0}\",\"latest_version\":\"{1}\",\"full_archive\":{{\"url\":\"{2}\",\"file_path\":\"{3}\"}},\"deltas\":{4}{5}}}",
+                    Esc(_appId),
+                    Esc(_manifestVersion),
+                    Esc(fullUrl),
+                    Esc(fullFile),
+                    deltasPart,
+                    pkField
+                );
+                string manifestJson = NyzroUpdater.BuildManifestJson(req);
+                string outAbs = Path.GetFullPath(_manifestOutPath);
+                string outDir = Path.GetDirectoryName(outAbs);
+                if (!string.IsNullOrEmpty(outDir)) Directory.CreateDirectory(outDir);
+                File.WriteAllText(outAbs, manifestJson);
+                _statusMessage = "Manifest written to " + outAbs;
+            }
+            catch (Exception ex)
+            {
+                _statusMessage = "Manifest build failed: " + ex.Message;
+            }
         }
 
         private void UpdateLiveProgress(string jsonLine)

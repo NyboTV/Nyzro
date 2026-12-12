@@ -175,6 +175,102 @@ namespace Nyeo.Nyzro.Godot
             return reportJson;
         }
 
+        [Signal]
+        public delegate void UpdateCheckCompletedEventHandler(string planJson);
+
+        [Signal]
+        public delegate void UpdateProgressEventHandler(string progressJson);
+
+        [Signal]
+        public delegate void UpdateCompletedEventHandler(string reportJson);
+
+        [Signal]
+        public delegate void UpdateFailedEventHandler(string errorMessage);
+
+        public string CheckForUpdate(string manifestUrlOrPath, string currentVersion, string publicKeyB64 = null)
+        {
+            string opts = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                manifest_source = ProjectSettings.GlobalizePath(manifestUrlOrPath),
+                current_version = currentVersion,
+                public_key_b64 = string.IsNullOrWhiteSpace(publicKeyB64) ? null : publicKeyB64,
+            });
+            string plan = NyzroUpdater.CheckJson(opts);
+            CallDeferred(MethodName.EmitSignal, SignalName.UpdateCheckCompleted, plan);
+            return plan;
+        }
+
+        public void ApplyUpdateAsync(
+            string manifestUrlOrPath,
+            string currentVersion,
+            string targetArchivePath,
+            string publicKeyB64 = null,
+            string password = null,
+            string remountKey = null
+        )
+        {
+            string osTarget = ProjectSettings.GlobalizePath(targetArchivePath);
+            string osManifest = manifestUrlOrPath.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                || manifestUrlOrPath.TrimStart().StartsWith("{")
+                ? manifestUrlOrPath
+                : ProjectSettings.GlobalizePath(manifestUrlOrPath);
+
+            System.Threading.ThreadPool.QueueUserWorkItem(_ =>
+            {
+                try
+                {
+                    if (!string.IsNullOrEmpty(remountKey))
+                    {
+                        CallDeferred(MethodName.UnmountPack, remountKey);
+                    }
+                    string opts = System.Text.Json.JsonSerializer.Serialize(new
+                    {
+                        manifest_source = osManifest,
+                        current_version = currentVersion,
+                        target_archive = osTarget,
+                        public_key_b64 = string.IsNullOrWhiteSpace(publicKeyB64) ? null : publicKeyB64,
+                        password = string.IsNullOrWhiteSpace(password) ? null : password,
+                    });
+                    string rep = NyzroUpdater.Apply(
+                        opts,
+                        null,
+                        ev => CallDeferred(MethodName.EmitSignal, SignalName.UpdateProgress, ev)
+                    );
+                    if (!string.IsNullOrEmpty(remountKey))
+                    {
+                        CallDeferred(MethodName.MountPack, remountKey, osTarget, password, DefaultCacheMb);
+                    }
+                    CallDeferred(MethodName.EmitSignal, SignalName.UpdateCompleted, rep);
+                }
+                catch (Exception ex)
+                {
+                    CallDeferred(MethodName.EmitSignal, SignalName.UpdateFailed, ex.Message);
+                }
+            });
+        }
+
+        public string ApplyLocalPatch(string targetArchivePath, string patchPathOrDir, string password = null, string remountKey = null)
+        {
+            if (!string.IsNullOrEmpty(remountKey))
+            {
+                UnmountPack(remountKey);
+            }
+            string osTarget = ProjectSettings.GlobalizePath(targetArchivePath);
+            string osPatch = ProjectSettings.GlobalizePath(patchPathOrDir);
+            string opts = System.Text.Json.JsonSerializer.Serialize(new
+            {
+                target_archive = osTarget,
+                patch_path = osPatch,
+                password = string.IsNullOrWhiteSpace(password) ? null : password,
+            });
+            string rep = NyzroUpdater.ApplyLocalPatch(opts);
+            if (!string.IsNullOrEmpty(remountKey))
+            {
+                MountPack(remountKey, osTarget, password, DefaultCacheMb);
+            }
+            return rep;
+        }
+
         public override void _ExitTree()
         {
             lock (_lock)

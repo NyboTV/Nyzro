@@ -38,7 +38,12 @@ label after_load:
         pack_path = os.path.join(config.gamedir, "packs", "episodes_base.nzo")
         if os.path.isfile(pack_path):
             nyzro_vfs.mount("episodes", pack_path, cache_mb=64)
+            # Optional: resolve standard Ren'Py images/audio transparently from .nzo:
+            nyzro_vfs.register_loader("episodes")
     return
+
+# Show the built-in in-game Auto-Updater screen:
+# call screen nyzro_updater("https://example.com/update.json", "1.0.0", config.gamedir + "/packs/episodes_base.nzo")
 
 label apply_downloaded_patch:
     python:

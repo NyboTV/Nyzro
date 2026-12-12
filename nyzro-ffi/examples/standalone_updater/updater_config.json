@@ -1,0 +1,7 @@
+{
+  "manifest_source": "https://example.com/updates/nyzro-manifest.json",
+  "current_version": "1.0.0",
+  "target_archive": "Content/game_assets.nzo",
+  "public_key_b64": "",
+  "password": ""
+}

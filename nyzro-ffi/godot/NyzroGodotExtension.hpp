@@ -183,6 +183,26 @@ public:
         return String::utf8(report.c_str());
     }
 
+    static String updater_keygen_json() {
+        return String::utf8(nyzro::NyzroAutoUpdater::keygen_json().c_str());
+    }
+
+    static String updater_build_manifest_json(const String& request_json) {
+        return String::utf8(nyzro::NyzroAutoUpdater::build_manifest_json(request_json.utf8().get_data()).c_str());
+    }
+
+    static String updater_check_json(const String& options_json) {
+        return String::utf8(nyzro::NyzroAutoUpdater::check_json(options_json.utf8().get_data()).c_str());
+    }
+
+    static String updater_apply_json(const String& options_json) {
+        return String::utf8(nyzro::NyzroAutoUpdater::apply(options_json.utf8().get_data()).c_str());
+    }
+
+    static String updater_apply_local_patch_json(const String& options_json) {
+        return String::utf8(nyzro::NyzroAutoUpdater::apply_local_patch(options_json.utf8().get_data()).c_str());
+    }
+
 private:
     mutable std::mutex mutex_;
     std::unordered_map<std::string, nyzro::NyzroArchiveMount> mounts_;

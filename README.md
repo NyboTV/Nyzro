@@ -38,7 +38,7 @@
 
 **Nyzro (`v0.1.12`)** combines two pure-Rust products built for speed, integrity, and real-world game/archive workloads:
 
-1. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — A clean, native pure-Rust (`egui` / `eframe`) `.nzo` archiver that opens `.zip`, `.7z`, `.rar`, `.tar*`, `.gz`, `.zst`, `.xz`, `.bz2`, and `.nzo` archives, calibrates automatically to your PC hardware, verifies writes with **SHA-256**, protects archives with **3% Reed-Solomon auto-repair parity**, and encrypts with **AES-256-GCM** — **100% free forever for personal use** (zero nag screens, zero trial popups, no license keys).
+1. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — A clean, native pure-Rust (`egui` / `eframe`) `.nzo` archiver & built-in file explorer in **12 languages** (Dark/Light/Auto theme, Simple & Expert mode); opens and converts `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar*`, `.gz`, `.zst`, `.xz`, `.bz2`, and `.nzo`; calibrates automatically to your PC hardware; verifies writes with **SHA-256**, supports **AES-256-GCM + Argon2id** encryption (with optional encrypted filenames), **Reed-Solomon auto-repair** (`3%` default in Studio GUI, `0–50%` configurable in Studio & CLI), multi-volume `.nzo.001` splitting, optional Media Shrink (`--media-optimize`), and serverless `.nyzd` delta patching (`diff`/`patch`) — **100% free forever for personal use** (zero nag screens, zero trial popups, no license keys).
 2. **Zero-Disk Game VFS & `.nyzd` Delta Patch SDK (`nyzro_sdk.dll`)** — Mount compressed `.nzo` asset bundles in **< 1 ms (`0.70–1.01 ms`)** directly into memory without extracting temp folders, stream cached reads at **1,055–2,600+ MiB/s**, and let players update giant `3+ GiB` builds with tiny **`.nyzd` binary delta patches (`98.9–99.7%` smaller downloads)** hosted on MEGA, itch.io, Patreon, Gofile, or GitHub Releases — **no patch server needed**.
 
 > **Benchmark Snapshot (`v0.1.12`, i7-13700F + RTX 4060):**
@@ -79,7 +79,7 @@ Get-FileHash .\Nyzro-Setup-0.1.12-x64.exe -Algorithm SHA256
   <img src="docs/charts/benchmark_speed_vs_size.svg" alt="Concurrent Pack Time & Unpack Speed vs 7-Zip and WinRAR (Nyzro v0.1.12)" width="880">
 </p>
 
-* **Everyday Archiving:** Drag-and-drop archiving, Explorer archive browser, `Fast` / `Optimal` / `Max` / `Game-VFS` presets, Game Mode auto-throttling, automatic SHA-256 verify-on-write, and **3% Reed-Solomon parity** for corrupt-sector auto-repair. → **[Desktop Studio & CLI Guide](docs/DESKTOP_AND_CLI.md)**
+* **Everyday Archiving:** Drag-and-drop archiving, Explorer archive browser with Text/Hex preview & EXE safety guard, Windows Explorer right-click quick actions with mini progress window, `Fast` / `Optimal` / `Max` / `Game-VFS` presets, Game Mode auto-throttling in Studio, multi-volume `.nzo.001` splitting, optional Media Shrink, SHA-256 verify-on-write, and Reed-Solomon self-healing. → **[Full Desktop Studio & CLI Guide](docs/DESKTOP_AND_CLI.md)**
 * **Full Benchmark Data:** Concurrent 3-run medians across *Farming Simulator 25* `.dds`/3D, *Silesia*, `rust-lld.exe`, *FOUNDRY* Unity assets, and `3.25 GiB` Godot builds → **[All Benchmark Tables, Methodology & Reproduce Script](docs/BENCHMARKS.md)**
 
 ---
@@ -94,13 +94,13 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 | Steam (SteamPipe) | Changed binary chunks only | Locked to Steam (client, rules, 30% cut) |
 | **Nyzro `.nyzd` Delta** | **Changed chunks only (`405 KiB`–`11 MiB` vs `123 MiB`–`3.25 GiB`)** | **Zero patch server needed — host on MEGA, itch.io, Patreon, GitHub** |
 
-### Built-In Engine & Language Integrations (`Nyzro-SDK-v0.1.12.zip`)
+### Built-In Engine, Language & Auto-Updater Integrations
 
-* **Unity (Turnkey UPM):** `com.nyeo.nyzro.vfs` package with pre-bundled `nyzro_sdk.dll` + `.meta`, `NyzroVfsManager`, `AssetBundle.LoadFromStreamAsync`, and Editor packer/delta builder (`Tools -> Nyzro`).
-* **Godot 4 (C# & GDExtension):** Autoload `NyzroGodotVfs.cs` node for Godot .NET + C++ `nyzro.gdextension` / `NyzroVfsClient` template for GDScript.
-* **Unreal Engine 5 (`NyzroVfs.uplugin`):** Cross-platform UE5 runtime plugin wrapper (`FNyzroArchiveMount` returning `TArray<uint8>`) with gameplay-safe throttling enabled by default.
-* **Ren'Py (`nyzro_renpy.rpy`):** Drop-in Visual Novel `.nzo` DLC mount & one-call `.nyzd` patch applier for MEGA/itch.io/Patreon updates.
-* **C / C++17 / CMake, C#/.NET & Python:** Panic-safe C-ABI (`nyzro_sdk.h`), RAII `NyzroGameVfs.hpp`, `NyzroSdk.cs`, and `nyzro_sdk.py` (`useGpu = false` default on VFS mounts + dynamic FPS/CPU/throughput throttling).
+* **Universal Auto-Updater (3 Modes):** Zero-lock-in Ed25519-signed online manifests (resumable HTTP `Range`, multi-hop delta chain, atomic rollback), Bring-Your-Own downloader (`nyzro_updater_check_json`), and offline `.nyzd` drop-in patching.
+* **Unity (Turnkey UPM):** `com.nyeo.nyzro.vfs` package with pre-bundled native binaries, `NyzroVfsManager`, `AssetBundle.LoadFromStreamAsync`, `NyzroAutoUpdater`, and Editor packer/signed manifest builder (`Tools -> Nyzro`).
+* **Godot 4 & Unreal Engine 5:** Godot `NyzroGodotVfs.cs` node + C++ GDExtension + `NyzroUpdaterUi.gd`; UE5 `NyzroVfs.uplugin`, `FNyzroArchiveMount`, and Blueprint `UNyzroUpdaterSubsystem`.
+* **Ren'Py, GameMaker, Node.js / RPG Maker MZ & LÖVE2D / LuaJIT:** `nyzro_renpy.rpy` (automatic `renpy.loader` hook + `screen nyzro_updater`), GameMaker GML bridge, Node.js/TypeScript/Electron wrapper + `NyzroRpgMakerPlugin.js`, and zero-compile LuaJIT FFI.
+* **C / C++17, C#/.NET, Python, Android JNI, Rust & Go:** Panic-safe C-ABI (`nyzro_sdk.h`), CMake package, Android `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI (`NyzroSdk.kt`/`.java`), Go `cgo`, Safe Rust wrapper, and Standalone Updater templates (`useGpu = false` default on VFS mounts + dynamic FPS throttling). → **[SDK Guide](docs/SDK_AND_VFS.md)**
 
 <p align="center">
   <img src="docs/charts/game_vfs_and_ram_scaling.svg" alt="Nyzro Zero-Disk Game VFS Mount Latency, Throughput & Realistic Mutated Delta Patching" width="880">

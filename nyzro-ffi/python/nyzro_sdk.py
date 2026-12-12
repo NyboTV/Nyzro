@@ -602,6 +602,44 @@ class NyzroSDK:
         self._lib.nyzro_vfs_reader_close.argtypes = [ctypes.c_void_p]
         self._lib.nyzro_vfs_reader_close.restype = None
 
+        self._lib.nyzro_updater_keygen_json.argtypes = [
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_updater_keygen_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_updater_build_manifest_json.argtypes = [
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_updater_build_manifest_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_updater_check_json.argtypes = [
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_updater_check_json.restype = ctypes.c_int32
+
+        self._lib.nyzro_updater_apply.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            NYZRO_PROGRESS_CB,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_updater_apply.restype = ctypes.c_int32
+
+        self._lib.nyzro_updater_apply_local_patch.argtypes = [
+            ctypes.c_char_p,
+            ctypes.c_void_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_updater_apply_local_patch.restype = ctypes.c_int32
+
         self._log_cb_ref: Any = None
 
     def last_error(self) -> str:
@@ -1137,6 +1175,137 @@ class NyzroSDK:
             if out_ptr:
                 self._lib.nyzro_free_buffer(out_ptr, out_len.value)
             self._raise_error(rc, "Nyzro SDK apply_delta_patch failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def updater_keygen(self) -> dict[str, str]:
+        """Generate an Ed25519 keypair (`public_key_b64`, `private_key_b64`) for update manifests."""
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_updater_keygen_json(ctypes.byref(out_ptr), ctypes.byref(out_len))
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK updater_keygen failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def updater_build_manifest(self, request: dict[str, Any]) -> dict[str, Any]:
+        """Build and optionally Ed25519-sign a `NyzroUpdateManifest` JSON payload."""
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_updater_build_manifest_json(
+            json.dumps(request).encode("utf-8"),
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK updater_build_manifest failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def updater_check(
+        self,
+        manifest_source: str,
+        current_version: str,
+        *,
+        public_key_b64: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Inspect manifest (HTTP/HTTPS URL, file path, or raw JSON) and plan cheapest delta/chain/full update."""
+        opts: dict[str, Any] = {
+            "manifest_source": manifest_source,
+            "current_version": current_version,
+        }
+        if public_key_b64:
+            opts["public_key_b64"] = public_key_b64
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._lib.nyzro_updater_check_json(
+            json.dumps(opts).encode("utf-8"),
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK updater_check failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def updater_apply(
+        self,
+        manifest_source: str,
+        current_version: str,
+        target_archive: Union[str, os.PathLike[str]],
+        *,
+        public_key_b64: Optional[str] = None,
+        password: Optional[str] = None,
+        staging_dir: Optional[Union[str, os.PathLike[str]]] = None,
+        on_progress: Optional[Callable[[dict[str, Any]], None]] = None,
+        job_control: Optional[NyzroJobControl] = None,
+    ) -> dict[str, Any]:
+        """Download (resumable HTTP Range), SHA-256 verify, patch, and atomically swap update with rollback."""
+        opts: dict[str, Any] = {
+            "manifest_source": manifest_source,
+            "current_version": current_version,
+            "target_archive": os.fspath(target_archive),
+        }
+        if public_key_b64:
+            opts["public_key_b64"] = public_key_b64
+        if password:
+            opts["password"] = password
+        if staging_dir is not None:
+            opts["staging_dir"] = os.fspath(staging_dir)
+        cb_ref = self._wrap_progress(on_progress)
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_updater_apply(
+            json.dumps(opts).encode("utf-8"),
+            ctrl_ptr,
+            cb_ref,
+            None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK updater_apply failed")
+        return self._consume_json(out_ptr, out_len)
+
+    def updater_apply_local_patch(
+        self,
+        target_archive: Union[str, os.PathLike[str]],
+        patch_path: Union[str, os.PathLike[str]],
+        *,
+        expected_patch_sha256: Optional[str] = None,
+        expected_target_sha256: Optional[str] = None,
+        password: Optional[str] = None,
+        job_control: Optional[NyzroJobControl] = None,
+    ) -> dict[str, Any]:
+        """Apply an offline .nyzd patch file (or directory) atomically with rollback protection."""
+        opts: dict[str, Any] = {
+            "target_archive": os.fspath(target_archive),
+            "patch_path": os.fspath(patch_path),
+        }
+        if expected_patch_sha256:
+            opts["expected_patch_sha256"] = expected_patch_sha256
+        if expected_target_sha256:
+            opts["expected_target_sha256"] = expected_target_sha256
+        if password:
+            opts["password"] = password
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        ctrl_ptr = job_control.raw_handle if job_control is not None else ctypes.c_void_p()
+        rc = self._lib.nyzro_updater_apply_local_patch(
+            json.dumps(opts).encode("utf-8"),
+            ctrl_ptr,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._raise_error(rc, "Nyzro SDK updater_apply_local_patch failed")
         return self._consume_json(out_ptr, out_len)
 
     def mount(

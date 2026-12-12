@@ -22,14 +22,17 @@ string dirJson = vfs.ListDirJson("dlc");
 
 // Apply a compact serverless .nyzd patch downloaded by the player:
 vfs.ApplyDeltaPatch("user://packs/content_v1.nzo", "user://Update_v1_to_v2.nyzd", remountKey: "dlc");
+
+// Or run full signed online auto-update (attach NyzroUpdaterUi.gd in GDScript to connect signals!):
+vfs.ApplyUpdateAsync("https://example.com/nyzro-manifest.json", "1.0.0", "user://packs/content_v1.nzo", publicKeyB64: "...", remountKey: "dlc");
 ```
 
 ---
 
-## Option B: GDScript via C++ GDExtension (`nyzro.gdextension` + `NyzroGodotExtension.hpp`)
+## Option B: GDScript via C++ GDExtension (`nyzro.gdextension` + `NyzroGodotExtension.hpp` + `build_gdextension.*`)
 
-1. Point `CMakeLists.txt` at your matching `godot-cpp` branch (`4.2+`) + `NyzroSDKConfig.cmake`.
-2. Add a small `module_registration.cpp` registering `godot::NyzroVfsClient` on `MODULE_INITIALIZATION_LEVEL_SCENE` with entry symbol `nyzro_gdextension_init`.
+1. Run `build_gdextension.ps1 -GodotCppDir <path-to-godot-cpp>` (Windows) or `./build_gdextension.sh <path-to-godot-cpp>` (Linux/macOS) against your matching `godot-cpp` branch (`4.2+`).
+2. Attach `NyzroUpdaterUi.gd` to a UI Control (`ProgressBar` + `Label`) for ready-to-use auto-updater UI.
 3. Place `nyzro.gdextension` and the built binaries under `res://addons/nyzro_vfs/`:
 
 ```gdscript

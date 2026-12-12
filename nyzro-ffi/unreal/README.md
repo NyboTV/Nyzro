@@ -13,7 +13,9 @@
 
 ---
 
-## 2. Example Usage (`NyzroUnrealVfs.h`)
+## 2. Example Usage (`NyzroUnrealVfs.h` & Blueprint `UNyzroUpdaterSubsystem`)
+
+For Blueprints & UMG launch screens, use the included **`UNyzroUpdaterSubsystem`** (`UGameInstanceSubsystem`): call `CheckForUpdate`, `ApplyUpdateAsync` (fires `OnUpdateProgress`, `OnUpdateCompleted`, `OnUpdateFailed` on GameThread), `ApplyLocalPatch`, `MountPack`, and `ReadEntryBytes` directly from Blueprint nodes. For C++ streaming:
 
 ```cpp
 #include "NyzroUnrealVfs.h"

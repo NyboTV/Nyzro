@@ -1,0 +1,12 @@
+{
+  "name": "@nyeo/nyzro-sdk",
+  "version": "0.1.12",
+  "description": "Zero-Disk Game VFS, Binary Delta Patching (.nyzd) and Signed Auto-Updater SDK for Node.js, Electron, TypeScript & RPG Maker MZ",
+  "type": "module",
+  "main": "./nyzro_sdk.mjs",
+  "types": "./index.d.ts",
+  "license": "SEE LICENSE IN ../LICENSE_SDK_COMMERCIAL.md",
+  "dependencies": {
+    "koffi": "^2.9.0"
+  }
+}

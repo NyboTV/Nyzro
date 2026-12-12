@@ -549,6 +549,83 @@ public:
     }
 };
 
+class NyzroAutoUpdater final {
+public:
+    static std::string keygen_json() {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_updater_keygen_json(guard.ptr_addr(), guard.len_addr());
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_updater_keygen_json failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string build_manifest_json(const std::string& request_json) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_updater_build_manifest_json(
+            request_json.c_str(),
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_updater_build_manifest_json failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string check_json(const std::string& options_json) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_updater_check_json(
+            options_json.c_str(),
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_updater_check_json failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string apply(
+        const std::string& options_json,
+        const NyzroJobControl* control = nullptr,
+        const ProgressCallback& on_progress = ProgressCallback()
+    ) {
+        detail::FfiBufferGuard guard;
+        const NyzroProgressCallback cb = on_progress ? &detail::progress_trampoline : nullptr;
+        void* ud = on_progress ? const_cast<ProgressCallback*>(&on_progress) : nullptr;
+        const int32_t rc = ::nyzro_updater_apply(
+            options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            cb,
+            ud,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_updater_apply failed");
+        }
+        return guard.to_string();
+    }
+
+    static std::string apply_local_patch(
+        const std::string& options_json,
+        const NyzroJobControl* control = nullptr
+    ) {
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_updater_apply_local_patch(
+            options_json.c_str(),
+            control ? control->raw_handle() : nullptr,
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_updater_apply_local_patch failed");
+        }
+        return guard.to_string();
+    }
+};
+
 class NyzroArchiveMount final {
 public:
     NyzroArchiveMount() noexcept = default;
