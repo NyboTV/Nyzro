@@ -109,7 +109,7 @@ var req = NyzroAssetBundleLoader.LoadBundleAsync(mount, "bundles/level_01.bundle
 ### Hardware, Methodology & Fair Disclosures
 * **Test Hardware:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060** · 31.8 GiB RAM.
 * **Run Settings:** [`scripts/benchmark_reproduce.py`](scripts/benchmark_reproduce.py) invokes `nyzro.exe` with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` on `fast`). Corpora (`160–252 MiB`) reside on local NVMe and warm OS page cache across sequential iterations; **`nyzro fast`, `fast --verify skip`, `optimal`, `game-vfs`, `7-Zip -mx5`, and `WinRAR -m3 / -m5 -s`** report **3-run medians** (`--runs 3`, with exact `[min..max]` pack ranges in tables), while heavy **`nyzro max` & `7-Zip -mx9`** were measured in **1-run concurrent** side-by-side passes (`--sevenzip-levels 9` / `--profiles max`).
-* **Concurrent vs Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories (`v0.1.5` keeps the unchanged `v0.1.3+` desktop codec performance while adding 4 GiB low-RAM OOM protection, true 2-phase/4-stage progress telemetry, Bottleneck/RAM layout fixes, and Setup theme dropdown persistence). `Zstd 1.6.0` and `LZ4 1.11.1` are not installed on the current host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`, including tar 512 B header framing) from identical unchanged corpora (`Silesia`, `FS25`, `rust-lld.exe`) are shown as size references with timings omitted (`—`) to avoid non-concurrent speed comparisons. Running `benchmark_reproduce.py` on a machine with `zstd` / `lz4` installed automatically runs live `-3/-9/-12/-19/-22` and `-1/-9` timings.
+* **Concurrent vs Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories (`v0.1.11` preserves the verified `v0.1.3+` codec ratios while adding universal CPU budget scaling, incompressible fast-skip, default 3% RS-FEC automatic unpack repair, frameless native Studio UI, unified official icon branding, and a redesigned multi-step Setup with clean path migration). `Zstd 1.6.0` and `LZ4 1.11.1` are not installed on the current host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`, including tar 512 B header framing) from identical unchanged corpora (`Silesia`, `FS25`, `rust-lld.exe`) are shown as size references with timings omitted (`—`) to avoid non-concurrent speed comparisons. Running `benchmark_reproduce.py` on a machine with `zstd` / `lz4` installed automatically runs live `-3/-9/-12/-19/-22` and `-1/-9` timings.
 * **Units:** `MiB` = `1,048,576` bytes (`KiB` = `1,024` bytes); `MiB/s = raw_MiB / elapsed_s`. Commercial Oodle Kraken/Selkie libraries are not open-source redistributables and are excluded.
 
 <p align="center">
@@ -208,6 +208,10 @@ python scripts/benchmark_reproduce.py --corpus C:\Path\To\YourCorpus --sdk-dll .
 ## 🖥️ Desktop Studio & CLI (`.nzo`)
 
 <p align="center">
+  <img src="docs/charts/nyzro_desktop_highlights.svg" alt="Nyzro v0.1.11 Desktop Studio, Smart Setup &amp; Self-Healing .nzo Highlights" width="880">
+</p>
+
+<p align="center">
   <img src="docs/charts/nyzro_studio_preview.png" alt="Nyzro Desktop Studio (NyzroStudio.exe)" width="880">
 </p>
 
@@ -215,9 +219,9 @@ python scripts/benchmark_reproduce.py --corpus C:\Path\To\YourCorpus --sdk-dll .
   <img src="docs/charts/architecture_pipeline.svg" alt="Nyzro Engine Architecture & Pipeline" width="880">
 </p>
 
-* **Desktop App (`NyzroStudio.exe`):** Built natively in pure Rust using `eframe` / `egui` — zero Chromium/Electron bloat, hardware CPU/GPU calibration, drag-and-drop packing, Win11 Explorer context-menu integration, and direct foreign archive inspection (`.zip`, `.tar`, `.gz`, `.bz2`, `.xz`, `.zst`, `.7z`, `.rar`).
-* **Container Format:** Standardized on `.nzo` archives (with read compatibility for earlier `.nyz` / `.vtx` archives).
-* **Security & Fuzzing:** **SHA-256 Verify-on-Write** (`full` 2x default / `ram` 1x / `skip`), optional Reed-Solomon parity recovery blocks, AES-256-GCM encryption for `.nzo` AND `.nyzd` delta patches, and **370+ deterministic corrupt-archive & malformed-block fuzz/transform safety cases** ensuring zero panics on truncated or tampered inputs.
+* **Desktop App (`NyzroStudio.exe`) & Multi-Step Setup:** Built natively in pure Rust using `eframe` / `egui` with frameless custom window chrome, unified file-icon branding, zero scrollbars in the multi-step Setup & Uninstall wizards, Auto-Update enabled by default (opt-out), clean old-folder migration when changing install directories, hardware CPU/GPU calibration, and Win11 Explorer context-menu + `.zip`/`.tar`/`.gz`/`.bz2`/`.xz`/`.zst`/`.7z`/`.rar` support.
+* **Container Format:** Standardized on `.nzo` archives (with read compatibility for earlier `.nyz` / `.vtx` archives) and universal CPU budget scaling (`40% / 50% / 70%` safe defaults) with incompressible fast-skip (`Zstd-3 -> Store`).
+* **Security, Auto-Repair & Fuzzing:** **SHA-256 Verify-on-Write** (`full` 2x default / `ram` 1x / `skip`), default **3% Reed-Solomon parity** with automatic self-healing repair during unpack, AES-256-GCM encryption for `.nzo` AND `.nyzd` delta patches, and **370+ deterministic corrupt-archive & malformed-block fuzz/transform safety cases** ensuring zero panics on truncated or tampered inputs.
 
 ```powershell
 nyzro pack .\Assets -o Assets.nzo -p optimal --verify full

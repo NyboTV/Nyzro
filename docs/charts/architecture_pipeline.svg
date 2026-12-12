@@ -18,7 +18,7 @@
   <text x="315" y="98" text-anchor="middle" fill="#60A5FA" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">2. Bucket &amp; FastCDC</text>
   <text x="315" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">12 Semantic Solid Buckets</text>
   <text x="315" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Identity chunk dedup</text>
-  <text x="315" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Optional GPU assist on Fast/CDC</text>
+  <text x="315" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Incompressible Fast-Skip</text>
 
   <path d="M 406 120 L 422 120" stroke="#3B82F6" stroke-width="2"/>
   <polygon points="422,115 430,120 422,125" fill="#3B82F6"/>
@@ -26,7 +26,7 @@
   <!-- Stage 3 -->
   <rect x="432" y="74" width="172" height="92" rx="8" fill="#111827" stroke="#334155"/>
   <text x="518" y="98" text-anchor="middle" fill="#A78BFA" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">3. Parallel Entropy</text>
-  <text x="518" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Profile-Tuned Backends</text>
+  <text x="518" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Universal CPU Budget</text>
   <text x="518" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">Fast: Zstd L9 · VFS: L10/L11</text>
   <text x="518" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">Opt/Max: MT LZMA2 + PPMd</text>
 
@@ -37,13 +37,13 @@
   <rect x="634" y="74" width="238" height="92" rx="8" fill="#111827" stroke="#22C55E"/>
   <text x="753" y="98" text-anchor="middle" fill="#4ADE80" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">4. Bit-Exact .nzo &amp; Integrity</text>
   <text x="753" y="117" text-anchor="middle" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Verify-on-Write (full 2x / ram / skip)</text>
-  <text x="753" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">Entry SHA-256 + RS + AES-256-GCM</text>
+  <text x="753" y="134" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10">SHA-256 + 3% RS Auto-Repair + AES</text>
   <text x="753" y="149" text-anchor="middle" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">370 deterministic fuzz tests (zero panics)</text>
 
   <!-- Consumers Row -->
   <rect x="28" y="188" width="410" height="76" rx="8" fill="#0F172A" stroke="#1E40AF"/>
   <text x="44" y="212" fill="#60A5FA" font-family="Segoe UI, sans-serif" font-size="13" font-weight="700">Desktop Studio &amp; CLI (NyzroStudio.exe / nyzro.exe)</text>
-  <text x="44" y="232" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">eframe/egui native UI · 1-Click Hardware Calibration</text>
+  <text x="44" y="232" fill="#CBD5E1" font-family="Segoe UI, sans-serif" font-size="11">Frameless Native Rust UI · Multi-Step Setup · Clean Path Migration</text>
   <text x="44" y="249" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.5">Direct .zip / .7z / .rar / .tar inspection &amp; .nzo convert</text>
 
   <rect x="454" y="188" width="418" height="76" rx="8" fill="#0F172A" stroke="#0E7490"/>
