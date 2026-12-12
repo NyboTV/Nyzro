@@ -99,7 +99,15 @@ The C-ABI exports 5 universal updater functions (`nyzro_updater_keygen_json`, `n
 2. **Bring-Your-Own Downloader (BYO):** Call `nyzro_updater_check_json` for signature validation and step planning (`steps[].url`, `sha256`), download bytes with your own transport (`UnityWebRequest`, Steamworks, itch.io, MEGA, or custom launcher auth), and pass local `.nyzd` files to `nyzro_updater_apply_local_patch`.
 3. **Offline Drop-In Patcher:** Distribute standalone `.nyzd` files on itch.io, MEGA, or USB; call `nyzro_updater_apply_local_patch` with either a `.nyzd` path or a folder containing `.nyzd` patches (auto-applies the latest valid patch cleanly).
 
-> **Multi-Hop Note:** Because `.nyzd` delta patches bind cryptographically to the base container's manifest SHA-256 (`old_manifest_sha256`), publish either cumulative per-release deltas (`v1.0.0 -> latest`, `v1.1.0 -> latest`) or generate sequential hop deltas (`v1.1.0 -> v1.2.0`) against the intermediate patched container.
+> **Multi-Hop & Platform Transport Notes:** Because `.nyzd` delta patches bind cryptographically to the base container's manifest SHA-256 (`old_manifest_sha256`), publish either cumulative per-release deltas (`v1.0.0 -> latest`, `v1.1.0 -> latest`) or generate sequential hop deltas (`v1.1.0 -> v1.2.0`) against the intermediate patched container. For built-in HTTP/HTTPS manifest & payload downloads, Nyzro uses native **WinHTTP** on Windows and system **`curl`** on Linux/macOS; on **Android** (where `curl` is absent from the app `PATH`), use the **BYO-Downloader mode** (`OkHttp` / `UnityWebRequest` / `HttpURLConnection` + `nyzro_updater_check_json` + `nyzro_updater_apply_local_patch`). Prebuilt release binaries in GitHub Release `v0.1.12` predate these `nyzro_updater_*` and Android JNI symbols, which are included starting with the next binary build/release.
+
+### Full C-ABI Surface (`63` Exports in `nyzro_sdk.h`)
+
+Beyond VFS mounting and the 3-mode Auto-Updater, `nyzro_sdk` exposes the full archiver engine through one panic-safe C interface:
+
+* **In-Memory Buffer Compression & Profiling:** `nyzro_compress_buffer`, `nyzro_decompress_buffer`, and `nyzro_profile_buffer_json` (compress/decompress savegames, network packets, or ML tensors in RAM without touching disk).
+* **VFS Background Prefetching & Safe Teardown:** `nyzro_vfs_prefetch_json`, `nyzro_vfs_prefetch_clear`, `nyzro_vfs_set_verify_on_read`, `nyzro_unmount_archive_ex` (grace-timeout + double-free safe), and `nyzro_shutdown_all`.
+* **Live Job Control & Full Programmatic Archiver:** `NyzroJobControl` (`create` / `destroy` / `cancel` / `set_paused` / `set_resources` for live CPU/thread throttling), `nyzro_pack_ex` / `unpack_ex` / `verify_ex` (with Reed-Solomon repair), `nyzro_inspect_json`, `nyzro_convert_to_nzo`, `nyzro_detect_gpu_json`, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
 
 ---
 
@@ -132,10 +140,10 @@ Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads
 
 | Platform / Target | Status | Details |
 |---|---|---|
-| **Windows x64** | **Available (`v0.1.12`)** | Turnkey Unity UPM, Godot 4, Unreal 5, Ren'Py, C/C++17, C#/.NET, Python (`nyzro_sdk.dll`) |
-| **Linux x64 / macOS ARM64** | **Source + CI Pipeline Ready** | Portable C-ABI + `--no-default-features` CPU-only target; prebuilt binaries via CI / studio request |
-| **Android ARM64 / ARMv7** | **CPU-Only C-ABI Ready** | Zero desktop GPU dependencies via `--no-default-features`; Godot/UE5/Ren'Py mobile templates included |
-| **Consoles (PS5 / Xbox / Switch)** | Enterprise NDA | Custom static libraries via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
+| **Windows x64** | **Prebuilt & Hardware-Verified (`nyzro_sdk.dll`)** | Turnkey Unity UPM, Godot 4, Unreal 5, Ren'Py, GameMaker, Node.js/RPG Maker MZ, LuaJIT, Rust, Go, C/C++17, C#/.NET, Python |
+| **Linux x64 / macOS ARM64** | **Prebuilt (CI-Built & Tested)** | `libnyzro_sdk.so` / `libnyzro_sdk.dylib` (CPU-only `--no-default-features`, same 63-export C-ABI + wrappers) |
+| **Android ARM64 / ARMv7** | **Prebuilt CPU-Only `.so` (`cargo-ndk`)** | `bin/android-{arm64,armv7}/libnyzro_sdk.so` + native `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI (`android/NyzroSdk.kt`/`.java`); device validation pending |
+| **Consoles (PS5 / Xbox / Switch)** | **Enterprise NDA** | Custom static libraries via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
 
 * **30-Day Free Local Evaluation:** Works immediately out of the box with no key or registration (logs one evaluation notice to `stderr` and `OutputDebugStringA`).
 * **Commercial / Public Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** for offline Ed25519-signed licenses (`Indie` / `Studio` / `Enterprise`). Activate via `NyzroLicense.SetLicenseKey(...)`, `NYZRO_SDK_LICENSE_KEY`, or `nyzro_sdk.lic` next to your binary — **zero cloud DRM, zero telemetry**.
