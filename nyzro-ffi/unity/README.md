@@ -6,13 +6,13 @@
 
 ## 5-Minute Unity Setup
 
-### Option A: From `Nyzro-SDK-v0.1.8.zip` (Includes `nyzro_sdk.dll` + `.meta` Files)
-1. Extract `Nyzro-SDK-v0.1.8.zip` and copy the `unity/` folder into a permanent folder (or `Packages/com.nyeo.nyzro.vfs/`).
+### Option A: From `Nyzro-SDK-v0.1.9.zip` (Includes `nyzro_sdk.dll` + `.meta` Files)
+1. Extract `Nyzro-SDK-v0.1.9.zip` and copy the `unity/` folder into a permanent folder (or `Packages/com.nyeo.nyzro.vfs/`).
 2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> select `unity/package.json`.
    *(In the downloaded release ZIP, `unity/Plugins/x86_64/nyzro_sdk.dll` and its `.meta` import settings are pre-configured.)*
 
 ### Option B: From GitHub Repository Source
-1. The raw GitHub checkout omits compiled binaries. Download `Nyzro-SDK-v0.1.8.zip` from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.8) and copy `bin/win-x64/nyzro_sdk.dll` into `nyzro-ffi/unity/Plugins/x86_64/nyzro_sdk.dll`.
+1. The raw GitHub checkout omits compiled binaries. Download `Nyzro-SDK-v0.1.9.zip` from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.9) and copy `bin/win-x64/nyzro_sdk.dll` into `nyzro-ffi/unity/Plugins/x86_64/nyzro_sdk.dll`.
 2. Ensure **Inspector -> Plugin Import Settings** for `nyzro_sdk.dll` enables **Editor** and **Standalone (Windows x64)**.
 
 ---

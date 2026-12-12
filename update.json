@@ -1,12 +1,12 @@
 {
-  "version": "0.1.8",
-  "release_notes": "Nyzro v0.1.8: Frameless custom Studio/Setup/Uninstall window chrome, multi-monitor resize fix, atomic archive unpack staging (zero data loss on IO errors or self-extract), default 3% RS-FEC auto-repair in GUI/Quick actions, built-in 4 Hz Debug Mode auto-recorder (Pack/Unpack/Convert), continuous multi-worker block pool, parallel FullReadback verify, calm phase-weighted ETA, and SmartScreen verification guide.",
+  "version": "0.1.9",
+  "release_notes": "Nyzro v0.1.9: Smart-Installer Maintenance Mode detection (Repair/Update/Uninstall), hard global ThreadPermitPool CPU budget + safe 40%/50%/70% auto defaults across all hardware, Smart Probe fast-skip for incompressible data + live compress heartbeat, automatic RS-FEC repair during unpack + Inspect Repair shortcut, right-aligned MiniProgress buttons, non-overlapping solid scrollbars, and redesigned toast cards.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.1.8-x64.exe",
-      "size": 107740961,
-      "sha256": "063b6fc88f5c72958dfc076812d048ebd9bee61c0112e6062693501e45ae98f3",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.8/Nyzro-Setup-0.1.8-x64.exe"
+      "relative_path": "Nyzro-Setup-0.1.9-x64.exe",
+      "size": 107757585,
+      "sha256": "f5e1698b3fbc0de9ff363ddd81c0b81ba3946c46f6006e4c1d2bbf5a19acdf4d",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.1.9/Nyzro-Setup-0.1.9-x64.exe"
     }
   ]
 }
