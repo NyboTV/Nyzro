@@ -66,6 +66,11 @@ Download from **[Latest GitHub Release](https://github.com/NyboTV/Nyzro/releases
 Get-FileHash .\Nyzro-Setup-*-x64.exe -Algorithm SHA256
 ```
 
+```bash
+# Linux x64 & macOS Apple Silicon (verifies SHA-256 automatically)
+curl -fsSL https://raw.githubusercontent.com/NyboTV/Nyzro/main/scripts/install.sh | sh
+```
+
 > **Windows SmartScreen Note (Early Test Phase):** Nyzro is an independently bootstrapped project in public testing. Early preview binaries are **not yet code-signed** with a paid Authenticode certificate, so Windows SmartScreen may show an *"Unknown publisher"* prompt on first run. Download exclusively from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases) and verify `SHA256SUMS.txt` (Click *More info -> Run anyway*). Code signing will be added once Nyzro reaches a stable milestone.
 
 ---

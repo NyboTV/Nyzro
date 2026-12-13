@@ -3,6 +3,19 @@
 Uses `koffi` for zero-C++-compiler FFI access to `nyzro_sdk.dll` / `libnyzro_sdk.so` / `libnyzro_sdk.dylib`.
 
 ## Setup
+
+### Option A: npm (`@nyeo/nyzro-sdk`)
+```bash
+npm install @nyeo/nyzro-sdk
+```
+During `postinstall`, `@nyeo/nyzro-sdk` automatically downloads the matching prebuilt native SDK library (`nyzro_sdk.dll` / `libnyzro_sdk.so` / `libnyzro_sdk.dylib`) from GitHub Releases, verifies its SHA-256 checksum against `SHA256SUMS.txt`, and places it under `native/<platform>-<arch>/`.
+
+To skip the automatic download (for offline/air-gapped builds using your own binary path):
+```bash
+NYZRO_SDK_SKIP_DOWNLOAD=1 npm install @nyeo/nyzro-sdk
+```
+
+### Option B: Direct SDK Bundle (`Nyzro-SDK`)
 ```bash
 npm install koffi
 ```

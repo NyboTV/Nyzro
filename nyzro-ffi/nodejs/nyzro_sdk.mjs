@@ -9,16 +9,19 @@ function resolveDefaultLib() {
   const candidates = [];
   if (process.platform === 'win32') {
     candidates.push(
+      path.join(__dirname, 'native', `${process.platform}-${process.arch}`, 'nyzro_sdk.dll'),
       path.join(__dirname, '..', 'bin', 'win-x64', 'nyzro_sdk.dll'),
       path.join(process.cwd(), 'nyzro_sdk.dll'),
     );
   } else if (process.platform === 'darwin') {
     candidates.push(
+      path.join(__dirname, 'native', `${process.platform}-${process.arch}`, 'libnyzro_sdk.dylib'),
       path.join(__dirname, '..', 'bin', 'macos-arm64', 'libnyzro_sdk.dylib'),
       path.join(process.cwd(), 'libnyzro_sdk.dylib'),
     );
   } else {
     candidates.push(
+      path.join(__dirname, 'native', `${process.platform}-${process.arch}`, 'libnyzro_sdk.so'),
       path.join(__dirname, '..', 'bin', 'linux-x64', 'libnyzro_sdk.so'),
       path.join(process.cwd(), 'libnyzro_sdk.so'),
     );

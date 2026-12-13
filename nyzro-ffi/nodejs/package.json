@@ -5,6 +5,33 @@
   "type": "module",
   "main": "./nyzro_sdk.mjs",
   "types": "./index.d.ts",
+  "files": [
+    "nyzro_sdk.mjs",
+    "postinstall.mjs",
+    "index.d.ts",
+    "NyzroRpgMakerPlugin.js",
+    "README.md"
+  ],
+  "scripts": {
+    "postinstall": "node ./postinstall.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "homepage": "https://github.com/NyboTV/Nyzro",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/NyboTV/Nyzro.git"
+  },
+  "keywords": [
+    "nyzro",
+    "compression",
+    "vfs",
+    "delta-patch",
+    "game-dev",
+    "electron",
+    "rpgmaker"
+  ],
   "license": "SEE LICENSE IN ../LICENSE_SDK_COMMERCIAL.md",
   "dependencies": {
     "koffi": "^2.9.0"
