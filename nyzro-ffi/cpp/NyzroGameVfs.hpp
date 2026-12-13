@@ -192,6 +192,20 @@ public:
         }
     }
 
+    static void set_app_id(const std::string& app_id) {
+        const int32_t rc = ::nyzro_sdk_set_app_id(app_id.empty() ? nullptr : app_id.c_str());
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_sdk_set_app_id failed");
+        }
+    }
+
+    static void clear_app_id() {
+        const int32_t rc = ::nyzro_sdk_set_app_id(nullptr);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_sdk_set_app_id(NULL) failed");
+        }
+    }
+
     static std::string status_json() {
         return detail::read_probe_string(
             [](uint8_t* buf, size_t cap) { return ::nyzro_sdk_license_status_json(buf, cap); },
@@ -1041,6 +1055,192 @@ private:
     }
 
     NyzroArchiveHandle* handle_ = nullptr;
+};
+
+class NyzroMountStack final {
+public:
+    static NyzroMountStack create() {
+        NyzroMountStackHandle* handle = nullptr;
+        const int32_t rc = ::nyzro_stack_create(&handle);
+        if (rc != NYZRO_OK || handle == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_create failed");
+        }
+        return NyzroMountStack(handle);
+    }
+
+    NyzroMountStack() = default;
+    ~NyzroMountStack() noexcept { close(); }
+
+    NyzroMountStack(const NyzroMountStack&) = delete;
+    NyzroMountStack& operator=(const NyzroMountStack&) = delete;
+
+    NyzroMountStack(NyzroMountStack&& other) noexcept
+        : handle_(std::exchange(other.handle_, nullptr)) {}
+
+    NyzroMountStack& operator=(NyzroMountStack&& other) noexcept {
+        if (this != &other) {
+            close();
+            handle_ = std::exchange(other.handle_, nullptr);
+        }
+        return *this;
+    }
+
+    void close() noexcept {
+        if (handle_ != nullptr) {
+            ::nyzro_stack_destroy(handle_);
+            handle_ = nullptr;
+        }
+    }
+
+    bool is_open() const noexcept { return handle_ != nullptr; }
+
+    void add_mount(
+        const std::string& mount_key,
+        const std::string& archive_path,
+        int32_t priority = 0,
+        const std::string& password = std::string(),
+        bool use_gpu = false,
+        uint32_t cache_mb = 64
+    ) {
+        ensure_open();
+        const int32_t rc = ::nyzro_stack_add_mount(
+            handle_,
+            mount_key.c_str(),
+            archive_path.c_str(),
+            password.empty() ? nullptr : password.c_str(),
+            priority,
+            use_gpu ? 1u : 0u,
+            cache_mb
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_add_mount failed");
+        }
+    }
+
+    bool remove_mount(const std::string& mount_key) {
+        ensure_open();
+        const int32_t rc = ::nyzro_stack_remove_mount(handle_, mount_key.c_str());
+        if (rc == NYZRO_OK) {
+            return true;
+        }
+        if (rc == NYZRO_ERR_ENTRY_NOT_FOUND) {
+            return false;
+        }
+        detail::throw_nyzro_error(rc, "nyzro_stack_remove_mount failed");
+    }
+
+    bool contains(const std::string& rel_path) const {
+        ensure_open();
+        uint32_t exists = 0;
+        const int32_t rc = ::nyzro_stack_contains(handle_, rel_path.c_str(), &exists);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_contains failed");
+        }
+        return exists != 0;
+    }
+
+    uint64_t entry_size(const std::string& rel_path) const {
+        ensure_open();
+        uint64_t size = 0;
+        const int32_t rc = ::nyzro_stack_get_entry_size(handle_, rel_path.c_str(), &size);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_get_entry_size failed");
+        }
+        return size;
+    }
+
+    size_t read_into(const std::string& rel_path, uint8_t* dst, size_t dst_cap) const {
+        ensure_open();
+        size_t written = 0;
+        const int32_t rc = ::nyzro_stack_read_entry(handle_, rel_path.c_str(), dst, dst_cap, &written);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_read_entry failed");
+        }
+        return written;
+    }
+
+    size_t read_range(
+        const std::string& rel_path,
+        uint64_t offset,
+        size_t length,
+        uint8_t* dst,
+        size_t dst_cap
+    ) const {
+        ensure_open();
+        size_t written = 0;
+        const int32_t rc = ::nyzro_stack_read_range(
+            handle_,
+            rel_path.c_str(),
+            offset,
+            length,
+            dst,
+            dst_cap,
+            &written
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_read_range failed");
+        }
+        return written;
+    }
+
+    std::vector<uint8_t> read_range(
+        const std::string& rel_path,
+        uint64_t offset,
+        size_t length
+    ) const {
+        std::vector<uint8_t> out(length);
+        const size_t written = read_range(
+            rel_path,
+            offset,
+            length,
+            out.empty() ? nullptr : out.data(),
+            out.size()
+        );
+        out.resize(written);
+        return out;
+    }
+
+    std::vector<uint8_t> read(const std::string& rel_path) const {
+        const uint64_t sz = entry_size(rel_path);
+        if (sz > static_cast<uint64_t>((std::numeric_limits<size_t>::max)())) {
+            throw NyzroException(NYZRO_ERR_ZIP_BOMB, std::string(), "Entry exceeds size_t");
+        }
+        std::vector<uint8_t> out(static_cast<size_t>(sz));
+        if (out.empty()) {
+            const size_t written = read_into(rel_path, nullptr, 0);
+            out.resize(written);
+            return out;
+        }
+        const size_t written = read_into(rel_path, out.data(), out.size());
+        out.resize(written);
+        return out;
+    }
+
+    std::string list_dir(const std::string& dir_prefix = std::string()) const {
+        ensure_open();
+        detail::FfiBufferGuard guard;
+        const int32_t rc = ::nyzro_stack_list_dir_json(
+            handle_,
+            dir_prefix.empty() ? nullptr : dir_prefix.c_str(),
+            guard.ptr_addr(),
+            guard.len_addr()
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_list_dir_json failed");
+        }
+        return guard.to_string();
+    }
+
+private:
+    explicit NyzroMountStack(NyzroMountStackHandle* h) noexcept : handle_(h) {}
+
+    void ensure_open() const {
+        if (handle_ == nullptr) {
+            throw NyzroException(NYZRO_ERR_INVALID_ARG, std::string(), "NyzroMountStack is closed");
+        }
+    }
+
+    NyzroMountStackHandle* handle_ = nullptr;
 };
 
 } // namespace nyzro

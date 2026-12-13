@@ -55,6 +55,7 @@ init -50 python:
         def __init__(self):
             self._sdk = None
             self._mounts = {}
+            self.last_status = "Ready to check for updates."
 
         def sdk(self, license_key=None):
             if self._sdk is None:
@@ -164,11 +165,11 @@ init -50 python:
                         pass
                 return None, None
 
-            def _nyzro_load_core(name):
+            def _nyzro_load_core(name, *args, **kwargs):
                 m, cand = _resolve_mount_path(name)
                 if m is not None:
                     return io.BytesIO(m.read(cand))
-                return orig_load_core(name)
+                return orig_load_core(name, *args, **kwargs)
 
             def _nyzro_loadable(name, **kwargs):
                 m, _ = _resolve_mount_path(name)
@@ -203,6 +204,32 @@ init -50 python:
                 self.mount(remount_key, target_archive, password=password)
             return rep
 
+        def apply_update_safe(self, manifest_source, current_version, target_archive, public_key_b64=None, password=None, remount_key=None, on_progress=None):
+            """
+            Exception-safe wrapper around apply_update returning (ok, message)
+            so Ren'Py UI screens can render clear errors without unhandled tracebacks.
+            """
+            try:
+                rep = self.apply_update(
+                    manifest_source,
+                    current_version,
+                    target_archive,
+                    public_key_b64=public_key_b64,
+                    password=password,
+                    remount_key=remount_key,
+                    on_progress=on_progress,
+                )
+                if isinstance(rep, dict):
+                    msg = "Update applied cleanly (%d bytes reused)." % int(rep.get("reused_bytes", 0))
+                else:
+                    msg = "Update check/apply finished."
+                self.last_status = msg
+                return True, msg
+            except Exception as exc:
+                err = "Update failed: %s" % (exc,)
+                self.last_status = err
+                return False, err
+
         def apply_local_patch(self, target_archive, patch_path_or_dir, password=None, remount_key=None):
             if remount_key:
                 self.unmount(remount_key)
@@ -217,8 +244,21 @@ init -50 python:
 
     nyzro_vfs = NyzroRenpyManager()
 
+    def _nyzro_run_screen_update(manifest_url, current_version, target_archive, public_key_b64="", remount_key="main"):
+        nyzro_vfs.last_status = "Checking & updating..."
+        nyzro_vfs.apply_update_safe(
+            manifest_url,
+            current_version,
+            target_archive,
+            public_key_b64=public_key_b64 or None,
+            remount_key=remount_key,
+        )
+        try:
+            renpy.restart_interaction()
+        except Exception:
+            pass
+
 screen nyzro_updater(manifest_url, current_version, target_archive, public_key_b64="", remount_key="main"):
-    default update_status = "Ready to check for updates."
     frame:
         xalign 0.5
         yalign 0.5
@@ -226,13 +266,9 @@ screen nyzro_updater(manifest_url, current_version, target_archive, public_key_b
         vbox:
             spacing 14
             text "Game Update (.nyzd)" size 28 bold True
-            text "[update_status]" size 18
+            text "[nyzro_vfs.last_status]" size 18
             hbox:
                 spacing 12
                 textbutton "Check & Update":
-                    action [
-                        SetScreenVariable("update_status", "Checking & updating..."),
-                        Function(nyzro_vfs.apply_update, manifest_url, current_version, target_archive, public_key_b64 or None, None, remount_key),
-                        SetScreenVariable("update_status", "Update check/apply finished.")
-                    ]
+                    action Function(_nyzro_run_screen_update, manifest_url, current_version, target_archive, public_key_b64, remount_key)
                 textbutton "Close" action Hide("nyzro_updater")

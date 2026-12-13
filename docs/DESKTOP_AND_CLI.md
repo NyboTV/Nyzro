@@ -6,11 +6,11 @@
 
 ## 1. Desktop Studio, Explorer Integration & Smart Installer
 
-* **6 Studio Views:** **Explorer** (integrated file & archive browser), **Pack**, **Unpack**, **Inspect**, **Analyze**, and **Benchmark**.
+* **Left Sidebar Navigation Views:** **Explorer** (integrated file & archive browser with Mouse4/Mouse5 Back & Forward navigation), **Create Archive** (`Pack`), **Extract** (`Unpack`), **Media Shrink** (dedicated standalone video/image shrinker tab), **Drive Optimizer** *(Coming Soon)*, plus Expert-mode **Inspect**, **Analyze**, redesigned **Benchmarks** (neutral Profile Benchmark, 3 GPU Kernel presets, and Simple/Advanced results), and **Settings**.
 * **In-Archive Text / Hex Preview & EXE Guard:** Preview file contents directly from `.nzo` or foreign archives as text or formatted hex dump without extracting to disk, plus an **EXE Safety Guard** warning modal before running executables extracted temporarily from an archive.
 * **Windows Explorer Right-Click Quick Actions & Mini Progress Window:** Right-click directly in Windows Explorer (`Quick Pack`, `Extract Here`, `Extract to Subfolder` with double-nesting prevention, `Verify`, `Convert to .nzo`) using a compact frameless mini progress window (Pause, Cancel, Live Throughput, ETA, expandable details). Per-user `HKCU` registration requires no admin rights and can be toggled in Studio, Installer, or via `nyzro register-shell` / `nyzro unregister-shell`.
 * **12 Languages, Themes & UI Modes:** Built-in UI translations for `EN`, `DE`, `ES`, `FR`, `IT`, `PT`, `NL`, `PL`, `TR`, `SV`, `CS`, and `RU` (English default & fallback), Dark / Light / Auto themes, **Simple** vs. **Expert** UI mode, toast alerts, password/conflict dialogs, and keyboard shortcuts.
-* **Smart Installer (`Nyzro-Setup-0.1.12-x64.exe`), Portable ZIP & App Updater:** Multi-step wizard (`Welcome` -> `License` -> `Options` -> `Install` -> `Done`), Express or custom path/components, Modify / Repair / Uninstall, clean directory migration preserving user settings, or zero-registry `Nyzro-0.1.12-Windows-x64-Portable.zip`. Built-in self-updater (`--check-update` / `--apply-update`) defaults to **enabled** on GUI installation and **disabled** in Portable mode.
+* **Smart Installer (`Nyzro-Setup-x64.exe`), Portable ZIP & App Updater:** Multi-step wizard (`Welcome` -> `License` -> `Options` -> `Install` -> `Done`), Express or custom path/components, Modify / Repair / Uninstall, clean directory migration preserving user settings, or zero-registry `Nyzro-Windows-x64-Portable.zip`. Built-in self-updater (`--check-update` / `--apply-update`) defaults to **enabled** on GUI installation and **disabled** in Portable mode.
 * **Hardware Calibration (`Calibrate`):** Automatically benchmarks storage (NVMe/SSD/HDD read+write), CPU core scaling knee, RAM budget, and Vulkan/DX12 GPU compute speed so settings adapt cleanly to weak laptops and multi-core workstations alike.
 * **Game Mode Auto-Throttle:** Detects Windows fullscreen / borderless games and presentation mode via `SHQueryUserNotificationState` and throttles background compression cleanly. **Enabled by default in Studio GUI** (25% CPU cap, pauses media optimization during fullscreen); **off by default in CLI**, where explicit `--cpu-limit` / `--threads` flags control load.
 
@@ -40,7 +40,7 @@
   * `skip`: Skip post-encode verify pass for maximum raw write speed.
 * **Reed-Solomon Self-Healing Parity (`--recovery-percent`):** Embedded forward error correction (`0–50%`) enables automatic self-healing during `unpack` or `verify --repair` when storage sectors suffer bit rot. **Defaults to `3%` in Studio GUI** and **`0%` in CLI** (pass `--recovery-percent 3` in CLI to embed recovery shards).
 * **AES-256-GCM + Argon2id Encryption (`--password` / `--password-env` / `--encrypt` / `--encrypt-headers`):** Strong authenticated encryption (`64 MiB` Argon2id default KDF) optionally encrypting filenames/manifests as well as payloads and `.nyzd` delta patches.
-* **Malicious Archive Protection:** Automatic zip-bomb expansion ratio guard (`--max-expansion-ratio`, default `100`), path-traversal blocking (`../`), and symlink escape protection (`--allow-symlinks` off by default).
+* **Malicious Archive Protection:** Automatic zip-bomb expansion ratio guard (`--max-expansion-ratio`, default `1000`), path-traversal blocking (`../`), and symlink escape protection (`--allow-symlinks` off by default).
 
 ---
 
@@ -77,10 +77,9 @@ nyzro calibrate --save
 nyzro analyze .\SomeGameFile.dds
 nyzro register-shell
 
-# Hardware & engine benchmarks (against local datasets or WinRAR)
+# Hardware & engine benchmarks (GPU throughput & local profile suite)
 nyzro gpu-bench --size-mb 64
 nyzro engine-matrix-bench --suite
-nyzro benchmark-winrar --input-dir .\Dataset --results-dir .\BenchOut
 ```
 
 ---
@@ -90,7 +89,7 @@ nyzro benchmark-winrar --input-dir .\Dataset --results-dir .\BenchOut
 Nyzro is an independently bootstrapped project in its public test phase. Early preview binaries are not yet Authenticode code-signed, so Windows SmartScreen may show an *"Unknown publisher"* warning until stable milestone signing is added. Verify every official download from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases) against `SHA256SUMS.txt`:
 
 ```powershell
-Get-FileHash .\Nyzro-Setup-0.1.12-x64.exe -Algorithm SHA256
+Get-FileHash .\Nyzro-Setup-*-x64.exe -Algorithm SHA256
 ```
 
 ---

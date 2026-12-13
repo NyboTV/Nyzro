@@ -10,7 +10,7 @@ set(GODOT_CPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/godot-cpp" CACHE PATH "Path to go
 find_package(NyzroSDK REQUIRED)
 add_subdirectory("${GODOT_CPP_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/godot-cpp" EXCLUDE_FROM_ALL)
 
-# Add your module_registration.cpp implementing nyzro_gdextension_init & registering godot::NyzroVfsClient
+# Registers godot::NyzroVfsClient via nyzro_gdextension_init
 add_library(nyzro_godot_vfs SHARED
     NyzroGodotExtension.hpp
     module_registration.cpp

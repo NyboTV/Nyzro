@@ -1,19 +1,20 @@
-# Nyzro Game VFS & Delta Patch SDK — Ren'Py Integration (`v0.1.12`)
+# Nyzro Game VFS & Delta Patch SDK — Ren'Py Integration (Preview)
 
-> Mount compressed `.nzo` DLC/asset packs directly in Ren'Py and let returning players apply **sub-megabyte `.nyzd` binary delta patches** downloaded from **MEGA, itch.io, Patreon, Gofile, or GitHub Releases** — without setting up your own patch server.
+> Mount compressed `.nzo` DLC/asset packs directly in Ren'Py and let returning players apply **sub-megabyte `.nyzd` binary delta patches** downloaded from **MEGA, itch.io, Patreon, Gofile, or GitHub Releases** — without setting up your own patch server.  
+> **Status:** Preview (drop-in loader + updater script ready; full Ren'Py runtime verification pending).
 
 ---
 
 ## 1. Bundle Layout Inside Your Ren'Py Project
 
-From `Nyzro-SDK-v0.1.12.zip`, copy:
+From `Nyzro-SDK-vX.Y.Z.zip`, copy:
 
 ```text
 YourRenpyGame/
   game/
     nyzro/
-      nyzro_sdk.py          <- from Nyzro-SDK-v0.1.12/python/nyzro_sdk.py
-      nyzro_renpy.rpy       <- from Nyzro-SDK-v0.1.12/renpy/nyzro_renpy.rpy
+      nyzro_sdk.py          <- from Nyzro-SDK-vX.Y.Z/python/nyzro_sdk.py
+      nyzro_renpy.rpy       <- from Nyzro-SDK-vX.Y.Z/renpy/nyzro_renpy.rpy
     libs/
       win-x64/nyzro_sdk.dll
       linux-x64/libnyzro_sdk.so         (built from cross-platform CI / Linux target)
@@ -84,4 +85,4 @@ label apply_downloaded_patch:
 ## 5. Commercial Licensing & 30-Day Free Trial
 
 * **Free 30-Day Local Evaluation:** Full speed with zero license key required while developing locally.
-* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Contact **`info@nyeo.eu`** ([NYEO Digital](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).
+* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Contact **`info@nyeo.eu`** ([Nyeo](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).

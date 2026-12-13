@@ -4,9 +4,9 @@
 
 ---
 
-## 1. Engine & Language Support (`Nyzro-SDK-v0.1.12.zip`)
+## 1. Engine & Language Support (`Nyzro-SDK`)
 
-Download [`Nyzro-SDK-v0.1.12.zip`](https://github.com/NyboTV/Nyzro/releases/download/v0.1.12/Nyzro-SDK-v0.1.12.zip) from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.12):
+Download the latest `Nyzro-SDK` (`.nzo` or `.zip`) bundle from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest):
 
 * **Prebuilt Native Binaries Included:**
   * **Windows x64:** `bin/win-x64/nyzro_sdk.dll` & `lib/win-x64/nyzro_sdk.lib` (GPU + CPU, hardware-verified)
@@ -99,21 +99,22 @@ The C-ABI exports 5 universal updater functions (`nyzro_updater_keygen_json`, `n
 2. **Bring-Your-Own Downloader (BYO):** Call `nyzro_updater_check_json` for signature validation and step planning (`steps[].url`, `sha256`), download bytes with your own transport (`UnityWebRequest`, Steamworks, itch.io, MEGA, or custom launcher auth), and pass local `.nyzd` files to `nyzro_updater_apply_local_patch`.
 3. **Offline Drop-In Patcher:** Distribute standalone `.nyzd` files on itch.io, MEGA, or USB; call `nyzro_updater_apply_local_patch` with either a `.nyzd` path or a folder containing `.nyzd` patches (auto-applies the latest valid patch cleanly).
 
-> **Multi-Hop & Platform Transport Notes:** Because `.nyzd` delta patches bind cryptographically to the base container's manifest SHA-256 (`old_manifest_sha256`), publish either cumulative per-release deltas (`v1.0.0 -> latest`, `v1.1.0 -> latest`) or generate sequential hop deltas (`v1.1.0 -> v1.2.0`) against the intermediate patched container. For built-in HTTP/HTTPS manifest & payload downloads, Nyzro uses native **WinHTTP** on Windows and system **`curl`** on Linux/macOS; on **Android** (where `curl` is absent from the app `PATH`), use the **BYO-Downloader mode** (`OkHttp` / `UnityWebRequest` / `HttpURLConnection` + `nyzro_updater_check_json` + `nyzro_updater_apply_local_patch`). Prebuilt release binaries in GitHub Release `v0.1.12` predate these `nyzro_updater_*` and Android JNI symbols, which are included starting with the next binary build/release.
+> **Multi-Hop & Platform Transport Notes:** Because `.nyzd` delta patches bind cryptographically to the base container's manifest SHA-256 (`old_manifest_sha256`), publish either cumulative per-release deltas (`v1.0.0 -> latest`, `v1.1.0 -> latest`) or generate sequential hop deltas (`v1.1.0 -> v1.2.0`) against the intermediate patched container. For built-in HTTP/HTTPS manifest & payload downloads, Nyzro uses native **WinHTTP** on Windows and system **`curl`** on Linux/macOS; on **Android** (where `curl` is absent from the app `PATH`), use the **BYO-Downloader mode** (`OkHttp` / `UnityWebRequest` / `HttpURLConnection` + `nyzro_updater_check_json` + `nyzro_updater_apply_local_patch`).
 
-### Full C-ABI Surface (`63` Exports in `nyzro_sdk.h`)
+### Full C-ABI Surface (`73` Exports in `nyzro_sdk.h`)
 
 Beyond VFS mounting and the 3-mode Auto-Updater, `nyzro_sdk` exposes the full archiver engine through one panic-safe C interface:
 
+* **Overlay Priority Stacks (`NyzroMountStack`):** Layer base packs, DLCs, hotfix `.nzo` archives, and priority weights into one unified lookup handle (`nyzro_vfs_stack_*`).
 * **In-Memory Buffer Compression & Profiling:** `nyzro_compress_buffer`, `nyzro_decompress_buffer`, and `nyzro_profile_buffer_json` (compress/decompress savegames, network packets, or ML tensors in RAM without touching disk).
 * **VFS Background Prefetching & Safe Teardown:** `nyzro_vfs_prefetch_json`, `nyzro_vfs_prefetch_clear`, `nyzro_vfs_set_verify_on_read`, `nyzro_unmount_archive_ex` (grace-timeout + double-free safe), and `nyzro_shutdown_all`.
-* **Live Job Control & Full Programmatic Archiver:** `NyzroJobControl` (`create` / `destroy` / `cancel` / `set_paused` / `set_resources` for live CPU/thread throttling), `nyzro_pack_ex` / `unpack_ex` / `verify_ex` (with Reed-Solomon repair), `nyzro_inspect_json`, `nyzro_convert_to_nzo`, `nyzro_detect_gpu_json`, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
+* **Live Job Control, License App-Binding & Programmatic Archiver:** `NyzroJobControl` (`create` / `destroy` / `cancel` / `set_paused` / `set_resources` for live CPU/thread throttling), optional `app_id` commercial license binding, `nyzro_pack_ex` / `unpack_ex` / `verify_ex` (with Reed-Solomon repair), `nyzro_inspect_json`, `nyzro_convert_to_nzo`, `nyzro_detect_gpu_json`, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
 
 ---
 
 ## 4. Runtime Safety, FPS Throttling & Mobile CPU-Only Builds
 
-* **`GameVfs` Max-Build / Fast-Seek Profile (`-p game-vfs`):** Recommended SDK default (`NYZRO_PROFILE_GAME_VFS = 3`). Packs into `2 MiB` folder-local solid blocks using **maximum build-time `Zstd Level 19`**, `Order-1 rANS` / `GpuLzRans`, and fast asset transforms (`Vdds`/`KTX2`, `Vmesh` `STL`/`GLB`, `Vexe`, `Vwav`) for minimal download size (**deliberately investing build time at compile/pack step**), while keeping runtime game streaming at **~1+ GB/s** (`< 2 ms` block seek, **never** slow runtime decoders like `LZMA2`/`PPMd`/`Brotli`). Use `-p max` (`ULTRA`) only for offline installers where runtime random-access latency does not matter.
+* **3-Tier `GameVfs` Presets (`game-vfs-fast` L3, `game-vfs-balanced` L9, `game-vfs` L19 default):** Recommended SDK shipping default (`NYZRO_PROFILE_GAME_VFS = 3`, `game-vfs` L19). Packs into `2 MiB` folder-local solid blocks using **maximum build-time `Zstd Level 19`**, `Order-1 rANS` / `GpuLzRans`, and fast asset transforms (`Vdds`/`KTX2`, `Vmesh` `STL`/`GLB`, `Vexe`, `Vwav`) for minimal download size (**deliberately investing build time at compile/pack step**), while keeping runtime game streaming at **~1+ GB/s** (`< 2 ms` block seek, **never** slow runtime decoders like `LZMA2`/`PPMd`/`Brotli`). Use `game-vfs-fast` (L3) or `game-vfs-balanced` (L9) for rapid dev iterations, and `-p max` (`ULTRA`) only for offline installers where runtime random-access latency does not matter.
 * **Full Game GPU Ownership:** VFS mounts default to `useGpu = false` so the running game keeps 100% of GPU compute/render capacity with zero VRAM contention.
 * **Dynamic Developer FPS/CPU/Throughput Throttling:**
   * Call `nyzro_vfs_set_budget_ex(handle, max_concurrent_decodes, max_throughput_mb_s, allow_gpu, throttle_foreground_reads)` (or C++/C# `set_gameplay_safe_budget()` -> `2` workers, `200 MiB/s`, `allowGpu = false`) during active gameplay, or `set_unlimited_budget()` during loading screens.
@@ -123,15 +124,15 @@ Beyond VFS mounting and the 3-mode Auto-Updater, `nyzro_sdk` exposes the full ar
 
 ---
 
-## 5. Verified Game-VFS Benchmarks (`v0.1.12`)
+## 5. Verified Game-VFS Benchmarks
 
 Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads — full methodology & tables in **[Verified Benchmarks](BENCHMARKS.md)**):
 
 | Workload | Raw Size | `game-vfs` `.nzo` | vs `LZ4` Size Ref | Mount Latency | Cold 1T Decode | Cached 8T Read |
 |---|---:|---:|---:|---:|---:|---:|
 | **Unity *FOUNDRY* Slice (121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | — | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
-| **Game Files (`FS25 horsch`, 173 files, `v0.1.12`)** | 260.81 MiB | **156.45 MiB** (59.99%) | Smaller & faster than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
-| **Mixed Files (Silesia, 12 files, `v0.1.12`)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
+| **Game Files (`FS25 horsch`, 173 files)** | 260.81 MiB | **156.45 MiB** (59.99%) | Smaller & faster than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
+| **Mixed Files (Silesia, 12 files)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
 | **Native Binary (`rust-lld.exe`)** | 208.37 MiB | **43.60 MiB** (20.92%) | **-28.1%** vs `LZ4 -9` · **-42.6%** vs `LZ4 -1` | **0.70 ms** | **318.3 MiB/s** | **1,055.8 MiB/s** |
 
 ---
@@ -141,7 +142,7 @@ Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads
 | Platform / Target | Status | Details |
 |---|---|---|
 | **Windows x64** | **Prebuilt & Hardware-Verified (`nyzro_sdk.dll`)** | Turnkey Unity UPM, Godot 4, Unreal 5, Ren'Py, GameMaker, Node.js/RPG Maker MZ, LuaJIT, Rust, Go, C/C++17, C#/.NET, Python |
-| **Linux x64 / macOS ARM64** | **Prebuilt (CI-Built & Tested)** | `libnyzro_sdk.so` / `libnyzro_sdk.dylib` (CPU-only `--no-default-features`, same 63-export C-ABI + wrappers) |
+| **Linux x64 / macOS ARM64** | **Prebuilt (CI-Built & Tested)** | `libnyzro_sdk.so` / `libnyzro_sdk.dylib` (CPU-only `--no-default-features`, same 73-export C-ABI + wrappers) |
 | **Android ARM64 / ARMv7** | **Prebuilt CPU-Only `.so` (`cargo-ndk`)** | `bin/android-{arm64,armv7}/libnyzro_sdk.so` + native `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI (`android/NyzroSdk.kt`/`.java`); device validation pending |
 | **Consoles (PS5 / Xbox / Switch)** | **Enterprise NDA** | Custom static libraries via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
 

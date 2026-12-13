@@ -10,7 +10,7 @@ public class NyzroVfs : ModuleRules
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
         bEnableExceptions = true;
 
-        PublicDependencyModuleNames.AddRange(new string[] { "Core" });
+        PublicDependencyModuleNames.AddRange(new string[] { "Core", "CoreUObject", "Engine", "Projects" });
 
         // Copy Nyzro-SDK-vX.Y.Z/{include,cpp,bin,lib} into Plugins/NyzroVfs/ThirdParty/NyzroSDK/
         string SdkRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, "../../ThirdParty/NyzroSDK"));

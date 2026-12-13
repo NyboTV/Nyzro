@@ -57,6 +57,7 @@ typedef void (*NyzroLogCallback)(uint32_t level, const char* message, void* user
 typedef struct NyzroArchiveHandle NyzroArchiveHandle;
 typedef struct NyzroJobControl NyzroJobControl;
 typedef struct NyzroVfsReaderHandle NyzroVfsReaderHandle;
+typedef struct NyzroMountStackHandle NyzroMountStackHandle;
 
 typedef struct NyzroVfsStats {
     uint32_t struct_size;
@@ -87,6 +88,7 @@ const char* nyzro_last_error(void);
 int32_t nyzro_set_log_callback(NyzroLogCallback cb, void* user_data);
 
 int32_t nyzro_sdk_set_license_key(const char* key);
+int32_t nyzro_sdk_set_app_id(const char* app_id);
 int32_t nyzro_sdk_license_status_json(uint8_t* out_buf, size_t out_cap);
 int32_t nyzro_detect_gpu_json(uint8_t* out_buf, size_t out_cap);
 
@@ -489,6 +491,73 @@ int32_t nyzro_updater_apply_local_patch(
     const NyzroJobControl* ctrl,
     uint8_t** out_report_json_ptr,
     size_t* out_report_json_len
+);
+
+/* --- Priority-Ordered Multi-Pack Overlay VFS (Base + DLC + Patch + Mod Stack) --- */
+
+/** Creates a priority-ordered overlay stack (higher priority wins for duplicate paths). */
+int32_t nyzro_stack_create(NyzroMountStackHandle** out_stack);
+
+/** Destroys a mount stack and gracefully drains all mounted layers (2s timeout per mount). */
+void nyzro_stack_destroy(NyzroMountStackHandle* stack);
+
+/** Opens `archive_nzo` and mounts/replaces `mount_key` at `priority` (higher wins). */
+int32_t nyzro_stack_add_mount(
+    NyzroMountStackHandle* stack,
+    const char* mount_key,
+    const char* archive_nzo,
+    const char* password,
+    int32_t priority,
+    uint32_t use_gpu,
+    uint32_t cache_mb
+);
+
+/** Unmounts and removes `mount_key` from `stack` (-24 / ENTRY_NOT_FOUND if absent). */
+int32_t nyzro_stack_remove_mount(
+    NyzroMountStackHandle* stack,
+    const char* mount_key
+);
+
+/** Sets `*out_exists = 1` if `rel_path` exists in any layer of `stack`, else `0`. */
+int32_t nyzro_stack_contains(
+    const NyzroMountStackHandle* stack,
+    const char* rel_path,
+    uint32_t* out_exists
+);
+
+/** Writes the uncompressed byte size of the winning layer's `rel_path` into `*out_size`. */
+int32_t nyzro_stack_get_entry_size(
+    const NyzroMountStackHandle* stack,
+    const char* rel_path,
+    uint64_t* out_size
+);
+
+/** Reads the winning layer's `rel_path` directly into `caller_dst_buf` with zero temp files. */
+int32_t nyzro_stack_read_entry(
+    const NyzroMountStackHandle* stack,
+    const char* rel_path,
+    uint8_t* caller_dst_buf,
+    size_t dst_cap,
+    size_t* out_written
+);
+
+/** Reads `[offset .. offset + length)` of the winning layer's `rel_path` into `caller_dst_buf`. */
+int32_t nyzro_stack_read_range(
+    const NyzroMountStackHandle* stack,
+    const char* rel_path,
+    uint64_t offset,
+    size_t length,
+    uint8_t* caller_dst_buf,
+    size_t dst_cap,
+    size_t* out_written
+);
+
+/** Returns deduplicated merged directory children JSON (`[{"name","path","kind","size","mount_key","priority"}, ...]`). */
+int32_t nyzro_stack_list_dir_json(
+    const NyzroMountStackHandle* stack,
+    const char* dir_prefix,
+    uint8_t** out_ptr,
+    size_t* out_len
 );
 
 #ifdef __cplusplus

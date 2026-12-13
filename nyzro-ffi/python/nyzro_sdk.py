@@ -206,6 +206,9 @@ class NyzroSDK:
         self._lib.nyzro_sdk_set_license_key.argtypes = [ctypes.c_char_p]
         self._lib.nyzro_sdk_set_license_key.restype = ctypes.c_int32
 
+        self._lib.nyzro_sdk_set_app_id.argtypes = [ctypes.c_char_p]
+        self._lib.nyzro_sdk_set_app_id.restype = ctypes.c_int32
+
         self._lib.nyzro_sdk_license_status_json.argtypes = [
             ctypes.POINTER(ctypes.c_uint8),
             ctypes.c_size_t,
@@ -622,6 +625,69 @@ class NyzroSDK:
         ]
         self._lib.nyzro_updater_check_json.restype = ctypes.c_int32
 
+        # --- Multi-Pack Overlay MountStack ---
+        self._lib.nyzro_stack_create.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+        self._lib.nyzro_stack_create.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_destroy.argtypes = [ctypes.c_void_p]
+        self._lib.nyzro_stack_destroy.restype = None
+
+        self._lib.nyzro_stack_add_mount.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_int32,
+            ctypes.c_uint32,
+            ctypes.c_uint32,
+        ]
+        self._lib.nyzro_stack_add_mount.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_remove_mount.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
+        self._lib.nyzro_stack_remove_mount.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_contains.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint32),
+        ]
+        self._lib.nyzro_stack_contains.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_get_entry_size.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint64),
+        ]
+        self._lib.nyzro_stack_get_entry_size.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_read_entry.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_stack_read_entry.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_read_range.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.c_uint64,
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_uint8),
+            ctypes.c_size_t,
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_stack_read_range.restype = ctypes.c_int32
+
+        self._lib.nyzro_stack_list_dir_json.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.POINTER(ctypes.POINTER(ctypes.c_uint8)),
+            ctypes.POINTER(ctypes.c_size_t),
+        ]
+        self._lib.nyzro_stack_list_dir_json.restype = ctypes.c_int32
+
         self._lib.nyzro_updater_apply.argtypes = [
             ctypes.c_char_p,
             ctypes.c_void_p,
@@ -734,6 +800,15 @@ class NyzroSDK:
         rc = self._lib.nyzro_sdk_set_license_key(raw)
         if rc != 0:
             self._raise_error(rc, "nyzro_sdk_set_license_key failed")
+
+    def set_app_id(self, app_id: Optional[str]) -> None:
+        raw = app_id.encode("utf-8") if app_id is not None else None
+        rc = self._lib.nyzro_sdk_set_app_id(raw)
+        if rc != 0:
+            self._raise_error(rc, "nyzro_sdk_set_app_id failed")
+
+    def create_mount_stack(self) -> "NyzroMountStack":
+        return NyzroMountStack(self)
 
     def license_status(self) -> dict[str, Any]:
         return json.loads(
@@ -893,6 +968,8 @@ class NyzroSDK:
         output_nzo: Union[str, os.PathLike[str]],
         *,
         profile: str = "ultra",
+        compression_level: Optional[int] = None,
+        deterministic: bool = False,
         use_gpu: bool = True,
         password: Optional[str] = None,
         encrypt_headers: bool = False,
@@ -925,7 +1002,10 @@ class NyzroSDK:
             "exclude_junk": bool(exclude_junk),
             "preserve_metadata": bool(preserve_metadata),
             "high_priority_mode": bool(high_priority_mode),
+            "deterministic": bool(deterministic),
         }
+        if compression_level is not None:
+            opts["compression_level"] = int(compression_level)
         if password is not None:
             opts["password"] = password
         if solid_block_mb is not None:
@@ -1768,4 +1848,175 @@ class NyzroVfsMount:
             if out_ptr:
                 self._sdk._lib.nyzro_free_buffer(out_ptr, out_len.value)
             self._sdk._raise_error(rc, "nyzro_vfs_stats_json failed")
+        return self._sdk._consume_json(out_ptr, out_len)
+
+
+class NyzroMountStack:
+    """Context-managed priority-ordered multi-pack VFS overlay stack (Base + DLC + Mod layering)."""
+
+    def __init__(self, sdk: NyzroSDK) -> None:
+        self._sdk = sdk
+        self._handle = ctypes.c_void_p()
+        self._close_lock = threading.Lock()
+        rc = sdk._lib.nyzro_stack_create(ctypes.byref(self._handle))
+        if rc != 0 or not self._handle:
+            sdk._raise_error(rc, "nyzro_stack_create failed")
+
+    def __enter__(self) -> "NyzroMountStack":
+        return self
+
+    def __exit__(self, _exc_type: Any, _exc: Any, _tb: Any) -> None:
+        self.close()
+
+    def close(self) -> None:
+        with self._close_lock:
+            h = getattr(self, "_handle", None)
+            if h and h.value:
+                self._handle = ctypes.c_void_p()
+                self._sdk._lib.nyzro_stack_destroy(h)
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
+
+    def _ensure_open(self) -> None:
+        if not self._handle or not self._handle.value:
+            raise NyzroError("NyzroMountStack is closed", code="INVALID_ARG", exit_code=-1)
+
+    def add_mount(
+        self,
+        mount_key: str,
+        archive_nzo: Union[str, os.PathLike[str]],
+        *,
+        priority: int = 0,
+        password: Optional[str] = None,
+        use_gpu: bool = False,
+        cache_mb: int = 64,
+    ) -> None:
+        self._ensure_open()
+        rc = self._sdk._lib.nyzro_stack_add_mount(
+            self._handle,
+            mount_key.encode("utf-8"),
+            os.fspath(archive_nzo).encode("utf-8"),
+            password.encode("utf-8") if password is not None else None,
+            int(priority),
+            1 if use_gpu else 0,
+            int(cache_mb),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_stack_add_mount failed")
+
+    def remove_mount(self, mount_key: str) -> bool:
+        self._ensure_open()
+        rc = self._sdk._lib.nyzro_stack_remove_mount(self._handle, mount_key.encode("utf-8"))
+        if rc == 0:
+            return True
+        if rc == ERR_ENTRY_NOT_FOUND:
+            return False
+        self._sdk._raise_error(rc, "nyzro_stack_remove_mount failed")
+        return False
+
+    def contains(self, rel_path: str) -> bool:
+        self._ensure_open()
+        exists = ctypes.c_uint32(0)
+        rc = self._sdk._lib.nyzro_stack_contains(
+            self._handle,
+            rel_path.encode("utf-8"),
+            ctypes.byref(exists),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_stack_contains failed")
+        return bool(exists.value)
+
+    def entry_size(self, rel_path: str) -> int:
+        self._ensure_open()
+        out_size = ctypes.c_uint64(0)
+        rc = self._sdk._lib.nyzro_stack_get_entry_size(
+            self._handle,
+            rel_path.encode("utf-8"),
+            ctypes.byref(out_size),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_stack_get_entry_size failed")
+        return int(out_size.value)
+
+    def read(self, rel_path: str) -> bytes:
+        self._ensure_open()
+        sz = self.entry_size(rel_path)
+        written = ctypes.c_size_t(0)
+        if sz == 0:
+            rc = self._sdk._lib.nyzro_stack_read_entry(
+                self._handle,
+                rel_path.encode("utf-8"),
+                None,
+                0,
+                ctypes.byref(written),
+            )
+            if rc != 0:
+                self._sdk._raise_error(rc, "nyzro_stack_read_entry failed")
+            return b""
+        buf = bytearray(sz)
+        arr_t = ctypes.c_uint8 * sz
+        ptr = arr_t.from_buffer(buf)
+        rc = self._sdk._lib.nyzro_stack_read_entry(
+            self._handle,
+            rel_path.encode("utf-8"),
+            ptr,
+            sz,
+            ctypes.byref(written),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_stack_read_entry failed")
+        return bytes(buf[: int(written.value)])
+
+    def read_range(self, rel_path: str, offset: int, length: int) -> bytes:
+        self._ensure_open()
+        if offset < 0 or length < 0:
+            raise ValueError("offset and length must be non-negative")
+        written = ctypes.c_size_t(0)
+        if length == 0:
+            rc = self._sdk._lib.nyzro_stack_read_range(
+                self._handle,
+                rel_path.encode("utf-8"),
+                int(offset),
+                0,
+                None,
+                0,
+                ctypes.byref(written),
+            )
+            if rc != 0:
+                self._sdk._raise_error(rc, "nyzro_stack_read_range failed")
+            return b""
+        buf = bytearray(length)
+        arr_t = ctypes.c_uint8 * length
+        ptr = arr_t.from_buffer(buf)
+        rc = self._sdk._lib.nyzro_stack_read_range(
+            self._handle,
+            rel_path.encode("utf-8"),
+            int(offset),
+            length,
+            ptr,
+            length,
+            ctypes.byref(written),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_stack_read_range failed")
+        return bytes(buf[: int(written.value)])
+
+    def list_dir(self, dir_prefix: str = "") -> list[Any]:
+        self._ensure_open()
+        out_ptr = ctypes.POINTER(ctypes.c_uint8)()
+        out_len = ctypes.c_size_t(0)
+        rc = self._sdk._lib.nyzro_stack_list_dir_json(
+            self._handle,
+            dir_prefix.encode("utf-8") if dir_prefix else None,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        if rc != 0:
+            if out_ptr:
+                self._sdk._lib.nyzro_free_buffer(out_ptr, out_len.value)
+            self._sdk._raise_error(rc, "nyzro_stack_list_dir_json failed")
         return self._sdk._consume_json(out_ptr, out_len)

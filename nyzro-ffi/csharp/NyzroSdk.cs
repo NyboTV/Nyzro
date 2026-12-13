@@ -123,6 +123,17 @@ namespace Nyeo.Nyzro
         }
     }
 
+    internal sealed class NyzroMountStackSafeHandle : SafeHandleZeroOrMinusOneIsInvalid
+    {
+        private NyzroMountStackSafeHandle() : base(true) { }
+
+        protected override bool ReleaseHandle()
+        {
+            NativeMethods.nyzro_stack_destroy(handle);
+            return true;
+        }
+    }
+
     internal static class NativeMethods
     {
         private const string DllName = "nyzro_sdk";
@@ -141,6 +152,9 @@ namespace Nyeo.Nyzro
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int nyzro_sdk_set_license_key(byte[] keyUtf8);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_sdk_set_app_id(byte[] appIdUtf8);
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int nyzro_sdk_license_status_json(IntPtr outBuf, UIntPtr outCap);
@@ -509,6 +523,71 @@ namespace Nyeo.Nyzro
             out IntPtr outReportPtr,
             out UIntPtr outReportLen
         );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_create(out NyzroMountStackSafeHandle outStack);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void nyzro_stack_destroy(IntPtr stack);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_add_mount(
+            NyzroMountStackSafeHandle stack,
+            byte[] mountKeyUtf8,
+            byte[] archiveNzoUtf8,
+            byte[] passwordUtf8,
+            int priority,
+            uint useGpu,
+            uint cacheMb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_remove_mount(
+            NyzroMountStackSafeHandle stack,
+            byte[] mountKeyUtf8
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_contains(
+            NyzroMountStackSafeHandle stack,
+            byte[] relPathUtf8,
+            out uint outExists
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_get_entry_size(
+            NyzroMountStackSafeHandle stack,
+            byte[] relPathUtf8,
+            out ulong outSize
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_read_entry(
+            NyzroMountStackSafeHandle stack,
+            byte[] relPathUtf8,
+            IntPtr callerDstBuf,
+            UIntPtr dstCap,
+            out UIntPtr outWritten
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_read_range(
+            NyzroMountStackSafeHandle stack,
+            byte[] relPathUtf8,
+            ulong offset,
+            UIntPtr length,
+            IntPtr callerDstBuf,
+            UIntPtr dstCap,
+            out UIntPtr outWritten
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_list_dir_json(
+            NyzroMountStackSafeHandle stack,
+            byte[] dirPrefixUtf8,
+            out IntPtr outPtr,
+            out UIntPtr outLen
+        );
     }
 
     internal static class Utf8Native
@@ -760,6 +839,22 @@ namespace Nyeo.Nyzro
         public static void ClearLicenseKey()
         {
             SetLicenseKey(null);
+        }
+
+        public static void SetAppId(string appId)
+        {
+            int rc = NativeMethods.nyzro_sdk_set_app_id(
+                string.IsNullOrEmpty(appId) ? null : Utf8Native.ToNullTerminatedUtf8(appId)
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_sdk_set_app_id failed");
+            }
+        }
+
+        public static void ClearAppId()
+        {
+            SetAppId(null);
         }
 
         public static string StatusJson()
@@ -2044,6 +2139,204 @@ namespace Nyeo.Nyzro
             finally
             {
                 pin.Free();
+            }
+        }
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _disposed = true;
+                if (_handle != null && !_handle.IsInvalid)
+                {
+                    _handle.Dispose();
+                }
+            }
+        }
+    }
+
+    public sealed class NyzroMountStack : IDisposable
+    {
+        private NyzroMountStackSafeHandle _handle;
+        private bool _disposed;
+
+        public NyzroMountStack()
+        {
+            NyzroMountStackSafeHandle handle;
+            int rc = NativeMethods.nyzro_stack_create(out handle);
+            if (rc != 0 || handle == null || handle.IsInvalid)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_stack_create failed");
+            }
+            _handle = handle;
+        }
+
+        public void AddMount(
+            string mountKey,
+            string archivePath,
+            int priority = 0,
+            string password = null,
+            bool useGpu = false,
+            uint cacheMb = 64
+        )
+        {
+            EnsureOpen();
+            if (string.IsNullOrEmpty(mountKey)) throw new ArgumentException("mountKey must not be empty", "mountKey");
+            if (string.IsNullOrEmpty(archivePath)) throw new ArgumentException("archivePath must not be empty", "archivePath");
+            int rc = NativeMethods.nyzro_stack_add_mount(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(mountKey),
+                Utf8Native.ToNullTerminatedUtf8(archivePath),
+                string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
+                priority,
+                useGpu ? 1u : 0u,
+                cacheMb
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_stack_add_mount failed");
+            }
+        }
+
+        public bool RemoveMount(string mountKey)
+        {
+            EnsureOpen();
+            if (string.IsNullOrEmpty(mountKey)) throw new ArgumentException("mountKey must not be empty", "mountKey");
+            int rc = NativeMethods.nyzro_stack_remove_mount(_handle, Utf8Native.ToNullTerminatedUtf8(mountKey));
+            if (rc == 0) return true;
+            if (rc == (int)NyzroErrorCode.EntryNotFound) return false;
+            throw Utf8Native.BuildException(rc, "nyzro_stack_remove_mount failed");
+        }
+
+        public bool Contains(string relPath)
+        {
+            EnsureOpen();
+            if (relPath == null) throw new ArgumentNullException("relPath");
+            uint exists;
+            int rc = NativeMethods.nyzro_stack_contains(_handle, Utf8Native.ToNullTerminatedUtf8(relPath), out exists);
+            if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_stack_contains failed");
+            return exists != 0;
+        }
+
+        public ulong GetEntrySize(string relPath)
+        {
+            EnsureOpen();
+            if (relPath == null) throw new ArgumentNullException("relPath");
+            ulong size;
+            int rc = NativeMethods.nyzro_stack_get_entry_size(_handle, Utf8Native.ToNullTerminatedUtf8(relPath), out size);
+            if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_stack_get_entry_size failed");
+            return size;
+        }
+
+        public ulong ReadInto(string relPath, IntPtr destinationBuffer, ulong capacity)
+        {
+            EnsureOpen();
+            if (relPath == null) throw new ArgumentNullException("relPath");
+            UIntPtr written;
+            int rc = NativeMethods.nyzro_stack_read_entry(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(relPath),
+                destinationBuffer,
+                new UIntPtr(capacity),
+                out written
+            );
+            if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_stack_read_entry failed");
+            return written.ToUInt64();
+        }
+
+        public byte[] Read(string relPath)
+        {
+            ulong sz = GetEntrySize(relPath);
+            int ilen = checked((int)sz);
+            if (ilen == 0)
+            {
+                ReadInto(relPath, IntPtr.Zero, 0);
+                return Array.Empty<byte>();
+            }
+            byte[] buf = new byte[ilen];
+            GCHandle pin = GCHandle.Alloc(buf, GCHandleType.Pinned);
+            try
+            {
+                ulong written = ReadInto(relPath, pin.AddrOfPinnedObject(), (ulong)ilen);
+                int w = checked((int)written);
+                if (w != buf.Length) Array.Resize(ref buf, w);
+                return buf;
+            }
+            finally
+            {
+                pin.Free();
+            }
+        }
+
+        public byte[] ReadRange(string relPath, ulong fileOffset, int length)
+        {
+            EnsureOpen();
+            if (relPath == null) throw new ArgumentNullException("relPath");
+            if (length < 0) throw new ArgumentOutOfRangeException("length");
+            if (length == 0)
+            {
+                UIntPtr w0;
+                int rc0 = NativeMethods.nyzro_stack_read_range(
+                    _handle,
+                    Utf8Native.ToNullTerminatedUtf8(relPath),
+                    fileOffset,
+                    UIntPtr.Zero,
+                    IntPtr.Zero,
+                    UIntPtr.Zero,
+                    out w0
+                );
+                if (rc0 != 0) throw Utf8Native.BuildException(rc0, "nyzro_stack_read_range failed");
+                return Array.Empty<byte>();
+            }
+            byte[] buf = new byte[length];
+            GCHandle pin = GCHandle.Alloc(buf, GCHandleType.Pinned);
+            try
+            {
+                UIntPtr written;
+                int rc = NativeMethods.nyzro_stack_read_range(
+                    _handle,
+                    Utf8Native.ToNullTerminatedUtf8(relPath),
+                    fileOffset,
+                    new UIntPtr((uint)length),
+                    pin.AddrOfPinnedObject(),
+                    new UIntPtr((uint)length),
+                    out written
+                );
+                if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_stack_read_range failed");
+                int w = checked((int)written.ToUInt64());
+                if (w != buf.Length) Array.Resize(ref buf, w);
+                return buf;
+            }
+            finally
+            {
+                pin.Free();
+            }
+        }
+
+        public string ListDirJson(string dirPrefix = null)
+        {
+            EnsureOpen();
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_stack_list_dir_json(
+                _handle,
+                string.IsNullOrEmpty(dirPrefix) ? null : Utf8Native.ToNullTerminatedUtf8(dirPrefix),
+                out outPtr,
+                out outLen
+            );
+            if (rc != 0)
+            {
+                if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
+                throw Utf8Native.BuildException(rc, "nyzro_stack_list_dir_json failed");
+            }
+            return Utf8Native.ConsumeAllocatedUtf8(outPtr, outLen);
+        }
+
+        private void EnsureOpen()
+        {
+            if (_disposed || _handle == null || _handle.IsInvalid || _handle.IsClosed)
+            {
+                throw new ObjectDisposedException("NyzroMountStack");
             }
         }
 

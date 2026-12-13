@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 730" width="900" height="730">
   <rect width="900" height="730" rx="12" fill="#0B1120"/>
   <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Pack Time &amp; Unpack Speed vs Competitors — Nyzro</text>
-  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Concurrent on i7-13700F (3x median; 1x on 7z -mx9) · Speed Tier (fast/game-vfs vs WinRAR) separated from High-Density Tier (optimal vs 7-Zip)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="11.5">Concurrent on i7-13700F · Speed Tier (fast/game-vfs vs WinRAR) separated from High-Density Tier (optimal vs 7-Zip)</text>
 
   <!-- Top-Left Card: Mixed Files (Silesia) Pack Time (max 43.48s -> scale 340 / 43.48 = 7.8197 px/s) -->
   <rect x="28" y="74" width="414" height="310" rx="10" fill="#111827" stroke="#1E293B"/>
@@ -10,33 +10,33 @@
 
   <g font-family="Segoe UI, sans-serif" font-size="11">
     <text x="46" y="136" fill="#22D3EE" font-size="10" font-weight="700">SPEED TIER (VS WINRAR)</text>
-    <!-- 1.18s * 7.8197 = 9.2 -->
+    <!-- 1.09s * 7.8197 = 8.5 -->
     <text x="46" y="153" fill="#4ADE80" font-weight="700">nyzro fast (verify)</text>
-    <text x="424" y="153" text-anchor="end" fill="#F8FAFC">56.83 MiB · 1.18s (2.25x WinRAR -m3)</text>
-    <rect x="46" y="159" width="9.2" height="9" rx="3" fill="#22C55E"/>
+    <text x="424" y="153" text-anchor="end" fill="#F8FAFC">56.83 MiB · 1.09s (2.44x WinRAR -m3)</text>
+    <rect x="46" y="159" width="8.5" height="9" rx="3" fill="#22C55E"/>
 
     <!-- 2.66s * 7.8197 = 20.8 -->
     <text x="46" y="183" fill="#CBD5E1">WinRAR 7.23 -m3</text>
     <text x="424" y="183" text-anchor="end" fill="#94A3B8">51.71 MiB · 2.66s</text>
     <rect x="46" y="189" width="20.8" height="9" rx="3" fill="#64748B"/>
 
-    <!-- 3.51s * 7.8197 = 27.4 -->
-    <text x="46" y="213" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <text x="424" y="213" text-anchor="end" fill="#F8FAFC">54.71 MiB · 3.51s (0.67 ms mount)</text>
-    <rect x="46" y="219" width="27.4" height="9" rx="3" fill="#06B6D4"/>
-
     <!-- 6.00s * 7.8197 = 46.9 -->
-    <text x="46" y="243" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
-    <text x="424" y="243" text-anchor="end" fill="#94A3B8">50.66 MiB · 6.00s</text>
-    <rect x="46" y="249" width="46.9" height="9" rx="3" fill="#64748B"/>
+    <text x="46" y="213" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
+    <text x="424" y="213" text-anchor="end" fill="#94A3B8">50.66 MiB · 6.00s</text>
+    <rect x="46" y="219" width="46.9" height="9" rx="3" fill="#64748B"/>
+
+    <!-- 10.41s * 7.8197 = 81.4 -->
+    <text x="46" y="243" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <text x="424" y="243" text-anchor="end" fill="#F8FAFC">50.49 MiB · 10.41s (0.67 ms mount)</text>
+    <rect x="46" y="249" width="81.4" height="9" rx="3" fill="#06B6D4"/>
 
     <line x1="46" y1="266" x2="424" y2="266" stroke="#1E293B" stroke-width="1"/>
     <text x="46" y="281" fill="#38BDF8" font-size="10" font-weight="700">HIGH-DENSITY TIER (VS 7-ZIP)</text>
 
-    <!-- 13.22s * 7.8197 = 103.4 -->
+    <!-- 17.44s * 7.8197 = 136.4 -->
     <text x="46" y="298" fill="#38BDF8" font-weight="700">nyzro optimal</text>
-    <text x="424" y="298" text-anchor="end" fill="#F8FAFC">47.48 MiB · 13.22s (3.29x vs 7z -mx9)</text>
-    <rect x="46" y="304" width="103.4" height="9" rx="3" fill="#0EA5E9"/>
+    <text x="424" y="298" text-anchor="end" fill="#F8FAFC">46.10 MiB · 17.44s (2.49x vs 7z -mx9)</text>
+    <rect x="46" y="304" width="136.4" height="9" rx="3" fill="#0EA5E9"/>
 
     <!-- 21.49s * 7.8197 = 168.0 -->
     <text x="46" y="328" fill="#CBD5E1">7-Zip 26.01 -mx5</text>
@@ -49,50 +49,50 @@
     <rect x="46" y="364" width="340.0" height="9" rx="3" fill="#475569"/>
   </g>
 
-  <!-- Top-Right Card: Mixed Files (Silesia) Unpack Speed (max 706.9 MiB/s -> scale 340 / 706.9 = 0.4810 px/(MiB/s)) -->
+  <!-- Top-Right Card: Mixed Files (Silesia) Unpack Speed (max 588.6 MiB/s -> scale 340 / 588.6 = 0.5776 px/(MiB/s)) -->
   <rect x="458" y="74" width="414" height="310" rx="10" fill="#111827" stroke="#1E293B"/>
-  <text x="476" y="99" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">Mixed Files (Silesia) — Unpack Speed (0–706.9 MiB/s)</text>
-  <text x="476" y="116" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.8">Scale: 0.481 px/(MiB/s) · Longer bar = faster unpack</text>
+  <text x="476" y="99" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="12.5" font-weight="700">Mixed Files (Silesia) — Unpack Speed (0–588.6 MiB/s)</text>
+  <text x="476" y="116" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="10.8">Scale: 0.578 px/(MiB/s) · Longer bar = faster unpack</text>
 
   <g font-family="Segoe UI, sans-serif" font-size="11">
     <text x="476" y="136" fill="#22D3EE" font-size="10" font-weight="700">SPEED TIER (VS WINRAR)</text>
-    <!-- 706.9 * 0.4810 = 340.0 -->
+    <!-- 588.6 * 0.57764 = 340.0 -->
     <text x="476" y="153" fill="#4ADE80" font-weight="700">nyzro fast (verify)</text>
-    <text x="854" y="153" text-anchor="end" fill="#F8FAFC">706.9 MiB/s (1.68x WinRAR)</text>
+    <text x="854" y="153" text-anchor="end" fill="#F8FAFC">588.6 MiB/s (1.40x WinRAR)</text>
     <rect x="476" y="159" width="340.0" height="9" rx="3" fill="#22C55E"/>
 
-    <!-- 421.7 * 0.4810 = 202.8 -->
-    <text x="476" y="183" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <text x="854" y="183" text-anchor="end" fill="#F8FAFC">421.7 MiB/s (1,327 MiB/s VFS)</text>
-    <rect x="476" y="189" width="202.8" height="9" rx="3" fill="#06B6D4"/>
+    <!-- 419.7 * 0.57764 = 242.4 -->
+    <text x="476" y="183" fill="#CBD5E1">WinRAR 7.23 -m3</text>
+    <text x="854" y="183" text-anchor="end" fill="#94A3B8">419.7 MiB/s</text>
+    <rect x="476" y="189" width="242.4" height="9" rx="3" fill="#64748B"/>
 
-    <!-- 419.7 * 0.4810 = 201.9 -->
-    <text x="476" y="213" fill="#CBD5E1">WinRAR 7.23 -m3</text>
-    <text x="854" y="213" text-anchor="end" fill="#94A3B8">419.7 MiB/s</text>
-    <rect x="476" y="219" width="201.9" height="9" rx="3" fill="#64748B"/>
+    <!-- 418.9 * 0.57764 = 242.0 -->
+    <text x="476" y="213" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <text x="854" y="213" text-anchor="end" fill="#F8FAFC">418.9 MiB/s (1,327 MiB/s VFS)</text>
+    <rect x="476" y="219" width="242.0" height="9" rx="3" fill="#06B6D4"/>
 
-    <!-- 417.0 * 0.4810 = 200.6 -->
+    <!-- 417.0 * 0.57764 = 240.9 -->
     <text x="476" y="243" fill="#CBD5E1">WinRAR 7.23 -m5 -s</text>
     <text x="854" y="243" text-anchor="end" fill="#94A3B8">417.0 MiB/s</text>
-    <rect x="476" y="249" width="200.6" height="9" rx="3" fill="#64748B"/>
+    <rect x="476" y="249" width="240.9" height="9" rx="3" fill="#64748B"/>
 
     <line x1="476" y1="266" x2="854" y2="266" stroke="#1E293B" stroke-width="1"/>
     <text x="476" y="281" fill="#38BDF8" font-size="10" font-weight="700">HIGH-DENSITY TIER (VS 7-ZIP)</text>
 
-    <!-- 221.5 * 0.4810 = 106.5 -->
+    <!-- 221.5 * 0.57764 = 127.9 -->
     <text x="476" y="298" fill="#CBD5E1">7-Zip 26.01 -mx5</text>
     <text x="854" y="298" text-anchor="end" fill="#94A3B8">221.5 MiB/s</text>
-    <rect x="476" y="304" width="106.5" height="9" rx="3" fill="#475569"/>
+    <rect x="476" y="304" width="127.9" height="9" rx="3" fill="#475569"/>
 
-    <!-- 220.7 * 0.4810 = 106.2 -->
+    <!-- 205.3 * 0.57764 = 118.6 -->
     <text x="476" y="328" fill="#38BDF8" font-weight="700">nyzro optimal</text>
-    <text x="854" y="328" text-anchor="end" fill="#F8FAFC">220.7 MiB/s (1.55x 7z -mx9)</text>
-    <rect x="476" y="334" width="106.2" height="9" rx="3" fill="#0EA5E9"/>
+    <text x="854" y="328" text-anchor="end" fill="#F8FAFC">205.3 MiB/s (1.44x 7z -mx9)</text>
+    <rect x="476" y="334" width="118.6" height="9" rx="3" fill="#0EA5E9"/>
 
-    <!-- 142.2 * 0.4810 = 68.4 -->
+    <!-- 142.2 * 0.57764 = 82.1 -->
     <text x="476" y="358" fill="#CBD5E1">7-Zip 26.01 -mx9</text>
     <text x="854" y="358" text-anchor="end" fill="#94A3B8">142.2 MiB/s</text>
-    <rect x="476" y="364" width="68.4" height="9" rx="3" fill="#475569"/>
+    <rect x="476" y="364" width="82.1" height="9" rx="3" fill="#475569"/>
   </g>
 
   <!-- Bottom-Left Card: Game Files (FS25 Textures & 3D) Pack Time (max 34.69s -> scale 340 / 34.69 = 9.8011 px/s) -->

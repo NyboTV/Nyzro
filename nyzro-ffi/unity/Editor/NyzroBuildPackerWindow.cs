@@ -15,8 +15,19 @@ namespace Nyeo.Nyzro.Editor
 {
     public sealed class NyzroBuildPackerWindow : EditorWindow
     {
+        private string _bundleOutputDir = "Assets/NyzroSourceAssets";
+        private BuildTarget _bundleTarget = BuildTarget.StandaloneWindows64;
+        private Vector2 _scrollPos;
         private string _sourceFolder = "Assets/NyzroSourceAssets";
         private string _outputArchive = "Assets/StreamingAssets/game_assets.nzo";
+        private NyzroPackPreset _packPreset = NyzroPackPreset.Release;
+        private bool _showAdvancedPack;
+        private int _overrideLevel = 0;
+        private int _solidBlockMb = 0;
+        private bool _deterministicPack = true;
+        private string _excludeGlobsText = "*.meta,*.nzo";
+        private string _packPassword = "";
+        private bool _encryptHeaders = false;
         private string _oldArchivePath = "";
         private string _newArchivePath = "";
         private string _outDeltaPatchPath = "Builds/patch.nyzd";
@@ -42,6 +53,11 @@ namespace Nyeo.Nyzro.Editor
             GetWindow<NyzroBuildPackerWindow>("Nyzro Game VFS");
         }
 
+        private void OnEnable()
+        {
+            _bundleTarget = EditorUserBuildSettings.activeBuildTarget;
+        }
+
         private void OnDisable()
         {
             EditorApplication.update -= PollBackgroundJob;
@@ -50,12 +66,49 @@ namespace Nyeo.Nyzro.Editor
 
         private void OnGUI()
         {
+            _scrollPos = EditorGUILayout.BeginScrollView(_scrollPos);
+
+            GUILayout.Label("0. (Optional) Build Uncompressed AssetBundles", EditorStyles.boldLabel);
+            _bundleOutputDir = EditorGUILayout.TextField("Bundle Output Dir", _bundleOutputDir);
+            _bundleTarget = (BuildTarget)EditorGUILayout.EnumPopup("Target Platform", _bundleTarget);
+
+            GUI.enabled = !_isRunning;
+            if (GUILayout.Button("Build Uncompressed AssetBundles (for .nzo)"))
+            {
+                BuildUncompressedBundles();
+            }
+
+            EditorGUILayout.Space(12);
             GUILayout.Label("1. Pack Game Assets -> StreamingAssets/.nzo (GameVfs)", EditorStyles.boldLabel);
             _sourceFolder = EditorGUILayout.TextField("Source Folder", _sourceFolder);
             _outputArchive = EditorGUILayout.TextField("Output .nzo Path", _outputArchive);
+            _packPreset = (NyzroPackPreset)EditorGUILayout.EnumPopup("Pack Preset", _packPreset);
 
-            GUI.enabled = !_isRunning;
-            if (GUILayout.Button("Pack to .nzo (GameVfs Profile)"))
+            _showAdvancedPack = EditorGUILayout.Foldout(_showAdvancedPack, "Advanced Pack Options", true);
+            if (_showAdvancedPack)
+            {
+                EditorGUI.indentLevel++;
+                _overrideLevel = EditorGUILayout.IntSlider("Level (0 = Preset Default)", _overrideLevel, 0, 22);
+                _solidBlockMb = EditorGUILayout.IntSlider("Solid Block MiB (0 = 2 MiB)", _solidBlockMb, 0, 16);
+                _deterministicPack = EditorGUILayout.Toggle("Deterministic Build", _deterministicPack);
+                _excludeGlobsText = EditorGUILayout.TextField("Exclude Globs", _excludeGlobsText);
+                _packPassword = EditorGUILayout.PasswordField("Optional AES-256 Password", _packPassword);
+                if (!string.IsNullOrEmpty(_packPassword))
+                {
+                    _encryptHeaders = EditorGUILayout.Toggle("Encrypt Manifest Headers", _encryptHeaders);
+                    EditorGUILayout.HelpBox(
+                        "Note: Password encryption deters casual asset ripping, but the runtime decryption key ships inside your game build.",
+                        MessageType.Info
+                    );
+                }
+                else
+                {
+                    _encryptHeaders = false;
+                }
+                EditorGUI.indentLevel--;
+            }
+
+            if (GUILayout.Button("Pack to .nzo (" + _packPreset + " Preset)"))
             {
                 StartPackJob();
             }
@@ -100,6 +153,51 @@ namespace Nyeo.Nyzro.Editor
 
             EditorGUILayout.Space(12);
             EditorGUILayout.HelpBox(_statusMessage, MessageType.Info);
+            EditorGUILayout.EndScrollView();
+        }
+
+        private void BuildUncompressedBundles()
+        {
+            string[] names = AssetDatabase.GetAllAssetBundleNames();
+            if (names == null || names.Length == 0)
+            {
+                _statusMessage = "No AssetBundle labels assigned in project. Assign an AssetBundle name to your scene/asset prefabs in the Inspector footer first, then click again.";
+                return;
+            }
+
+            string absDir = Path.GetFullPath(_bundleOutputDir);
+            Directory.CreateDirectory(absDir);
+            AssetBundleManifest manifest = BuildPipeline.BuildAssetBundles(
+                absDir,
+                BuildAssetBundleOptions.UncompressedAssetBundle | BuildAssetBundleOptions.StrictMode,
+                _bundleTarget
+            );
+            if (manifest == null)
+            {
+                _statusMessage = "AssetBundle build failed or was cancelled. Check the Unity Console for details.";
+                return;
+            }
+
+            _sourceFolder = _bundleOutputDir;
+            long totalBytes = 0;
+            int fileCount = 0;
+            if (Directory.Exists(absDir))
+            {
+                foreach (string file in Directory.GetFiles(absDir, "*", SearchOption.AllDirectories))
+                {
+                    if (file.EndsWith(".meta", StringComparison.OrdinalIgnoreCase)) continue;
+                    totalBytes += new FileInfo(file).Length;
+                    fileCount++;
+                }
+            }
+            AssetDatabase.Refresh();
+            _statusMessage = string.Format(
+                System.Globalization.CultureInfo.InvariantCulture,
+                "Built {0} bundle artifact(s) ({1:N2} MiB uncompressed) into {2}. Step 1 Source Folder updated.",
+                fileCount,
+                totalBytes / (1024.0 * 1024.0),
+                _bundleOutputDir
+            );
         }
 
         private void CancelActiveJob()
@@ -123,13 +221,38 @@ namespace Nyeo.Nyzro.Editor
                 Directory.CreateDirectory(outDir);
             }
 
-            LaunchBackgroundJob("Packing .nzo (GameVfs)", true, delegate(NyzroJobControl ctrl)
+            NyzroPackPreset chosenPreset = _packPreset;
+            int chosenLevel = _overrideLevel;
+            int chosenBlockMb = _solidBlockMb;
+            bool chosenDeterministic = _deterministicPack;
+            string[] chosenExcludes = (_excludeGlobsText ?? "*.meta,*.nzo")
+                .Split(new[] { ',' }, StringSplitOptions.RemoveEmptyEntries);
+            for (int i = 0; i < chosenExcludes.Length; i++)
+            {
+                chosenExcludes[i] = chosenExcludes[i].Trim();
+            }
+            string chosenPassword = string.IsNullOrEmpty(_packPassword) ? null : _packPassword;
+            bool chosenEncryptHeaders = !string.IsNullOrEmpty(chosenPassword) && _encryptHeaders;
+
+            NyzroPackOptions packOpts = new NyzroPackOptions
+            {
+                Preset = chosenPreset,
+                CompressionLevel = chosenLevel > 0 ? (int?)chosenLevel : null,
+                SolidBlockMb = chosenBlockMb > 0 ? (int?)chosenBlockMb : null,
+                UseGpu = false,
+                VerifyMode = "full",
+                Deterministic = chosenDeterministic,
+                Password = chosenPassword,
+                EncryptHeaders = chosenEncryptHeaders,
+                ExcludeGlobs = chosenExcludes.Length > 0 ? chosenExcludes : new[] { "*.meta", "*.nzo" },
+            };
+
+            LaunchBackgroundJob("Packing .nzo (" + chosenPreset + ")", true, delegate(NyzroJobControl ctrl)
             {
                 string reportJson = NyzroVfsHost.PackGameAssets(
                     absSrc,
                     absOut,
-                    useGpu: false,
-                    verifyMode: "full",
+                    packOpts,
                     control: ctrl,
                     onProgress: UpdateLiveProgress
                 );

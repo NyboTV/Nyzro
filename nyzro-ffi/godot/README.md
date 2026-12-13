@@ -1,12 +1,13 @@
-# Nyzro Game VFS & Delta Patch SDK — Godot 4 Integration (`v0.1.12`)
+# Nyzro Game VFS & Delta Patch SDK — Godot 4 Integration (Preview)
 
-> Mount compressed `.nzo` asset bundles in **~1 ms** inside **Godot 4** (either **Godot 4 .NET C#** or **GDScript via C++ GDExtension**) and ship **98.9–99.7% smaller `.nyzd` binary delta patches** with **zero custom patch server** (MEGA, itch.io, Patreon, Gofile, GitHub Releases).
+> Mount compressed `.nzo` asset bundles in **~1 ms** inside **Godot 4** (either **Godot 4 .NET C#** or **GDScript via C++ GDExtension**) and ship **99%+ smaller `.nyzd` binary delta patches** with **zero custom patch server** (MEGA, itch.io, Patreon, Gofile, GitHub Releases).  
+> **Status:** Preview (source bindings + ready-to-compile GDExtension; live Godot editor project verification pending).
 
 ---
 
 ## Option A: Godot 4 .NET / C# (Fastest Drop-In — Zero C++ Build)
 
-1. From `Nyzro-SDK-v0.1.12.zip`, copy:
+1. From `Nyzro-SDK-vX.Y.Z.zip`, copy:
    * `csharp/NyzroSdk.cs` -> `res://Scripts/Nyzro/NyzroSdk.cs`
    * `godot/NyzroGodotVfs.cs` -> `res://Scripts/Nyzro/NyzroGodotVfs.cs`
    * Native library (`bin/win-x64/nyzro_sdk.dll`, and platform `.so`/`.dylib` alongside exported executables)
@@ -29,9 +30,9 @@ vfs.ApplyUpdateAsync("https://example.com/nyzro-manifest.json", "1.0.0", "user:/
 
 ---
 
-## Option B: GDScript via C++ GDExtension (`nyzro.gdextension` + `NyzroGodotExtension.hpp` + `build_gdextension.*`)
+## Option B: GDScript via C++ GDExtension (`nyzro.gdextension` + `NyzroGodotExtension.hpp` + `module_registration.cpp` + `build_gdextension.*`)
 
-1. Run `build_gdextension.ps1 -GodotCppDir <path-to-godot-cpp>` (Windows) or `./build_gdextension.sh <path-to-godot-cpp>` (Linux/macOS) against your matching `godot-cpp` branch (`4.2+`).
+1. `module_registration.cpp` (registering `NyzroVfsClient` via `nyzro_gdextension_init`) is included out of the box. Run `build_gdextension.ps1 -GodotCppDir <path-to-godot-cpp>` (Windows) or `./build_gdextension.sh <path-to-godot-cpp>` (Linux/macOS) against your matching `godot-cpp` branch (`4.2+`).
 2. Attach `NyzroUpdaterUi.gd` to a UI Control (`ProgressBar` + `Label`) for ready-to-use auto-updater UI.
 3. Place `nyzro.gdextension` and the built binaries under `res://addons/nyzro_vfs/`:
 
@@ -54,4 +55,4 @@ var data: PackedByteArray = vfs.read_entry("dlc", "scenes/intro_data.bin")
 ## Commercial Licensing & 30-Day Evaluation
 
 * **30-Day Free Local Evaluation:** Zero key required during local development and testing.
-* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([NYEO Digital](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).
+* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([Nyeo](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).

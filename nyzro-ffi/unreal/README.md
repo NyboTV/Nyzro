@@ -1,15 +1,17 @@
-# Nyzro Game VFS & Delta Patch SDK — Unreal Engine 5 Integration (`v0.1.12`)
+# Nyzro Game VFS & Delta Patch SDK — Unreal Engine 5 Integration (Preview)
 
-> Integrate Nyzro's **~1 ms Zero-Disk `.nzo` VFS** and **serverless `.nyzd` binary delta patching** directly into **Unreal Engine 5** (`Win64` prebuilt + cross-platform `Linux`, `Mac`, `Android` module rules).
+> Integrate Nyzro's **~1 ms Zero-Disk `.nzo` VFS** and **serverless `.nyzd` binary delta patching** directly into **Unreal Engine 5** (`Win64`, `Linux`, `Mac`, `Android` module rules).  
+> **Status:** Preview (compile-ready source plugin with `Private/NyzroVfsModule.cpp` automatic library loading; Unreal Build Tool live project verification pending).
 
 ---
 
 ## 1. Setup Inside Your UE5 Project
 
-1. Copy `Nyzro-SDK-v0.1.12/unreal/` to `YourProject/Plugins/NyzroVfs/`.
-2. Copy `Nyzro-SDK-v0.1.12/{include,cpp,bin,lib}` into:
+1. Copy `Nyzro-SDK-vX.Y.Z/unreal/` to `YourProject/Plugins/NyzroVfs/`.
+2. Copy `Nyzro-SDK-vX.Y.Z/{include,cpp,bin,lib}` into:
    `YourProject/Plugins/NyzroVfs/ThirdParty/NyzroSDK/`
 3. Add `"NyzroVfs"` to `PublicDependencyModuleNames` in your game module `.Build.cs` and regenerate project files.
+   *(`Private/NyzroVfsModule.cpp` automatically resolves and loads the platform native library from `ThirdParty/NyzroSDK/bin/` on module startup.)*
 
 ---
 
@@ -48,4 +50,4 @@ void StreamFromNzoPack()
 ## 4. Commercial Licensing & 30-Day Evaluation
 
 * **30-Day Free Local Evaluation:** Zero license key required for local studio evaluation.
-* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([NYEO Digital](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).
+* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([Nyeo](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).

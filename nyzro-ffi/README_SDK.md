@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK (`v0.1.12`)
+# Nyzro Developer & Game Engine SDK
 
 > **Copyright (c) 2026 Nyeo. All Rights Reserved.**  
 > **30-Day Free Local Trial:** Full hardware speed with **no license key required** for 30 days.  
@@ -11,7 +11,7 @@
 
 The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; portable CPU-only `--no-default-features` C-ABI target for Linux/SteamOS, macOS, and Android ARM64) exposes the `nyzro-core` Zero-Disk VFS, Binary Delta-Patching, and Lossless Codec engine over a panic-safe C-ABI with zero external runtime DLL dependencies:
 
-- **Full C-ABI Surface (`63` Exports):** In addition to Zero-Disk VFS and Auto-Updater, `nyzro_sdk` exposes in-memory buffer compression/profiling (`nyzro_compress_buffer`, `nyzro_decompress_buffer`, `nyzro_profile_buffer_json`), VFS prefetching (`nyzro_vfs_prefetch_json`, `nyzro_vfs_prefetch_clear`), live `NyzroJobControl` (pause/cancel/CPU-thread throttling), programmatic `pack` / `unpack` / `verify --repair` / `convert`, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
+- **Full C-ABI Surface (`73` Exports):** In addition to Zero-Disk VFS and Auto-Updater, `nyzro_sdk` exposes `NyzroMountStack` overlay priority stacks (`nyzro_stack_*`), in-memory buffer compression/profiling (`nyzro_compress_buffer`, `nyzro_decompress_buffer`, `nyzro_profile_buffer_json`), VFS prefetching (`nyzro_vfs_prefetch_json`, `nyzro_vfs_prefetch_clear`), live `NyzroJobControl` (pause/cancel/CPU-thread throttling), programmatic `pack` / `unpack` / `verify --repair` / `convert`, optional `nyzro_sdk_set_app_id` license binding, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
 - **Updater Transport Note:** Built-in HTTPS/HTTP downloads use native WinHTTP on Windows and system `curl` on Linux/macOS; on Android, pair `nyzro_updater_check_json` + `nyzro_updater_apply_local_patch` with the BYO-Downloader mode (`OkHttp` / `UnityWebRequest`).
 - **Zero-Disk Game VFS (`NyzroArchiveMount`):** Lock-free positioned I/O (`seek_read` / `read_at`), single-flight solid stream decompression, byte-range streaming (`nyzro_vfs_read_range`, `nyzro_vfs_open_reader`), and O(1) directory listing (`nyzro_vfs_entry_path_at`, `nyzro_vfs_list_dir_json`).
 - **Universal Auto-Updater (`nyzro_updater_*`):** Zero-lock-in auto-update engine supporting **3 modes** out of the box:
@@ -31,16 +31,16 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; portable CPU-only `--no-defau
   - **Go (`go/`):** Portable cgo wrapper (`nyzro.go`, `go.mod`).
   - **Standalone Updater Template (`examples/standalone_updater/`):** Ready-to-customize C++17 & Python updater launcher executables for MEGA / itch.io / self-hosted builds.
 - **Gameplay GPU & Frame-Time Safety:** VFS mounts default to `useGpu = false` (giving games 100% GPU ownership) and expose live thread/throughput limits (`nyzro_vfs_set_budget_ex`, `nyzro_vfs_get_stats`).
-- **`GameVfs` Max-Build / Fast-Seek Profile (`-p game-vfs` / `NYZRO_PROFILE_GAME_VFS = 3`, SDK Default):** Invests heavy build-time compression (`Zstd Level 19` + `Order-1 rANS` / `GpuLzRans` + fast asset transforms in `2 MiB` folder-local solid blocks) so game builds and patches stay minimal, while runtime game streaming remains ultra-fast (`~1+ GB/s` decode, sub-2 ms seek latency, zero `LZMA2`/`PPMd`/`Brotli`). *(Baseline `v0.1.12` benchmark at L10 already beat `LZ4 -9` by **14.9–28.1%** at **0.70–1.01 ms** mount and **1,055–2,603 MiB/s** 8T cached read; L19 pushes build density further without hurting decode speed. For non-streaming offline installers, `-p max` is also available.)*
-- **Serverless Binary Delta Patching (`.nyzd`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` reuse unchanged chunks by SHA-256 directly from `old.nzo` with atomic output and full verification (98.9–99.7% download savings).
+- **`GameVfs` Max-Build / Fast-Seek Presets (`NyzroPackPreset`: `Dev` / `Balanced` / `Release`, SDK Default):** Invests build-time compression (`Release` / `-p game-vfs` `Zstd Level 19`, `Balanced` / `-p game-vfs-balanced` `Zstd L9`, or `Dev` / `-p game-vfs-fast` `Zstd L3`, plus `Order-1 rANS` / `GpuLzRans` and fast asset transforms in `2 MiB` folder-local solid blocks) so dev iterations stay fast and shipping game builds stay minimal, while runtime game streaming remains ultra-fast (`~1+ GB/s` decode, sub-2 ms seek latency, zero `LZMA2`/`PPMd`/`Brotli`). *(Verified in a live Unity 6 3D URP build: `960.55 MiB` uncompressed scene bundles packed to `460.43 MiB` `.nzo` (`-52.07%`), shrinking the full game export by `-37.13%` (`1,184.49 MiB -> 744.73 MiB`) with `16 ms` live in-game mount + bundle load, `0.73 ms` median VFS mount, `1,686.9 MiB/s` cached 8T read, and zero temp files. For non-streaming offline installers, `-p max` is also available.)*
+- **Serverless Binary Delta Patching (`.nyzd`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` use seamless byte-rolling Gear-FastCDC + SHA-256 chunk reuse directly from `old.nzo` with atomic output and full verification (tested on the `960.55 MiB` Unity monolith bundle with a `4 KiB` mutation: **`66.3 KiB`** `.nyzd` patch vs `460.36 MiB` v2 = **`99.99%` download saved**, `5.33 s` diff, `7.52 s` apply).
 - **Offline Ed25519 Commercial Licensing (`NYZLIC-1`):** Zero network calls, zero cloud DRM.
 
 ---
 
-## Bundle Layout (`Nyzro-SDK-v0.1.12`)
+## Bundle Layout (`Nyzro-SDK-vX.Y.Z`)
 
 ```text
-Nyzro-SDK-v0.1.12/
+Nyzro-SDK-vX.Y.Z/
   bin/
     win-x64/nyzro_sdk.dll
     linux-x64/libnyzro_sdk.so
@@ -60,13 +60,13 @@ Nyzro-SDK-v0.1.12/
       Linux/x86_64/libnyzro_sdk.so (+ .meta)
       macOS/libnyzro_sdk.dylib (+ .meta)
       Android/{arm64-v8a,armeabi-v7a}/libnyzro_sdk.so (+ .meta)
-    Runtime/{NyzroSdk.cs, NyzroVfsManager.cs, NyzroAssetBundleLoader.cs, NyzroAutoUpdater.cs, Nyzro.Vfs.Runtime.asmdef}
+    Runtime/{NyzroSdk.cs, NyzroVfsManager.cs, NyzroAssetBundleLoader.cs, NyzroAutoUpdater.cs, Nyzro.Vfs.Runtime.asmdef, link.xml}
     Editor/{NyzroBuildPackerWindow.cs, Nyzro.Vfs.Editor.asmdef}
   godot/
-    README.md, NyzroGodotVfs.cs, nyzro.gdextension, NyzroGodotExtension.hpp, NyzroUpdaterUi.gd, CMakeLists.txt, build_gdextension.ps1, build_gdextension.sh
+    README.md, NyzroGodotVfs.cs, nyzro.gdextension, NyzroGodotExtension.hpp, module_registration.cpp, NyzroUpdaterUi.gd, CMakeLists.txt, build_gdextension.ps1, build_gdextension.sh
   unreal/
     README.md, NyzroVfs.uplugin
-    Source/NyzroVfs/{NyzroVfs.Build.cs, Public/NyzroUnrealVfs.h, Public/NyzroUpdaterSubsystem.h}
+    Source/NyzroVfs/{NyzroVfs.Build.cs, Public/NyzroUnrealVfs.h, Public/NyzroUpdaterSubsystem.h, Private/NyzroVfsModule.cpp}
   renpy/
     README.md, nyzro_renpy.rpy
   gamemaker/
@@ -92,26 +92,28 @@ Nyzro-SDK-v0.1.12/
 
 ## Engine Support & Quick Start
 
-| Engine / Language | Bundle Path | Platform Readiness | Notes |
-|---|---|---|---|
-| **Unity (2021.3+)** | `unity/` | **Prebuilt: Win64, Linux x64, macOS ARM64, Android ARM64/ARMv7** | UPM (`package.json`), IL2CPP-safe, `AssetBundle.LoadFromStreamAsync`, `NyzroAutoUpdater` + signed manifest builder |
-| **Godot 4 (.NET & GDScript)** | `godot/` | **Prebuilt C# bindings across all 5 SDK binaries**; GDExtension template + `build_gdextension.{ps1,sh}` | `NyzroGodotVfs.cs`, `NyzroUpdaterUi.gd`, `NyzroGodotExtension.hpp` — see [`godot/README.md`](./godot/README.md) |
-| **Unreal Engine 5 (5.3+)** | `unreal/` | **Prebuilt Win64/Linux/Mac/Android binaries in `bin/`** + `.Build.cs` rules | `FNyzroArchiveMount` + Blueprint `UNyzroUpdaterSubsystem` — see [`unreal/README.md`](./unreal/README.md) |
-| **Ren'Py** | `renpy/` | **Prebuilt Win64/Linux/macOS/Android shared libs in `bin/`** | Auto `renpy.loader` hook + `screen nyzro_updater` — see [`renpy/README.md`](./renpy/README.md) |
-| **GameMaker (GML)** | `gamemaker/` | Windows/macOS/Linux C extension (`external_define`) | `nyzro_gm_bridge.c` + `nyzro_gml.gml` — see [`gamemaker/README.md`](./gamemaker/README.md) |
-| **Node.js / TS / Electron / RPG Maker MZ** | `nodejs/` | Win64/Linux/macOS via `koffi` or `ffi-napi` | `nyzro_sdk.mjs` + `index.d.ts` + `NyzroRpgMakerPlugin.js` — see [`nodejs/README.md`](./nodejs/README.md) |
-| **LÖVE2D / LuaJIT / Defold** | `lua/` | Zero-compile LuaJIT `ffi.cdef` across Win/Linux/macOS | `nyzro_ffi.lua` — see [`lua/README.md`](./lua/README.md) |
-| **Rust / Bevy / Fyrox** | `rust/` | Safe wrapper crate over `nyzro_sdk` C-ABI (bundle/private repo) | `rust/Cargo.toml` + `rust/src/lib.rs` — see [`rust/README.md`](./rust/README.md) |
-| **Android (Java / Kotlin / libGDX)** | `android/` | Native `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI + `--no-default-features` | `NyzroSdk.kt`, `NyzroSdk.java` — see [`android/README.md`](./android/README.md) |
-| **Go (cgo)** | `go/` | Win64/Linux/macOS via `#cgo` | `nyzro.go` — see [`go/README.md`](./go/README.md) |
-| **C / C++17 / CMake / Custom** | `include/`, `cpp/`, `cmake/` | `find_package(NyzroSDK)` with Win/Linux/macOS/Android resolution | `NyzroGameVfs.hpp`, `NyzroAutoUpdater`, `examples/standalone_updater/` |
-| **C# / .NET** | `csharp/NyzroSdk.cs` | Auto-loads `nyzro_sdk` across Windows/Linux/macOS | VFS + `NyzroUpdater` — see `examples/csharp_unity_stream.cs` |
-| **Python (ML / Pipelines)** | `python/nyzro_sdk.py` | Raw `io.RawIOBase` range streaming + `NyzroSDK.updater_*` | See `examples/python_ml_vfs.py` & `examples/standalone_updater/` |
+| Engine / Language | Bundle Path | Status | Platform Readiness | Notes |
+|---|---|---|---|---|
+| **Unity (2021.3+ / Unity 6)** | `unity/` | **Live-Verified (Win64)** | Win64 verified; Linux x64, Android ARM64/ARMv7, optional macOS ARM64 | UPM (`package.json`), IL2CPP `link.xml`, `AssetBundle.LoadFromStreamAsync`, Editor Bundle + `.nzo` Packer, `NyzroAutoUpdater` |
+| **C / C++17 / CMake / Custom** | `include/`, `cpp/`, `cmake/` | **Live-Verified (Win64)** | `find_package(NyzroSDK)` with Win/Linux/macOS/Android resolution | `NyzroGameVfs.hpp`, `NyzroAutoUpdater`, `examples/standalone_updater/` |
+| **C# / .NET** | `csharp/NyzroSdk.cs` | **Live-Verified (Win64)** | Auto-loads `nyzro_sdk` across Windows/Linux/macOS | VFS + `NyzroUpdater` — see `examples/csharp_unity_stream.cs` |
+| **Python (ML / Pipelines)** | `python/nyzro_sdk.py` | **Live-Verified (Win64)** | Raw `io.RawIOBase` range streaming + `NyzroSDK.updater_*` | See `examples/python_ml_vfs.py` & `examples/standalone_updater/` |
+| **Godot 4 (.NET & GDScript)** | `godot/` | **Preview (Source / CI-Built)** | C# bindings + GDExtension C++ source (`module_registration.cpp`) | `NyzroGodotVfs.cs`, `NyzroUpdaterUi.gd`, `NyzroGodotExtension.hpp` — see [`godot/README.md`](./godot/README.md) |
+| **Unreal Engine 5 (5.3+)** | `unreal/` | **Preview (Source / CI-Built)** | Source plugin + `.Build.cs` + `NyzroVfsModule.cpp` | `FNyzroArchiveMount` + Blueprint `UNyzroUpdaterSubsystem` — see [`unreal/README.md`](./unreal/README.md) |
+| **Ren'Py** | `renpy/` | **Preview (Source / CI-Built)** | Drop-in `.rpy` loader + Python C-ABI wrapper | Auto `renpy.loader` hook + `screen nyzro_updater` — see [`renpy/README.md`](./renpy/README.md) |
+| **GameMaker (GML)** | `gamemaker/` | **Preview (Source / CI-Built)** | Windows/macOS/Linux C extension (`external_define`) | `nyzro_gm_bridge.c` + `nyzro_gml.gml` — see [`gamemaker/README.md`](./gamemaker/README.md) |
+| **Node.js / TS / Electron / RPG Maker MZ** | `nodejs/` | **Preview (Source / CI-Built)** | Win64/Linux/macOS via `koffi` or `ffi-napi` | `nyzro_sdk.mjs` + `index.d.ts` + `NyzroRpgMakerPlugin.js` — see [`nodejs/README.md`](./nodejs/README.md) |
+| **LÖVE2D / LuaJIT / Defold** | `lua/` | **Preview (Source / CI-Built)** | Zero-compile LuaJIT `ffi.cdef` across Win/Linux/macOS | `nyzro_ffi.lua` — see [`lua/README.md`](./lua/README.md) |
+| **Rust / Bevy / Fyrox** | `rust/` | **Preview (Source / CI-Built)** | Safe wrapper crate over `nyzro_sdk` C-ABI (bundle/private repo) | `rust/Cargo.toml` + `rust/src/lib.rs` — see [`rust/README.md`](./rust/README.md) |
+| **Android (Java / Kotlin / libGDX)** | `android/` | **Preview (Source / CI-Built)** | Native `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI + `--no-default-features` | `NyzroSdk.kt`, `NyzroSdk.java` — see [`android/README.md`](./android/README.md) |
+| **Go (cgo)** | `go/` | **Preview (Source / CI-Built)** | Win64/Linux/macOS via `#cgo` | `nyzro.go` — see [`go/README.md`](./go/README.md) |
+
+> Multi-platform native binaries (`linux-x64`, `android-arm64`/`armeabi-v7a`, and optional `macos-arm64`) are bundled in full multi-platform release packages; local Windows developer builds include `win-x64`.
 
 ### 1. Unity UPM Package (`unity/`)
-1. Extract `Nyzro-SDK-v0.1.12.zip`.
-2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> pick `Nyzro-SDK-v0.1.12/unity/package.json`.
-3. Pack assets with **Tools -> Nyzro -> Game VFS Packer & Delta Builder**, attach `NyzroVfsManager`, and stream with `NyzroAssetBundleLoader.LoadBundleAsync(mount, "bundles/level_01.bundle", out stream)`.
+1. Extract `Nyzro-SDK-vX.Y.Z.zip`.
+2. In Unity: **Window -> Package Manager -> `+` -> Add package from disk...** -> pick `Nyzro-SDK-vX.Y.Z/unity/package.json`.
+3. Optionally build uncompressed AssetBundles and pack them with **Tools -> Nyzro -> Game VFS Packer & Delta Builder**, attach `NyzroVfsManager`, and stream with `NyzroAssetBundleLoader.LoadBundleAsync(mount, "bundles/level_01.bundle", out stream)`.
 
 ### 2. Godot 4 / Unreal Engine 5 / Ren'Py
 * **Godot 4:** Copy `csharp/NyzroSdk.cs` + `godot/NyzroGodotVfs.cs` into your C# project (or build the GDExtension via `godot/CMakeLists.txt`). See `godot/README.md`.
@@ -121,7 +123,7 @@ Nyzro-SDK-v0.1.12/
 ### 3. CMake (C / C++17 / Custom Engines)
 
 ```cmake
-list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-v0.1.12/cmake")
+list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/Nyzro-SDK-vX.Y.Z/cmake")
 find_package(NyzroSDK REQUIRED)
 target_link_libraries(my_game PRIVATE Nyzro::SDK)
 ```
@@ -148,9 +150,9 @@ int main() {
 
 ## 30-Day Evaluation & Offline License Activation
 
-1. **Download:** Grab `Nyzro-SDK-v0.1.12.zip` from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/tag/v0.1.12) (or check *"Install Developer SDK"* in `Nyzro-Setup-0.1.12-x64.exe`).
+1. **Download:** Grab the latest `Nyzro-SDK-vX.Y.Z.zip` from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) (or check *"Install Developer SDK"* in `Nyzro-Setup-X.Y.Z-x64.exe`).
 2. **30-Day Trial Without a Key:** Local evaluation runs immediately at full hardware speed with zero cloud telemetry (`stderr` and `OutputDebugStringA` log one evaluation notice; JSON reports emit `"sdk_licensed": false`).
-3. **Commercial Shipping (`info@nyeo.eu`):** Request an offline Ed25519 `NYZLIC-1` license (`Indie` / `Studio` / `Enterprise`). Activate offline via:
+3. **Commercial Shipping (`info@nyeo.eu`):** Request an offline Ed25519 `NYZLIC-1` license (`Indie` / `Studio` / `Enterprise`). Optionally bind `nyzro_sdk_set_app_id("com.studio.game")` before setting the license, and activate offline via:
    - `nyzro_sdk_set_license_key("NYZLIC-1.<payload>.<sig>")`, **or**
    - `NYZRO_SDK_LICENSE_KEY` environment variable, **or**
    - `nyzro_sdk.lic` placed next to `nyzro_sdk.dll` / `libnyzro_sdk.so` / `libnyzro_sdk.dylib`.

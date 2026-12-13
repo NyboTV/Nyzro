@@ -16,6 +16,35 @@ using UnityEngine;
 namespace Nyeo.Nyzro
 {
     /// <summary>
+    /// 3-tier game-packaging compression presets balancing iteration speed vs build size.
+    /// </summary>
+    public enum NyzroPackPreset
+    {
+        /// <summary>Fast local dev iteration (Zstd L3, ~7-8x faster packing, instant boot).</summary>
+        Dev = 0,
+        /// <summary>Balanced CI/nightly preset (Zstd L9, ~4x faster packing, strong density).</summary>
+        Balanced = 1,
+        /// <summary>Maximum shipping release density (GameVfs multi-coder race L19, best size + highest VFS speed).</summary>
+        Release = 2,
+    }
+
+    /// <summary>
+    /// Full options for NyzroVfsHost.PackGameAssets with 3-tier presets and advanced overrides.
+    /// </summary>
+    public sealed class NyzroPackOptions
+    {
+        public NyzroPackPreset Preset = NyzroPackPreset.Release;
+        public int? CompressionLevel = null;
+        public int? SolidBlockMb = null;
+        public bool UseGpu = false;
+        public string VerifyMode = "full";
+        public bool Deterministic = true;
+        public string Password = null;
+        public bool EncryptHeaders = false;
+        public string[] ExcludeGlobs = new[] { "*.meta", "*.nzo" };
+    }
+
+    /// <summary>
     /// Thread-safe multi-archive Zero-Disk VFS host usable both in Unity and standalone .NET tools.
     /// Keeps mounted .nzo archives open for lock-free concurrent streaming without extracting files to disk.
     /// </summary>
@@ -34,6 +63,16 @@ namespace Nyeo.Nyzro
         public static void ConfigureLicense(string licenseKeyOrNull)
         {
             NyzroLicense.SetLicenseKey(licenseKeyOrNull);
+        }
+
+        public static void ConfigureAppId(string appIdOrNull)
+        {
+            NyzroLicense.SetAppId(appIdOrNull);
+        }
+
+        public static NyzroMountStack CreateMountStack()
+        {
+            return new NyzroMountStack();
         }
 
         public NyzroArchiveMount MountArchive(
@@ -181,12 +220,88 @@ namespace Nyeo.Nyzro
             Action<string> onProgress = null
         )
         {
+            return PackGameAssets(
+                sourceDirectoryOrFile,
+                outputNzoPath,
+                new NyzroPackOptions
+                {
+                    Preset = NyzroPackPreset.Release,
+                    UseGpu = useGpu,
+                    VerifyMode = verifyMode ?? "full",
+                    Deterministic = false,
+                },
+                control,
+                onProgress
+            );
+        }
+
+        public static string PackGameAssets(
+            string sourceDirectoryOrFile,
+            string outputNzoPath,
+            NyzroPackOptions options,
+            NyzroJobControl control = null,
+            Action<string> onProgress = null
+        )
+        {
+            NyzroPackOptions opts = options ?? new NyzroPackOptions();
+            string profileName;
+            switch (opts.Preset)
+            {
+                case NyzroPackPreset.Dev:
+                    profileName = "game-vfs-fast";
+                    break;
+                case NyzroPackPreset.Balanced:
+                    profileName = "game-vfs-balanced";
+                    break;
+                default:
+                    profileName = "game-vfs";
+                    break;
+            }
+
             string inputsJson = "[\"" + EscapeJsonString(sourceDirectoryOrFile) + "\"]";
-            string optionsJson =
-                "{\"profile\":\"game-vfs\",\"use_gpu\":" + (useGpu ? "true" : "false") +
-                ",\"verify_mode\":\"" + EscapeJsonString(verifyMode ?? "full") + "\"" +
-                ",\"exclude_globs\":[\"*.meta\",\"*.nzo\"]}";
-            return NyzroArchiver.Pack(inputsJson, outputNzoPath, optionsJson, control, onProgress);
+            var sb = new StringBuilder();
+            sb.Append("{\"profile\":\"").Append(profileName).Append('"');
+            sb.Append(",\"use_gpu\":").Append(opts.UseGpu ? "true" : "false");
+            sb.Append(",\"verify_mode\":\"").Append(EscapeJsonString(string.IsNullOrEmpty(opts.VerifyMode) ? "full" : opts.VerifyMode)).Append('"');
+            sb.Append(",\"deterministic\":").Append(opts.Deterministic ? "true" : "false");
+
+            if (opts.CompressionLevel.HasValue)
+            {
+                int lvl = opts.CompressionLevel.Value;
+                if (lvl < 1) lvl = 1;
+                if (lvl > 22) lvl = 22;
+                sb.Append(",\"compression_level\":").Append(lvl);
+            }
+            if (opts.SolidBlockMb.HasValue && opts.SolidBlockMb.Value > 0)
+            {
+                int mb = opts.SolidBlockMb.Value;
+                if (mb > 2048) mb = 2048;
+                sb.Append(",\"solid_block_mb\":").Append(mb);
+            }
+            if (!string.IsNullOrEmpty(opts.Password))
+            {
+                sb.Append(",\"password\":\"").Append(EscapeJsonString(opts.Password)).Append('"');
+                if (opts.EncryptHeaders)
+                {
+                    sb.Append(",\"encrypt_headers\":true");
+                }
+            }
+
+            string[] globs = (opts.ExcludeGlobs != null && opts.ExcludeGlobs.Length > 0)
+                ? opts.ExcludeGlobs
+                : new[] { "*.meta", "*.nzo" };
+            sb.Append(",\"exclude_globs\":[");
+            bool firstGlob = true;
+            foreach (string g in globs)
+            {
+                if (string.IsNullOrWhiteSpace(g)) continue;
+                if (!firstGlob) sb.Append(',');
+                firstGlob = false;
+                sb.Append('"').Append(EscapeJsonString(g.Trim())).Append('"');
+            }
+            sb.Append("]}");
+
+            return NyzroArchiver.Pack(inputsJson, outputNzoPath, sb.ToString(), control, onProgress);
         }
 
         public static string CreateDeltaPatch(
@@ -282,6 +397,9 @@ namespace Nyeo.Nyzro
         [TextArea(1, 3)]
         public string offlineLicenseKey = "";
 
+        [Tooltip("Optional application identifier validated against app_id-bound NYZLIC-1 license keys.")]
+        public string appId = "";
+
         public bool dontDestroyOnLoad = true;
 
         public static NyzroVfsManager Instance { get; private set; }
@@ -299,6 +417,11 @@ namespace Nyeo.Nyzro
             if (dontDestroyOnLoad)
             {
                 DontDestroyOnLoad(gameObject);
+            }
+
+            if (!string.IsNullOrEmpty(appId))
+            {
+                NyzroVfsHost.ConfigureAppId(appId.Trim());
             }
 
             if (!string.IsNullOrEmpty(offlineLicenseKey))
@@ -360,11 +483,19 @@ namespace Nyeo.Nyzro
                 return defaultArchiveRelativePath;
             }
             string staged = Path.Combine(Application.persistentDataPath, defaultArchiveRelativePath);
+#if UNITY_ANDROID && !UNITY_EDITOR
+            if (IsAndroidStagedCurrent(staged))
+            {
+                return staged;
+            }
+            return string.Empty;
+#else
             if (File.Exists(staged))
             {
                 return staged;
             }
             return Path.Combine(Application.streamingAssetsPath, defaultArchiveRelativePath);
+#endif
         }
 
         private void MountResolvedPath(string fullPath)
@@ -392,10 +523,40 @@ namespace Nyeo.Nyzro
         }
 
 #if UNITY_ANDROID && !UNITY_EDITOR
+        private static string AndroidVersionMarkerPath(string dstPath)
+        {
+            return dstPath + ".appver";
+        }
+
+        private static bool IsAndroidStagedCurrent(string dstPath)
+        {
+            if (!File.Exists(dstPath))
+            {
+                return false;
+            }
+            string marker = AndroidVersionMarkerPath(dstPath);
+            if (!File.Exists(marker))
+            {
+                return false;
+            }
+            try
+            {
+                return string.Equals(
+                    File.ReadAllText(marker).Trim(),
+                    (Application.version ?? string.Empty).Trim(),
+                    StringComparison.Ordinal
+                );
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private System.Collections.IEnumerator StageAndroidStreamingAssetAndMountCoroutine(string relPath)
         {
             string dstPath = Path.Combine(Application.persistentDataPath, relPath);
-            if (!File.Exists(dstPath))
+            if (!IsAndroidStagedCurrent(dstPath))
             {
                 string srcUri = Application.streamingAssetsPath.TrimEnd('/') + "/" + relPath.TrimStart('/');
                 using (var req = UnityEngine.Networking.UnityWebRequest.Get(srcUri))
@@ -427,6 +588,7 @@ namespace Nyeo.Nyzro
                     File.WriteAllBytes(tmp, payload);
                     if (File.Exists(dstPath)) File.Delete(dstPath);
                     File.Move(tmp, dstPath);
+                    File.WriteAllText(AndroidVersionMarkerPath(dstPath), Application.version ?? string.Empty);
                 }
             }
             MountResolvedPath(dstPath);
