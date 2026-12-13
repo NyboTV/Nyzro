@@ -147,7 +147,7 @@ Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads
 | **Consoles (PS5 / Xbox / Switch)** | **Enterprise NDA** | Custom static libraries via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
 
 * **30-Day Free Local Evaluation:** Works immediately out of the box with no key or registration (logs one evaluation notice to `stderr` and `OutputDebugStringA`).
-* **Commercial / Public Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** for offline Ed25519-signed licenses (`Indie` / `Studio` / `Enterprise`). Activate via `NyzroLicense.SetLicenseKey(...)`, `NYZRO_SDK_LICENSE_KEY`, or `nyzro_sdk.lic` next to your binary — **zero cloud DRM, zero telemetry**.
+* **Commercial / Public Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** or open a licensing ticket on our **[Nyeo Discord](https://discord.gg/cNv8P6ecm2)** for offline Ed25519-signed licenses (`Indie` / `Studio` / `Enterprise`). Activate via `NyzroLicense.SetLicenseKey(...)`, `NYZRO_SDK_LICENSE_KEY`, or `nyzro_sdk.lic` next to your binary — **zero cloud DRM, zero telemetry**.
 * Full terms: [`LICENSE_SDK_COMMERCIAL.md`](../LICENSE_SDK_COMMERCIAL.md) · [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md).
 
 ---

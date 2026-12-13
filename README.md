@@ -13,6 +13,9 @@
   <img src="https://img.shields.io/badge/Game%20VFS-Unity%20%7C%20Godot%204%20%7C%20UE5%20%7C%20Ren'Py-06b6d4?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
   <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2098.9%E2%80%9399.99%25%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-Multi--Platform%20SDK-0f172a?style=for-the-badge" alt="Multi-Platform SDK">
+  <a href="https://discord.gg/cNv8P6ecm2">
+    <img src="https://img.shields.io/badge/Discord-Nyeo%20Community%20%26%20Licensing-5865F2?style=for-the-badge" alt="Nyeo Discord">
+  </a>
   <a href="LICENSE.md">
     <img src="https://img.shields.io/badge/license-Free%20Forever%20Personal%20%2F%20Commercial%20Only-475569?style=for-the-badge" alt="Free Forever Personal / Commercial License Only">
   </a>
@@ -133,11 +136,11 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 * **Desktop App & CLI (`NyzroStudio.exe`, `nyzro.exe`):** **100% free forever for personal, non-commercial use** under [LICENSE.md](LICENSE.md) — **zero nag screens, zero trial popups, zero expiration, and no license key required**. Commercial/business users, freelancers, and servers receive a 30-day evaluation before requiring a paid NYEO Business License via [`info@nyeo.eu`](mailto:info@nyeo.eu).
 * **Game VFS & Delta SDK (`Nyzro-SDK` `.nzo` / `.zip`):**
   1. **30-Day Free Local Evaluation:** Works out of the box with no key or registration (`stderr` logs one local evaluation notice).
-  2. **Commercial Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** ([Nyeo](https://nyeo.eu)) for `Indie` / `Studio` / `Enterprise` offline Ed25519 license keys — **zero cloud DRM, zero phone-home telemetry**.
+  2. **Commercial Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** ([Nyeo](https://nyeo.eu)) or open a ticket on our **[Nyeo Discord](https://discord.gg/cNv8P6ecm2)** for `Indie` / `Studio` / `Enterprise` offline Ed25519 license keys — **zero cloud DRM, zero phone-home telemetry**.
 * See [LICENSE_SDK_COMMERCIAL.md](LICENSE_SDK_COMMERCIAL.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
 <p align="center">
-  © 2026 <strong>Nyeo</strong> · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a>
+  © 2026 <strong>Nyeo</strong> · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a> · <a href="https://discord.gg/cNv8P6ecm2">Discord</a>
 </p>
