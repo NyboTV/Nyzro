@@ -86,15 +86,15 @@
     <rect x="190" y="446" width="91.2" height="14" rx="3" fill="#22C55E"/>
     <text x="289" y="457" fill="#F8FAFC">15.72% (32.75 MiB · pack 25.79s · 173.6 MiB/s)</text>
 
-    <!-- 18.70% * 5.8 = 108.5 -->
-    <text x="180" y="478" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
-    <rect x="190" y="466" width="108.5" height="14" rx="3" fill="#64748B"/>
-    <text x="306" y="477" fill="#CBD5E1">18.70% (38.97 MiB · pack 6.07s · 345.8 MiB/s)</text>
+    <!-- 18.13% * 5.8 = 105.2 -->
+    <text x="180" y="478" text-anchor="end" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
+    <rect x="190" y="466" width="105.2" height="14" rx="3" fill="#06B6D4"/>
+    <text x="303" y="477" fill="#F8FAFC">18.13% (37.78 MiB · pack 10.20s · 417.9 MiB/s)</text>
 
-    <!-- 20.92% * 5.8 = 121.3 -->
-    <text x="180" y="498" text-anchor="end" fill="#22D3EE" font-weight="700">nyzro game-vfs</text>
-    <rect x="190" y="486" width="121.3" height="14" rx="3" fill="#06B6D4"/>
-    <text x="319" y="497" fill="#F8FAFC">20.92% (43.60 MiB · pack 2.80s · 344.4 MiB/s)</text>
+    <!-- 18.70% * 5.8 = 108.5 -->
+    <text x="180" y="498" text-anchor="end" fill="#94A3B8">WinRAR -m5 -s</text>
+    <rect x="190" y="486" width="108.5" height="14" rx="3" fill="#64748B"/>
+    <text x="306" y="497" fill="#CBD5E1">18.70% (38.97 MiB · pack 6.07s · 345.8 MiB/s)</text>
 
     <text x="28" y="532" fill="#94A3B8" font-size="10.5">All Nyzro Game Files (FS25) profiles sweep both 7-Zip -mx9 (max/optimal size &amp; speed) and WinRAR -m5 -s (game-vfs/fast throughput).</text>
   </g>

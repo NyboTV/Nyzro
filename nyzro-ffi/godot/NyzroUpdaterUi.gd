@@ -1,5 +1,5 @@
 # Nyzro Godot 4 GDScript In-Game Auto-Updater UI Helper
-# Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+# Copyright (c) 2026 Nyeo. All Rights Reserved.
 # Attach to any Control holding optional ProgressBar / Label / Button children,
 # and point `vfs_node_path` to your Autoload NyzroVfs node (C# or GDExtension).
 extends Control

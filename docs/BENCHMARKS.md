@@ -1,6 +1,6 @@
-# Verified Benchmarks & Methodology (`v0.1.12`)
+# Verified Benchmarks & Methodology
 
-> Reproducible side-by-side compression, decompression, Zero-Disk Game-VFS, and `.nyzd` binary delta benchmarks for **Nyzro**.
+> Reproducible side-by-side compression, decompression, Zero-Disk Game-VFS, live Unity 6 3D full-game builds, and `.nyzd` binary delta benchmarks for **Nyzro**.
 
 ---
 
@@ -18,7 +18,7 @@
 
 ## 2. Standard & Game-Asset Corpora (All 4 Datasets)
 
-### 2.1 Game Files (Textures & 3D Assets) — *Farming Simulator 25* `.dds`/`.shapes`/`.i3d`/`.xml` (`horsch`, `260.81 MiB` / `273,475,291 B`, 173 files, `v0.1.12`)
+### 2.1 Game Files (Textures & 3D Assets) — *Farming Simulator 25* `.dds`/`.shapes`/`.i3d`/`.xml` (`horsch`, `260.81 MiB` / `273,475,291 B`, 173 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -32,7 +32,7 @@
 | `WinRAR 7.23 -m5 -s` | 3 | 158.69 MiB | 60.85% | 6.96 s `[6.82..7.04]` | 0.79 s | 331.4 MiB/s | — |
 | `WinRAR 7.23 -m3` | 3 | 158.72 MiB | 60.86% | 3.59 s `[3.52..3.74]` | 0.65 s | 401.5 MiB/s | — |
 
-### 2.2 Mixed Files: Docs, Code & Binaries — Silesia (`202.12 MiB` / `211,938,580 B`, 12 files, `v0.1.12`)
+### 2.2 Mixed Files: Docs, Code & Binaries — Silesia (`202.12 MiB` / `211,938,580 B`, 12 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -61,11 +61,11 @@
 | `7-Zip 26.01 -mx5` | 3 | 34.89 MiB | 16.74% | 35.45 s `[35.35..35.80]` | 1.19 s | 174.8 MiB/s | — |
 | `Zstd 1.6.0 --ultra -22` *(size ref)* | ref | 37.83 MiB | 18.15% | — | — | — | — |
 | `Zstd 1.6.0 -19` *(size ref)* | ref | 38.68 MiB | 18.56% | — | — | — | — |
-| `WinRAR 7.23 -m5 -s` | 3 | 38.97 MiB | 18.70% | 6.07 s `[6.05..6.17]` | 0.60 s | **345.8 MiB/s** | — |
+| `WinRAR 7.23 -m5 -s` | 3 | 38.97 MiB | 18.70% | 6.07 s `[6.05..6.17]` | 0.60 s | 345.8 MiB/s | — |
 | `WinRAR 7.23 -m3` | 3 | 39.47 MiB | 18.94% | 3.24 s `[3.22..3.29]` | 0.61 s | 341.0 MiB/s | — |
 | **`nyzro fast` (full verify)** | 3 | 42.58 MiB | 20.44% | **2.34 s** `[2.34..2.43]` | 0.67 s | 311.1 MiB/s | 386.7 MiB/s |
 | `nyzro fast --verify skip` | 3 | 42.58 MiB | 20.44% | **2.15 s** `[2.10..2.17]` | 0.68 s | 308.6 MiB/s | 379.1 MiB/s |
-| **`nyzro game-vfs`** | 3 | 43.60 MiB | 20.92% | 2.80 s `[2.78..2.86]` | 0.61 s | 344.4 MiB/s | **416.6 MiB/s** |
+| **`nyzro game-vfs` (Zstd-L19)** | 3 | **37.78 MiB** | **18.13%** | 10.20 s | **0.50 s** | **417.9 MiB/s** | **513.6 MiB/s** |
 | `Zstd 1.6.0 -3` *(size ref)* | ref | 49.90 MiB | 23.95% | — | — | — | — |
 | `LZ4 1.11.1 -9` *(size ref)* | ref | 60.62 MiB | 29.09% | — | — | — | — |
 | `LZ4 1.11.1 -1` *(size ref)* | ref | 76.00 MiB | 36.48% | — | — | — | — |
@@ -88,37 +88,52 @@
 
 ## 3. Zero-Disk Game-VFS & Mutated Binary Delta (`.nyzd`) Benchmarks
 
-### 3.1 Game-VFS Streaming Throughput (`256 MiB` LRU Cache, 8 Reader Threads)
+### 3.1 Live Unity 6 3D URP Full-Game Build (Standard Export vs. Nyzro `GAME_VFS` SDK)
 
-| Workload | Raw Asset Input | Game-VFS `.nzo` Size | vs `LZ4` (Deterministic Size Ref) | Mount Time | Cold Decode (1 Thread) | Cached Read (8T, SHA-256 on 1st Read) |
-|---|---:|---:|---:|---:|---:|---:|
+Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`TerminalScene` + 3 full 3D worlds `OasisScene`, `GardenScene`, `CockpitScene` exported via `Tools -> Nyzro -> Game VFS Packer` using uncompressed `AssetBundle` streaming and `NyzroVfsHost` + `NyzroAssetBundleLoader`):
+
+| Metric | Standard Unity Export | Nyzro `GAME_VFS` Export | Gain |
+|---|---:|---:|---|
+| **Full Playable Build Folder** | `1,184.49 MiB` (`195` files) | **`744.73 MiB`** (`187` files) | **`-439.76 MiB` (`-37.13%`)** |
+| **3D World Assets (`world_scenes.bundle`)** | `960.55 MiB` uncompressed (`1,007,207,648 B`) | **`460.43 MiB`** (`game_scenes.nzo`, `30.14 MiB` dedup) | **`-52.07%`** (`34.34 s`, `Full-Verify` pass) |
+| **Live In-Game Player Mount + Bundle Load** | — | **`16 ms`** end-to-end (`2.50 MiB` initial read) | **0 temp files on SSD** |
+| **Verified Runtime Streaming** | Standard disk load | All 3 3D scenes (`Garden`, `Oasis`, `Cockpit`) streamed live | **0 errors / clean Player.log** |
+
+### 3.2 Game-VFS Streaming Throughput (`256 MiB` LRU Cache, 8 Reader Threads)
+
+| Workload | Raw Asset Input | Game-VFS `.nzo` Size | vs Competitors / Notes | Mount Time | Cold Decode (1 Thread) | Cached Read (8T, SHA-256 on 1st Read) |
+|---|---:|---:|---|---:|---:|---:|
+| **Unity 6 3D URP Full Game (`world_scenes.bundle`)** | 960.55 MiB | **460.43 MiB** (47.93%) | `-52.07%` incl. `30.14 MiB` cross-asset dedup | **0.73 ms** | **519.3 MiB/s** | **1,686.9 MiB/s** *(128 MiB hot set)* |
 | **Unity Build Slice (*FOUNDRY*, 121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | See footnote¹ | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
-| **Game Files (`FS25 horsch`, 173 files, `v0.1.12`)** | 260.81 MiB | **156.45 MiB** (59.99%) | Faster pack & smaller than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
-| **Mixed Files (Silesia, 12 files, `v0.1.12`)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
-| **Native Linker Binary (`rust-lld.exe`)** | 208.37 MiB | **43.60 MiB** (20.92%) | **-28.1%** vs `LZ4 -9` · **-42.6%** vs `LZ4 -1` | **0.70 ms** | **318.3 MiB/s** | **1,055.8 MiB/s** |
+| **Game Files (`FS25 horsch`, 173 files)** | 260.81 MiB | **156.45 MiB** (59.99%) | Faster pack & smaller than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
+| **Mixed Files (Silesia, 12 files)** | 202.12 MiB | **54.71 MiB** (27.07%) | **-26.5%** vs `LZ4 -9` · **-42.8%** vs `LZ4 -1` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
+| **Native Linker Binary (`rust-lld.exe`, L19)** | 208.37 MiB | **37.78 MiB** (18.13%) | Smaller than `WinRAR -m5 -s` & `Zstd -22` | **0.40 ms** | **373.0 MiB/s** | **1,547.3 MiB/s** |
 
 ¹ *`LZ4 1.11.1` size references on `FOUNDRY` were captured on the earlier 117-file (`159.11 MiB`) slice before adding 4 native `Plugins/x86_64` DLLs (`nyzro game-vfs` `22.99%` / `36.57 MiB` vs `LZ4 -9` `27.43%` / `43.64 MiB` and `LZ4 -1` `32.96%` / `52.45 MiB`).*
 
-### 3.2 Realistic In-Place Mutated & Real-Game `.nyzd` Delta Patches
+### 3.3 Realistic Monolith & Multi-File `.nyzd` Delta Patches
 
 | Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff Time | Apply Time |
 |---|---:|---:|---:|---:|---:|---:|
+| **Unity 6 3D Monolith (`world_scenes.bundle`)** *(4 KiB mid-bundle mutation, single monolith)* | 960.55 MiB | 460.36 MiB | **66.3 KiB** (`0.014%`) | **99.99%** | 5.33 s | 7.52 s |
 | **Unity Slice (*FOUNDRY*, 121 files)** *(4 KiB DLL mutation + JSON + 64 KiB `.assets`)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
 | **DirectX Game Assets (*FS25*, 77 files)** *(updated `.xml` + 32 KiB `.dds` mutation)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
-| **Godot Indie Asset Pack (`Diminishment` runtime, 3.25 GiB)** *(+10 MiB asset update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
+| **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB asset update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
 
 ---
 
-## 4. Global Engine Tuning on Large Real Datasets (`v0.1.12`)
+## 4. Large Real-World Workloads & Optical Disc Images
 
-Compared directly on the reference workstation before vs. after the engine optimization pass (`Smart-Gate-6%` in `optimal`, `Zstd-L6 + LDM` in `fast`, overlapped large-stream writer, `min_grant = 2` worker scheduling, `preserve_metadata: false` default in Studio QuickActions):
+Concurrent head-to-head comparison on **1.20 GiB Optical Disc Image (`DreamWorks.ciso`, `1,228.03 MiB` / `1,287,684,672 B`, 1-run concurrent with `WinRAR 7.23`)**:
 
-| Dataset | Profile | Before | After | Output Size | Gain |
-|---|---|---|---|---|---|
-| **ISO/Disc Image (`DreamWorks.ciso`, 1,228 MiB)** | `fast` | 7.50 s | **4.92 s** | 972.96 MiB | **-34.4% pack time** |
-| **ISO/Disc Image (`DreamWorks.ciso`, 1,228 MiB)** | `optimal` | 35.68 s | **21.25 s** | 903.82 MiB | **-40.4% pack time** (unpack `4.99s -> 4.25s`) |
-| **21,032-File Folder (`Fs25_ModManager`, 1,433 MiB)** | `fast` *(warm)* | 8.39 s | **7.75 s** | — | Unpack `22.99s -> 20.88s` |
-| **21,032-File Folder (`Fs25_ModManager`, 1,433 MiB)** | `optimal` | 46.05 s | **41.73 s** | 612.56 MiB | Unpack `25.01s -> 20.19s` |
+| Tool / Profile | Runs | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed | Verify-on-Read |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| **`nyzro optimal`** | 1 | **901.98 MiB** | **73.45%** | **23.06 s** | 4.44 s | 276.8 MiB/s | 312.7 MiB/s |
+| `WinRAR 7.23 -m5 -s` | 1 | 920.27 MiB | 74.94% | 33.84 s | 3.10 s | 396.6 MiB/s | — |
+| `WinRAR 7.23 -m3` | 1 | 920.57 MiB | 74.96% | 28.66 s | 2.91 s | **421.3 MiB/s** | — |
+| **`nyzro fast` (full verify)** | 1 | 944.75 MiB | 76.93% | **4.49 s** *(6.4x vs -m3)* | 3.00 s | **409.0 MiB/s** | 380.3 MiB/s |
+
+Previously measured multi-thousand-file tuning gain on the same workstation (`Fs25_ModManager`, `21,032` files, `1,433 MiB`): `nyzro fast` (warm) `7.75 s` pack / `20.88 s` unpack; `nyzro optimal` `41.73 s` pack (`612.56 MiB`) / `20.19 s` unpack.
 
 ---
 

@@ -11,7 +11,7 @@
     <img src="https://img.shields.io/github/v/release/NyboTV/Nyzro?style=for-the-badge&color=2563eb" alt="Latest Release">
   </a>
   <img src="https://img.shields.io/badge/Game%20VFS-Unity%20%7C%20Godot%204%20%7C%20UE5%20%7C%20Ren'Py-06b6d4?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
-  <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2098.9%E2%80%9399.7%25%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
+  <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2098.9%E2%80%9399.99%25%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
   <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-Multi--Platform%20SDK-0f172a?style=for-the-badge" alt="Multi-Platform SDK">
   <a href="LICENSE.md">
     <img src="https://img.shields.io/badge/license-Free%20Forever%20Personal%20%2F%20Commercial%20Only-475569?style=for-the-badge" alt="Free Forever Personal / Commercial License Only">
@@ -39,11 +39,12 @@
 **Nyzro** combines two pure-Rust products built for speed, integrity, and real-world game/archive workloads:
 
 1. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — A clean, native pure-Rust (`egui` / `eframe`) `.nzo` archiver & built-in file explorer in **12 languages** (Dark/Light/Auto theme, Simple & Expert mode); opens and converts `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar*`, `.gz`, `.zst`, `.xz`, `.bz2`, and `.nzo`; calibrates automatically to your PC hardware; verifies writes with **SHA-256**, supports **AES-256-GCM + Argon2id** encryption (with optional encrypted filenames), **Reed-Solomon auto-repair** (`3%` default in Studio GUI, `0–50%` configurable in Studio & CLI), multi-volume `.nzo.001` splitting, optional Media Shrink (`--media-optimize`), and serverless `.nyzd` delta patching (`diff`/`patch`) — **100% free forever for personal use** (zero nag screens, zero trial popups, no license keys).
-2. **Zero-Disk Game VFS & `.nyzd` Delta Patch SDK (`nyzro_sdk.dll`)** — Mount compressed `.nzo` asset bundles in **< 1 ms (`0.70–1.01 ms`)** directly into memory without extracting temp folders, stream cached reads at **1,055–2,600+ MiB/s**, and let players update giant `3+ GiB` builds with tiny **`.nyzd` binary delta patches (`98.9–99.7%` smaller downloads)** hosted on MEGA, itch.io, Patreon, Gofile, or GitHub Releases — **no patch server needed**.
+2. **Zero-Disk Game VFS & `.nyzd` Delta Patch SDK (`nyzro_sdk.dll`)** — Mount compressed `.nzo` asset bundles in **< 1 ms (`0.40–1.12 ms`)** directly into memory without extracting temp folders (**`16 ms`** end-to-end in a live Unity 6 3D URP build, shrinking `1,184.49 MiB -> 744.73 MiB` / **`-37.13%`**), stream cached reads at **1,055–2,600+ MiB/s**, and update even **`960+ MiB` monolithic `.bundle` builds** or giant `3+ GiB` packages with tiny **`.nyzd` binary delta patches (`66.3 KiB`–`11 MiB`, `98.9–99.99%` smaller downloads)** hosted on MEGA, itch.io, Patreon, Gofile, or GitHub Releases — **no patch server needed**.
 
 > **Benchmark Snapshot (`i7-13700F` + `RTX 4060`):**
+> * **Live Unity 6 3D URP Full Game (`1,184.49 MiB` Baseline):** Slim Nyzro build drops total folder size to **`744.73 MiB` (`-37.13%`)**; `960.55 MiB` of 3D scenes compress to **`460.43 MiB` (`-52.07%`)** and mount live zero-disk in **`16 ms`** (`0.73 ms` SDK mount / `1,686.9 MiB/s` cached), while a `4 KiB` mid-bundle update builds a **`66.3 KiB` `.nyzd` patch (`99.99%` saved)** in **`5.33 s`**.
 > * **Game Files (*FS25* Textures & 3D, 260.81 MiB, 173 files):** Every Nyzro profile beats `WinRAR 7.23 -m5 -s` (`158.69 MiB` / `6.96s` / `331 MiB/s` unpack) and `7-Zip 26.01 -mx9` (`151.79 MiB` / `34.69s` / `129 MiB/s`) — `nyzro fast` finishes in **1.59 s** (`919 MiB/s` unpack), and `nyzro optimal` hits **149.97 MiB** in **10.86 s** (`3.19x` faster pack & `2.89x` faster unpack than `7-Zip -mx9`).
-> * **Mixed Files (Docs, Code & Binaries — *Silesia*, 202.12 MiB):** `nyzro max` beats `7-Zip -mx9` (**42.18 vs 46.43 MiB**), `nyzro optimal` finishes **3.29x faster** than `7-Zip -mx9` (`13.22 vs 43.48s`), and `nyzro fast` is **2.25x faster to pack (`1.18 vs 2.66s`)** and **1.68x faster to unpack (`706.9 vs 419.7 MiB/s`)** than `WinRAR -m3` *(while WinRAR `-m3` packs smaller at `51.71 vs 56.83 MiB`)*. → **[Full Benchmark Tables & Reproduce Script](docs/BENCHMARKS.md)**
+> * **Mixed Files (Docs, Code & Binaries — *Silesia*, 202.12 MiB) & Disc Images (`1,228 MiB .ciso`):** `nyzro max` beats `7-Zip -mx9` (**42.18 vs 46.43 MiB**); `nyzro optimal` finishes *Silesia* **3.29x faster** than `7-Zip -mx9` (`13.22 vs 43.48s`) and beats `WinRAR 7.23 -m5 -s` on `.ciso` in both size (**901.98 vs 920.27 MiB**) and speed (**23.06 vs 33.84 s**), while `nyzro fast` packs `.ciso` **6.4x faster** than `WinRAR -m3` (`4.49 vs 28.66 s`). → **[Full Benchmark Tables & Reproduce Script](docs/BENCHMARKS.md)**
 
 ---
 
@@ -92,7 +93,7 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 |---|---|---|
 | Standard Auto-Updater | Whole changed files *(3+ GB if one bundle changes)* | Custom file/manifest server required |
 | Steam (SteamPipe) | Changed binary chunks only | Locked to Steam (client, rules, 30% cut) |
-| **Nyzro `.nyzd` Delta** | **Changed chunks only (`405 KiB`–`11 MiB` vs `123 MiB`–`3.25 GiB`)** | **Zero patch server needed — host on MEGA, itch.io, Patreon, GitHub** |
+| **Nyzro `.nyzd` Delta** | **Changed chunks only (`66.3 KiB`–`11 MiB` vs `123 MiB`–`3.25 GiB`)** | **Zero patch server needed — host on MEGA, itch.io, Patreon, GitHub** |
 
 ### Built-In Engine, Language & Auto-Updater Integrations
 
@@ -100,7 +101,7 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 * **Unity (Turnkey UPM):** `com.nyeo.nyzro.vfs` package with pre-bundled native binaries, `NyzroVfsManager`, `AssetBundle.LoadFromStreamAsync`, `NyzroAutoUpdater`, and Editor packer/signed manifest builder (`Tools -> Nyzro`).
 * **Godot 4 & Unreal Engine 5:** Godot `NyzroGodotVfs.cs` node + C++ GDExtension + `NyzroUpdaterUi.gd`; UE5 `NyzroVfs.uplugin`, `FNyzroArchiveMount`, and Blueprint `UNyzroUpdaterSubsystem`.
 * **Ren'Py, GameMaker, Node.js / RPG Maker MZ & LÖVE2D / LuaJIT:** `nyzro_renpy.rpy` (automatic `renpy.loader` hook + `screen nyzro_updater`), GameMaker GML bridge, Node.js/TypeScript/Electron wrapper + `NyzroRpgMakerPlugin.js`, and zero-compile LuaJIT FFI.
-* **C / C++17, C#/.NET, Python, Android JNI, Rust & Go:** `63`-export panic-safe C-ABI (`nyzro_sdk.h`, incl. in-memory buffer compression/profiling, VFS prefetching, live pause/cancel job control, and programmatic pack/unpack/verify/convert), CMake package, Android `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI (`NyzroSdk.kt`/`.java`), Go `cgo`, Safe Rust wrapper, and Standalone Updater templates (`useGpu = false` default on VFS mounts + dynamic FPS throttling). *(Note: The new Universal Auto-Updater and Android JNI C-ABI symbols ship in prebuilt release binaries starting with the next binary release build; on Android use the BYO-Downloader mode.)* → **[SDK Guide](docs/SDK_AND_VFS.md)**
+* **C / C++17, C#/.NET, Python, Android JNI, Rust & Go:** `63`-export panic-safe C-ABI (`nyzro_sdk.h`, incl. in-memory buffer compression/profiling, VFS prefetching, live pause/cancel job control, and programmatic pack/unpack/verify/convert), CMake package, Android `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI (`NyzroSdk.kt`/`.java`), Go `cgo`, Safe Rust wrapper, and Standalone Updater templates (`useGpu = false` default on VFS mounts + dynamic FPS throttling). `GameVfs` (SDK default) deliberately uses high build-time compression (`Zstd L19` + fast asset transforms in `2 MiB` seekable blocks) so builds stay tiny while in-game reads remain at ~1+ GB/s. *(Note: The new Universal Auto-Updater and Android JNI C-ABI symbols ship in prebuilt release binaries starting with the next binary release build; on Android use the BYO-Downloader mode.)* → **[SDK Guide](docs/SDK_AND_VFS.md)**
 
 <p align="center">
   <img src="docs/charts/game_vfs_and_ram_scaling.svg" alt="Nyzro Zero-Disk Game VFS Mount Latency, Throughput & Realistic Mutated Delta Patching" width="880">
@@ -133,5 +134,5 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 ---
 
 <p align="center">
-  © 2026 <strong>NYEO Digital</strong> · Nico Eichhorn · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a>
+  © 2026 <strong>Nyeo</strong> · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a>
 </p>

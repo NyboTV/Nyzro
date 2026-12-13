@@ -62,22 +62,23 @@ sdk.apply_delta_patch("build_v1.nzo", "update_v1_to_v2.nyzd", "build_v2_out.nzo"
 
 ---
 
-## 4. Verified Realistic Mutated Benchmarks (`v0.1.12`)
+## 4. Verified Realistic Monolith & Multi-File Benchmarks
 
-These measurements test real mutated builds (edited DLL bytes, JSON metadata, and internal texture payloads) rather than trivial single-file appends, verified 100% bit-exact across every restored file:
+These measurements test real mutated builds (single `960.55 MiB` monolith bundle mutations, edited DLL bytes, JSON metadata, and internal texture payloads) rather than trivial single-file appends, verified 100% bit-exact across every restored file:
 
 | Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff Time | Apply Time |
 |---|---:|---:|---:|---:|---:|---:|
+| **Unity 6 3D Monolith (`world_scenes.bundle`)** *(4 KiB mid-bundle mutation, single monolith)* | 960.55 MiB | 460.36 MiB | **66.3 KiB** (`0.014%`) | **99.99%** | 5.33 s | 7.52 s |
 | **Unity Slice (*FOUNDRY*, 121 files)** *(4 KiB mutated in DLLs + JSON + 64 KiB in `.assets`)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
 | **DirectX Game Assets (*FS25*, 77 files)** *(updated `.xml` manifest + 32 KiB in `.dds` body)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
-| **Godot Indie Asset Pack (`Diminishment` runtime, 3.25 GiB)** *(+10 MiB update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
+| **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
 
 ---
 
 ## 5. Honest Scope & Practical Notes
 
 * **Base version matching:** A delta patch targets a specific base build (e.g. `v0.8 -> v0.9`). Players on `v0.8` apply the small `.nyzd` patch; users skipping several releases either download the latest full build or a cumulative `.nyzd` patch from an earlier milestone.
-* **Archive format scope (`v0.1.12`):** `nyzro diff` and `nyzro patch` operate on `.nzo` (and legacy `.nyz`/`.vtx`) archives. Raw external container diffing (`.pck`/`.pak` without `.nzo`) is not part of `v0.1.12`.
+* **Archive format scope:** `nyzro diff` and `nyzro patch` operate on `.nzo` (and legacy `.nyz`/`.vtx`) archives (raw external `.pck`/`.pak` without `.nzo` are not diffed directly).
 * **Already-compressed media note:** Unchanged `.mp4`, `.m4a`, `.png`, or `.jpg` entries inside an archive are reused 100% by hash during `nyzro diff` (adding **0 bytes** for untouched videos/media in updates). Newly added videos naturally still contribute their own compressed size to the patch.
 
 ---

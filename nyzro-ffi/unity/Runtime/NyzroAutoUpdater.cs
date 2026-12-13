@@ -1,6 +1,6 @@
 /*
  * Nyzro Unity Auto-Updater Component (Zero-Disk Game VFS & Delta Patch SDK)
- * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Copyright (c) 2026 Nyeo. All Rights Reserved.
  * Contact & Commercial Licensing: info@nyeo.eu
  */
 

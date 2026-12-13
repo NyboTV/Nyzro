@@ -1,5 +1,5 @@
 -- Nyzro LuaJIT / LÖVE2D Zero-Compile FFI Binding
--- Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+-- Copyright (c) 2026 Nyeo. All Rights Reserved.
 
 local ffi = require("ffi")
 

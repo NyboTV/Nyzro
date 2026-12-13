@@ -1,6 +1,6 @@
 # Nyzro Developer & Game Engine SDK (`v0.1.12`)
 
-> **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**  
+> **Copyright (c) 2026 Nyeo. All Rights Reserved.**  
 > **30-Day Free Local Trial:** Full hardware speed with **no license key required** for 30 days.  
 > **Commercial Licensing (`Indie` / `Studio` / `Enterprise`):** `info@nyeo.eu` · <https://nyeo.eu>  
 > **License Terms:** See [`LICENSE_SDK_COMMERCIAL.md`](../LICENSE_SDK_COMMERCIAL.md).
@@ -31,7 +31,7 @@ The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; portable CPU-only `--no-defau
   - **Go (`go/`):** Portable cgo wrapper (`nyzro.go`, `go.mod`).
   - **Standalone Updater Template (`examples/standalone_updater/`):** Ready-to-customize C++17 & Python updater launcher executables for MEGA / itch.io / self-hosted builds.
 - **Gameplay GPU & Frame-Time Safety:** VFS mounts default to `useGpu = false` (giving games 100% GPU ownership) and expose live thread/throughput limits (`nyzro_vfs_set_budget_ex`, `nyzro_vfs_get_stats`).
-- **`GameVfs` Fast-Seek Profile (`-p game-vfs` / `NYZRO_PROFILE_GAME_VFS = 3`):** `2 MiB` micro-solid blocks with folder locality and fast-decode `Zstd` / `Order-1 rANS` — **14.9–28.1% smaller than `LZ4 -9`** with **0.70–1.01 ms** mount latency and **1,055–2,603 MiB/s** cached 8-thread reads.
+- **`GameVfs` Max-Build / Fast-Seek Profile (`-p game-vfs` / `NYZRO_PROFILE_GAME_VFS = 3`, SDK Default):** Invests heavy build-time compression (`Zstd Level 19` + `Order-1 rANS` / `GpuLzRans` + fast asset transforms in `2 MiB` folder-local solid blocks) so game builds and patches stay minimal, while runtime game streaming remains ultra-fast (`~1+ GB/s` decode, sub-2 ms seek latency, zero `LZMA2`/`PPMd`/`Brotli`). *(Baseline `v0.1.12` benchmark at L10 already beat `LZ4 -9` by **14.9–28.1%** at **0.70–1.01 ms** mount and **1,055–2,603 MiB/s** 8T cached read; L19 pushes build density further without hurting decode speed. For non-streaming offline installers, `-p max` is also available.)*
 - **Serverless Binary Delta Patching (`.nyzd`):** `nyzro_create_delta_patch` and `nyzro_apply_delta_patch` reuse unchanged chunks by SHA-256 directly from `old.nzo` with atomic output and full verification (98.9–99.7% download savings).
 - **Offline Ed25519 Commercial Licensing (`NYZLIC-1`):** Zero network calls, zero cloud DRM.
 

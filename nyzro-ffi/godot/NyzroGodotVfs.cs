@@ -1,6 +1,6 @@
 /*
  * Nyzro Zero-Disk VFS & Serverless .nyzd Delta Patcher for Godot 4 (.NET / C#)
- * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Copyright (c) 2026 Nyeo. All Rights Reserved.
  * Contact & Commercial Licensing: info@nyeo.eu
  */
 

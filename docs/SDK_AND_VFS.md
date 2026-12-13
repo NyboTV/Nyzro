@@ -113,7 +113,7 @@ Beyond VFS mounting and the 3-mode Auto-Updater, `nyzro_sdk` exposes the full ar
 
 ## 4. Runtime Safety, FPS Throttling & Mobile CPU-Only Builds
 
-* **`GameVfs` Fast-Seek Profile (`-p game-vfs`):** Packs into `2 MiB` folder-local solid blocks using fast-decode `Zstd` or `Order-1 rANS` (**never** slow decoders like LZMA2 on runtime VFS mounts).
+* **`GameVfs` Max-Build / Fast-Seek Profile (`-p game-vfs`):** Recommended SDK default (`NYZRO_PROFILE_GAME_VFS = 3`). Packs into `2 MiB` folder-local solid blocks using **maximum build-time `Zstd Level 19`**, `Order-1 rANS` / `GpuLzRans`, and fast asset transforms (`Vdds`/`KTX2`, `Vmesh` `STL`/`GLB`, `Vexe`, `Vwav`) for minimal download size (**deliberately investing build time at compile/pack step**), while keeping runtime game streaming at **~1+ GB/s** (`< 2 ms` block seek, **never** slow runtime decoders like `LZMA2`/`PPMd`/`Brotli`). Use `-p max` (`ULTRA`) only for offline installers where runtime random-access latency does not matter.
 * **Full Game GPU Ownership:** VFS mounts default to `useGpu = false` so the running game keeps 100% of GPU compute/render capacity with zero VRAM contention.
 * **Dynamic Developer FPS/CPU/Throughput Throttling:**
   * Call `nyzro_vfs_set_budget_ex(handle, max_concurrent_decodes, max_throughput_mb_s, allow_gpu, throttle_foreground_reads)` (or C++/C# `set_gameplay_safe_budget()` -> `2` workers, `200 MiB/s`, `allowGpu = false`) during active gameplay, or `set_unlimited_budget()` during loading screens.

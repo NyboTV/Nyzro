@@ -1,6 +1,6 @@
 /*
  * Nyzro Unity Editor — One-Click Game VFS Packer & Delta Patch Builder Window
- * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Copyright (c) 2026 Nyeo. All Rights Reserved.
  * Contact & Commercial Licensing: info@nyeo.eu
  */
 
@@ -31,6 +31,7 @@ namespace Nyeo.Nyzro.Editor
         private bool _isRunning;
         private string _jobLabel = "";
         private string _liveProgressText = "Starting...";
+        private float _liveProgressRatio;
         private NyzroJobControl _activeControl;
         private string _pendingCompletionMessage;
         private bool _refreshAssetsOnDone;
@@ -133,11 +134,28 @@ namespace Nyeo.Nyzro.Editor
                     onProgress: UpdateLiveProgress
                 );
                 long packedBytes = File.Exists(absOut) ? new FileInfo(absOut).Length : 0;
+                double origBytes = ExtractJsonDouble(reportJson, "total_original_bytes");
+                double savedPct = ExtractJsonDouble(reportJson, "space_saved_percent");
+                double elapsedMs = ExtractJsonDouble(reportJson, "elapsed_ms");
+                double blocks = ExtractJsonDouble(reportJson, "blocks_written");
+                if (origBytes > 0)
+                {
+                    return string.Format(
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        "Packed {0:N2} MiB -> {1:N2} MiB ({2:F2}% saved, {3:F0} blocks) in {4:F2}s\nOutput: {5}",
+                        origBytes / (1024.0 * 1024.0),
+                        packedBytes / (1024.0 * 1024.0),
+                        savedPct,
+                        blocks,
+                        elapsedMs / 1000.0,
+                        absOut
+                    );
+                }
                 return string.Format(
-                    "Packed {0:N2} MiB -> {1}\n{2}",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    "Packed {0:N2} MiB -> {1}",
                     packedBytes / (1024.0 * 1024.0),
-                    absOut,
-                    reportJson
+                    absOut
                 );
             });
         }
@@ -164,11 +182,27 @@ namespace Nyeo.Nyzro.Editor
                     onProgress: UpdateLiveProgress
                 );
                 long patchBytes = File.Exists(absPatch) ? new FileInfo(absPatch).Length : 0;
+                double targetBytes = ExtractJsonDouble(reportJson, "total_target_bytes");
+                double reusedBytes = ExtractJsonDouble(reportJson, "reused_bytes");
+                double elapsedMs = ExtractJsonDouble(reportJson, "elapsed_ms");
+                if (targetBytes > 0)
+                {
+                    double savedPct = 100.0 * (1.0 - (patchBytes / targetBytes));
+                    return string.Format(
+                        System.Globalization.CultureInfo.InvariantCulture,
+                        "Created .nyzd delta patch: {0:N2} MiB ({1:F2}% smaller, {2:N2} MiB reused) in {3:F2}s\nOutput: {4}",
+                        patchBytes / (1024.0 * 1024.0),
+                        savedPct,
+                        reusedBytes / (1024.0 * 1024.0),
+                        elapsedMs / 1000.0,
+                        absPatch
+                    );
+                }
                 return string.Format(
-                    "Created .nyzd delta patch ({0:N2} MiB): {1}\n{2}",
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    "Created .nyzd delta patch ({0:N2} MiB): {1}",
                     patchBytes / (1024.0 * 1024.0),
-                    absPatch,
-                    reportJson
+                    absPatch
                 );
             });
         }
@@ -220,13 +254,87 @@ namespace Nyeo.Nyzro.Editor
 
         private void UpdateLiveProgress(string jsonLine)
         {
+            if (string.IsNullOrEmpty(jsonLine)) return;
+
+            string phase = ExtractJsonString(jsonLine, "phase");
+            string item = ExtractJsonString(jsonLine, "current_item");
+            double done = ExtractJsonDouble(jsonLine, "bytes_processed");
+            double total = ExtractJsonDouble(jsonLine, "bytes_total");
+            double pct = ExtractJsonDouble(jsonLine, "progress_percent");
+            if (pct < 0) pct = ExtractJsonDouble(jsonLine, "percent");
+
+            float ratio = 0f;
+            if (pct >= 0)
+            {
+                ratio = Mathf.Clamp01((float)(pct / 100.0));
+            }
+            else if (total > 0 && done >= 0)
+            {
+                ratio = Mathf.Clamp01((float)(done / total));
+            }
+
+            string pctLabel = (ratio * 100f).ToString("F1", System.Globalization.CultureInfo.InvariantCulture) + "%";
+            string shortItem = string.IsNullOrEmpty(item) ? string.Empty : Path.GetFileName(item.Replace('\\', '/'));
+            string formatted = string.IsNullOrEmpty(phase) ? pctLabel : (phase + " · " + pctLabel);
+            if (!string.IsNullOrEmpty(shortItem))
+            {
+                formatted += " · " + shortItem;
+            }
+            else if (total > 0 && done >= 0)
+            {
+                formatted += string.Format(
+                    System.Globalization.CultureInfo.InvariantCulture,
+                    " ({0:F1} / {1:F1} MiB)",
+                    done / (1024.0 * 1024.0),
+                    total / (1024.0 * 1024.0)
+                );
+            }
+
             lock (_jobLock)
             {
-                if (!string.IsNullOrEmpty(jsonLine))
-                {
-                    _liveProgressText = jsonLine;
-                }
+                _liveProgressRatio = ratio;
+                _liveProgressText = formatted;
             }
+        }
+
+        private static string ExtractJsonString(string json, string key)
+        {
+            string marker = "\"" + key + "\":\"";
+            int idx = json.IndexOf(marker, StringComparison.Ordinal);
+            if (idx < 0) return string.Empty;
+            int start = idx + marker.Length;
+            int end = start;
+            while (end < json.Length)
+            {
+                if (json[end] == '"' && (end == start || json[end - 1] != '\\'))
+                {
+                    break;
+                }
+                end++;
+            }
+            return end > start ? json.Substring(start, end - start).Replace("\\\\", "\\") : string.Empty;
+        }
+
+        private static double ExtractJsonDouble(string json, string key)
+        {
+            string marker = "\"" + key + "\":";
+            int idx = json.IndexOf(marker, StringComparison.Ordinal);
+            if (idx < 0) return -1.0;
+            int start = idx + marker.Length;
+            while (start < json.Length && char.IsWhiteSpace(json[start])) start++;
+            int end = start;
+            while (end < json.Length && (char.IsDigit(json[end]) || json[end] == '.' || json[end] == '-' || json[end] == 'e' || json[end] == 'E' || json[end] == '+'))
+            {
+                end++;
+            }
+            if (end <= start) return -1.0;
+            double val;
+            return double.TryParse(
+                json.Substring(start, end - start),
+                System.Globalization.NumberStyles.Float,
+                System.Globalization.CultureInfo.InvariantCulture,
+                out val
+            ) ? val : -1.0;
         }
 
         private void LaunchBackgroundJob(string label, bool refreshAssets, Func<NyzroJobControl, string> work)
@@ -236,7 +344,8 @@ namespace Nyeo.Nyzro.Editor
                 if (_isRunning) return;
                 _isRunning = true;
                 _jobLabel = label;
-                _liveProgressText = "Running...";
+                _liveProgressText = "Starting...";
+                _liveProgressRatio = 0f;
                 _pendingCompletionMessage = null;
                 _refreshAssetsOnDone = refreshAssets;
                 _activeControl = new NyzroJobControl();
@@ -273,6 +382,7 @@ namespace Nyeo.Nyzro.Editor
             bool running;
             string label;
             string progressText;
+            float progressRatio;
             string doneMsg;
             bool shouldRefresh;
 
@@ -281,13 +391,14 @@ namespace Nyeo.Nyzro.Editor
                 running = _isRunning;
                 label = _jobLabel;
                 progressText = _liveProgressText;
+                progressRatio = _liveProgressRatio;
                 doneMsg = _pendingCompletionMessage;
                 shouldRefresh = _refreshAssetsOnDone;
             }
 
             if (running)
             {
-                bool cancelled = EditorUtility.DisplayCancelableProgressBar(label, progressText, 0.5f);
+                bool cancelled = EditorUtility.DisplayCancelableProgressBar(label, progressText, Mathf.Clamp01(progressRatio));
                 if (cancelled)
                 {
                     CancelActiveJob();

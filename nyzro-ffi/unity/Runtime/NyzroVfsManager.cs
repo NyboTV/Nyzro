@@ -1,6 +1,6 @@
 /*
  * Nyzro Unity UPM Runtime — Zero-Disk VFS Host & MonoBehaviour Manager
- * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Copyright (c) 2026 Nyeo. All Rights Reserved.
  * Contact & Commercial Licensing: info@nyeo.eu
  */
 

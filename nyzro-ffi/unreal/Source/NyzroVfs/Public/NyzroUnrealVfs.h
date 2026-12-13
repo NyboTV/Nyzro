@@ -1,6 +1,6 @@
 /*
  * Nyzro Unreal Engine 5 C++ Runtime Wrapper
- * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Copyright (c) 2026 Nyeo. All Rights Reserved.
  * Contact & Commercial Licensing: info@nyeo.eu
  */
 #pragma once

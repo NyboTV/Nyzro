@@ -1,6 +1,6 @@
 """
 Nyzro Developer & Game Engine SDK — Python Wrapper (ctypes binding to nyzro_sdk.dll / libnyzro_sdk.so)
-Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+Copyright (c) 2026 Nyeo. All Rights Reserved.
 Licensor: NYEO Digital - Inh. Nico Eichhorn, Umlaenderwiek links 61, 26871 Papenburg, Germany
 Contact & Commercial Licensing: info@nyeo.eu
 

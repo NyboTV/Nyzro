@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" width="900" height="370">
-  <rect width="900" height="370" rx="12" fill="#0B1120"/>
-  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; Realistic .nyzd Binary Delta SDK (Nyzro)</text>
-  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Direct memory/buffer streaming without temp extraction (256 MiB LRU cache) + in-place mutated binary patch measurements</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 410" width="900" height="410">
+  <rect width="900" height="410" rx="12" fill="#0B1120"/>
+  <text x="28" y="34" fill="#F8FAFC" font-family="Segoe UI, Inter, sans-serif" font-size="18" font-weight="700">Zero-Disk Game VFS &amp; Monolith .nyzd Binary Delta SDK (Nyzro)</text>
+  <text x="28" y="54" fill="#94A3B8" font-family="Segoe UI, Inter, sans-serif" font-size="12">Direct memory/buffer streaming without temp extraction (256 MiB LRU) + real Unity 6 3D &amp; monolith binary delta measurements</text>
 
   <!-- Left Panel: VFS Mount & Read Throughput -->
-  <rect x="28" y="74" width="424" height="270" rx="10" fill="#111827" stroke="#1E293B"/>
+  <rect x="28" y="74" width="424" height="310" rx="10" fill="#111827" stroke="#1E293B"/>
   <text x="48" y="100" fill="#22D3EE" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Game VFS Read Throughput (nyzro_sdk.dll)</text>
   <text x="48" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Sub-ms mount · Cached 8T LRU (SHA-256 verified once) vs Cold 1T decode</text>
 
@@ -16,45 +16,58 @@
     <rect x="48" y="172" width="47.0" height="8" rx="2" fill="#3B82F6"/>
     <text x="103" y="180" fill="#94A3B8" font-size="10.5">494.3 MiB/s cold 1-thread decode</text>
 
-    <text x="48" y="208" fill="#E2E8F0" font-weight="600">FS25 DDS/3D (251.58 MiB) · Mount 0.85 ms</text>
-    <rect x="48" y="216" width="134.2" height="12" rx="3" fill="#06B6D4"/>
-    <text x="191" y="226" fill="#22D3EE" font-weight="700">1,413.0 MiB/s cached</text>
-    <rect x="48" y="232" width="27.4" height="8" rx="2" fill="#3B82F6"/>
-    <text x="83" y="240" fill="#94A3B8" font-size="10.5">288.3 MiB/s cold 1-thread decode</text>
+    <text x="48" y="208" fill="#E2E8F0" font-weight="600">FS25 DDS/3D (260.81 MiB) · Mount 1.12 ms</text>
+    <rect x="48" y="216" width="169.5" height="12" rx="3" fill="#06B6D4"/>
+    <text x="226" y="226" fill="#22D3EE" font-weight="700">1,784.4 MiB/s cached</text>
+    <rect x="48" y="232" width="48.6" height="8" rx="2" fill="#3B82F6"/>
+    <text x="105" y="240" fill="#94A3B8" font-size="10.5">512.1 MiB/s cold 1-thread decode</text>
 
-    <text x="48" y="268" fill="#E2E8F0" font-weight="600">Silesia (202.12 MiB) · Mount 1.01 ms</text>
-    <rect x="48" y="276" width="103.0" height="12" rx="3" fill="#06B6D4"/>
-    <text x="160" y="286" fill="#22D3EE" font-weight="700">1,084.6 MiB/s cached</text>
-    <rect x="48" y="292" width="25.1" height="8" rx="2" fill="#3B82F6"/>
-    <text x="81" y="300" fill="#94A3B8" font-size="10.5">264.5 MiB/s cold 1-thread decode</text>
+    <text x="48" y="268" fill="#E2E8F0" font-weight="600">Unity 6 3D URP Game (960.55 MiB) · Mount 0.73 ms</text>
+    <rect x="48" y="276" width="160.3" height="12" rx="3" fill="#06B6D4"/>
+    <text x="216" y="286" fill="#22D3EE" font-weight="700">1,686.9 MiB/s cached</text>
+    <rect x="48" y="292" width="49.3" height="8" rx="2" fill="#3B82F6"/>
+    <text x="106" y="300" fill="#94A3B8" font-size="10.5">519.3 MiB/s cold 1T · 16 ms full-game launch mount</text>
 
-    <text x="48" y="330" fill="#94A3B8" font-size="10.5">rust-lld (208.37 MiB): 0.70 ms mount · 318.3 cold · 1,055.8 MiB/s cached (8T)</text>
+    <line x1="48" y1="316" x2="432" y2="316" stroke="#1E293B" stroke-width="1"/>
+    <text x="48" y="336" fill="#CBD5E1" font-size="10.8" font-weight="600">Playable Unity 6 Build: 1,184.49 MiB → 744.73 MiB (-37.13%)</text>
+    <text x="48" y="354" fill="#94A3B8" font-size="10.5">3 streamed 3D worlds verified live · 0 temp files written to disk</text>
+    <text x="48" y="370" fill="#94A3B8" font-size="10.5">rust-lld (Game-VFS L19): 0.40 ms mount · 373.0 cold · 1,547.3 MiB/s cached</text>
   </g>
 
-  <!-- Right Panel: Realistic In-Place Mutated .nyzd Binary Delta Patches -->
-  <rect x="468" y="74" width="404" height="270" rx="10" fill="#111827" stroke="#1E293B"/>
-  <text x="488" y="100" fill="#4ADE80" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Realistic Game Updates (.nyzd Binary Delta)</text>
-  <text x="488" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Mutated DLL/JSON/.assets/.dds diffs · 100% SHA-256 verified</text>
+  <!-- Right Panel: Realistic Monolith & Multi-File .nyzd Binary Delta Patches -->
+  <rect x="468" y="74" width="404" height="310" rx="10" fill="#111827" stroke="#1E293B"/>
+  <text x="488" y="100" fill="#4ADE80" font-family="Segoe UI, sans-serif" font-size="14" font-weight="700">Game Updates (.nyzd Binary Delta)</text>
+  <text x="488" y="118" fill="#94A3B8" font-family="Segoe UI, sans-serif" font-size="11">Streaming FastCDC + multi-file diffs · 100% SHA-256 bit-exact</text>
 
-  <g font-family="Segoe UI, sans-serif" font-size="11.5">
-    <!-- Case 1: FOUNDRY Unity realistic mutated update -->
-    <rect x="488" y="136" width="364" height="88" rx="8" fill="#0F172A" stroke="#1E293B"/>
-    <text x="504" y="156" fill="#F8FAFC" font-weight="700">FOUNDRY Unity Update (DLL + JSON + .assets)</text>
-    <text x="504" y="174" fill="#94A3B8">Full v2 Build: 36.69 MiB</text>
-    <rect x="650" y="164" width="184" height="11" rx="3" fill="#334155"/>
-    <text x="504" y="196" fill="#4ADE80" font-weight="700">.nyzd Patch: 411.8 KiB</text>
-    <rect x="650" y="186" width="4" height="11" rx="2" fill="#22C55E"/>
-    <text x="662" y="196" fill="#4ADE80" font-weight="700">98.90% saved (diff 0.37s)</text>
-    <text x="504" y="214" fill="#94A3B8" font-size="10.5">4 KiB DLL + JSON + 64 KiB sharedassets2 mutated (121/121 verified)</text>
+  <g font-family="Segoe UI, sans-serif" font-size="11.2">
+    <!-- Case 1: Unity 6 3D URP 960.55 MiB Monolith -->
+    <rect x="488" y="132" width="364" height="76" rx="8" fill="#0F172A" stroke="#1E293B"/>
+    <text x="502" y="150" fill="#F8FAFC" font-weight="700">Unity 6 3D Monolith (960.55 MiB Bundle, 4 KiB edit)</text>
+    <text x="502" y="167" fill="#94A3B8">Full v2 .nzo: 460.36 MiB</text>
+    <rect x="654" y="157" width="182" height="10" rx="3" fill="#334155"/>
+    <text x="502" y="185" fill="#4ADE80" font-weight="700">.nyzd Patch: 66.3 KiB</text>
+    <rect x="654" y="176" width="2" height="10" rx="1" fill="#22C55E"/>
+    <text x="664" y="185" fill="#4ADE80" font-weight="700">99.99% saved (5.33s diff)</text>
+    <text x="502" y="201" fill="#94A3B8" font-size="10">Apply 7.52s · 99.99% of 1,007 MB reused · 100% SHA-256 match</text>
 
-    <!-- Case 2: FS25 DDS/3D realistic mutated update -->
-    <rect x="488" y="236" width="364" height="88" rx="8" fill="#0F172A" stroke="#1E293B"/>
-    <text x="504" y="256" fill="#F8FAFC" font-weight="700">FS25 DDS/3D Update (XML + 32 KiB DDS edit)</text>
-    <text x="504" y="274" fill="#94A3B8">Full v2 Build: 122.61 MiB</text>
-    <rect x="650" y="264" width="184" height="11" rx="3" fill="#334155"/>
-    <text x="504" y="296" fill="#4ADE80" font-weight="700">.nyzd Patch: 405.2 KiB</text>
-    <rect x="650" y="286" width="4" height="11" rx="2" fill="#22C55E"/>
-    <text x="662" y="296" fill="#4ADE80" font-weight="700">99.68% saved (diff 0.96s)</text>
-    <text x="504" y="314" fill="#94A3B8" font-size="10.5">Modified XML + 32 KiB in-place DDS texture edit (77/77 verified)</text>
+    <!-- Case 2: FOUNDRY Unity realistic mutated update -->
+    <rect x="488" y="216" width="364" height="76" rx="8" fill="#0F172A" stroke="#1E293B"/>
+    <text x="502" y="234" fill="#F8FAFC" font-weight="700">FOUNDRY Unity Update (DLL + JSON + .assets)</text>
+    <text x="502" y="251" fill="#94A3B8">Full v2 .nzo: 36.69 MiB</text>
+    <rect x="654" y="241" width="182" height="10" rx="3" fill="#334155"/>
+    <text x="502" y="269" fill="#4ADE80" font-weight="700">.nyzd Patch: 411.8 KiB</text>
+    <rect x="654" y="260" width="3" height="10" rx="1.5" fill="#22C55E"/>
+    <text x="664" y="269" fill="#4ADE80" font-weight="700">98.90% saved (0.37s diff)</text>
+    <text x="502" y="285" fill="#94A3B8" font-size="10">4 KiB DLL + JSON + 64 KiB sharedassets2 mutated (121/121 verified)</text>
+
+    <!-- Case 3: FS25 DDS/3D realistic mutated update -->
+    <rect x="488" y="300" width="364" height="76" rx="8" fill="#0F172A" stroke="#1E293B"/>
+    <text x="502" y="318" fill="#F8FAFC" font-weight="700">FS25 DDS/3D Update (XML + 32 KiB DDS edit)</text>
+    <text x="502" y="335" fill="#94A3B8">Full v2 .nzo: 122.61 MiB</text>
+    <rect x="654" y="325" width="182" height="10" rx="3" fill="#334155"/>
+    <text x="502" y="353" fill="#4ADE80" font-weight="700">.nyzd Patch: 405.2 KiB</text>
+    <rect x="654" y="344" width="3" height="10" rx="1.5" fill="#22C55E"/>
+    <text x="664" y="353" fill="#4ADE80" font-weight="700">99.68% saved (0.96s diff)</text>
+    <text x="502" y="369" fill="#94A3B8" font-size="10">Modified XML + 32 KiB in-place DDS texture edit (77/77 verified)</text>
   </g>
 </svg>

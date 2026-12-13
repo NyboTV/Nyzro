@@ -1,7 +1,7 @@
 /*
  * Nyzro GameMaker Native Extension C Glue
  * Adapts GameMaker's double / const char* / void* buffer ABI to nyzro_sdk.h.
- * Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+ * Copyright (c) 2026 Nyeo. All Rights Reserved.
  */
 #include "nyzro_sdk.h"
 #include <stdint.h>

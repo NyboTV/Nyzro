@@ -1,5 +1,5 @@
 # Nyzro Zero-Disk VFS & Serverless .nyzd Delta Patcher for Ren'Py
-# Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.
+# Copyright (c) 2026 Nyeo. All Rights Reserved.
 # Contact & Commercial Licensing: info@nyeo.eu
 
 init -50 python:
