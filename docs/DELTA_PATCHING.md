@@ -62,7 +62,79 @@ sdk.apply_delta_patch("build_v1.nzo", "update_v1_to_v2.nyzd", "build_v2_out.nzo"
 
 ---
 
-## 4. Verified Realistic Monolith & Multi-File Benchmarks
+## 4. Intelligent Universal Auto-Updater (3 Zero-Lock-In Modes)
+
+Beyond manual `diff`/`patch` calls, `nyzro_sdk` ships a built-in **Universal Auto-Updater** (`nyzro_updater_*`) that gives non-Steam games (itch.io, MEGA, Patreon, Cloudflare R2, GitHub Releases, or custom launchers) full Steam-style binary delta patching — **with zero custom backend server**.
+
+### Mode 1: Online Ed25519-Signed Manifests (GitHub Releases, Cloudflare R2, S3, BunnyCDN, Static HTTPS)
+Host a tiny `manifest.json` alongside your `.nyzd` delta patches and full `.nzo` release files on any static HTTPS host. Nyzro automatically:
+* Verifies the **Ed25519 manifest signature** against your pinned `public_key_b64` (rejecting tampered or MITM updates).
+* Runs **Dijkstra shortest-byte path planning** across available single-hop deltas, multi-hop chains (`v1.0 -> v1.1 -> v1.2`), or full-archive fallback — always picking the smallest download automatically.
+* Streams downloads with **HTTP `Range` (`206 Partial Content`) resume** + live Pause/Cancel (`NyzroJobControl`), verifies every SHA-256 digest, patches locally, and performs an **atomic swap with rollback safety**.
+
+```python
+from nyzro_sdk import NyzroSDK
+
+sdk = NyzroSDK()
+
+# 1. One-time developer setup: generate your Ed25519 release signing keypair
+keys = sdk.updater_keygen()
+# Embed keys["public_key_b64"] in your game/launcher; keep keys["private_key_b64"] offline!
+
+# 2. At release time: sign manifest.json pointing to static URLs (GitHub Releases / R2 / CDN)
+manifest = sdk.updater_build_manifest({
+    "latest_version": "1.2.0",
+    "private_key_b64": keys["private_key_b64"],
+    "releases": [
+        {"version": "1.2.0", "full_url": "https://cdn.example.com/game_v1.2.0.nzo", "full_size": 482000000, "full_sha256": "<sha256>"}
+    ],
+    "deltas": [
+        {"from_version": "1.1.0", "to_version": "1.2.0", "url": "https://cdn.example.com/patch_1.1_to_1.2.nyzd", "size": 67890, "sha256": "<sha256>"}
+    ]
+})
+
+# 3. Inside your game or launcher: 1 call checks, downloads, verifies & atomically patches
+result = sdk.updater_apply(
+    "https://cdn.example.com/manifest.json",
+    current_version="1.1.0",
+    target_archive="./Data/game_assets.nzo",
+    public_key_b64=keys["public_key_b64"],
+)
+```
+
+### Mode 2: Bring-Your-Own Downloader (MEGA, itch.io, Patreon, Authenticated Launchers, Android)
+If your patches live behind MEGA links, itch.io/Patreon auth, or mobile HTTP clients (`UnityWebRequest` / `OkHttp`), let Nyzro handle **signature verification, multi-hop planning, and atomic patching** while your app downloads the bytes:
+
+```python
+# 1. Verify signed manifest and compute optimal download steps (URLs + expected SHA-256)
+plan = sdk.updater_check(
+    "https://your-site.example/manifest.json",
+    current_version="1.1.0",
+    public_key_b64=PINNED_PUBLIC_KEY_B64,
+)
+# 2. Download each planned .nyzd file using your own downloader (itch.io / MEGA / UnityWebRequest)
+# 3. Apply each downloaded patch locally with SHA-256 verification & rollback protection
+for step in plan["steps"]:
+    local_patch = my_downloader.fetch(step["url"])
+    sdk.updater_apply_local_patch(
+        "./Data/game_assets.nzo",
+        local_patch,
+        expected_patch_sha256=step["sha256"],
+    )
+```
+
+### Mode 3: Offline Drop-In Patcher (Zero Internet Required)
+Distribute standalone `.nyzd` files on MEGA, itch.io, Patreon, or USB sticks. Pass either a single `.nyzd` file or a folder containing `.nyzd` patches to `updater_apply_local_patch("./Data/game_assets.nzo", "./patches/")` — Nyzro automatically detects the matching patch, verifies SHA-256, and swaps atomically without leaving broken builds on power loss.
+
+### Built-In Turnkey Engine UIs & Templates
+* **Unity:** `NyzroAutoUpdater` MonoBehaviour + `Tools -> Nyzro -> Game VFS Packer & Delta Builder` (includes built-in Ed25519 keygen & signed manifest generator).
+* **Godot 4:** `NyzroUpdaterUi.gd` · **Unreal Engine 5:** Blueprint-callable `UNyzroUpdaterSubsystem`.
+* **Ren'Py:** Drop-in `screen nyzro_updater` (`nyzro_renpy.rpy`) · **RPG Maker MZ / Electron:** `NyzroRpgMakerPlugin.js`.
+* **Standalone Launcher Template:** [`nyzro-ffi/examples/standalone_updater/`](../nyzro-ffi/examples/standalone_updater/) (ready-to-customize C/C++/C#/Python launcher).
+
+---
+
+## 5. Verified Realistic Monolith & Multi-File Benchmarks
 
 These measurements test real mutated builds (single `960.55 MiB` monolith bundle mutations, edited DLL bytes, JSON metadata, and internal texture payloads) rather than trivial single-file appends, verified 100% bit-exact across every restored file:
 
@@ -75,7 +147,7 @@ These measurements test real mutated builds (single `960.55 MiB` monolith bundle
 
 ---
 
-## 5. Honest Scope & Practical Notes
+## 6. Honest Scope & Practical Notes
 
 * **Base version matching:** A delta patch targets a specific base build (e.g. `v0.8 -> v0.9`). Players on `v0.8` apply the small `.nyzd` patch; users skipping several releases either download the latest full build or a cumulative `.nyzd` patch from an earlier milestone.
 * **Archive format scope:** `nyzro diff` and `nyzro patch` operate on `.nzo` (and legacy `.nyz`/`.vtx`) archives (raw external `.pck`/`.pak` without `.nzo` are not diffed directly).

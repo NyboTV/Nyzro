@@ -1,12 +1,12 @@
 {
-  "version": "0.2.0",
-  "release_notes": "Nyzro v0.2.0: Redesigned Studio sidebar navigation with dedicated Media Shrink tab, redesigned Benchmark & hardware calibration studio, Mouse4/Mouse5 Explorer navigation, faster Smart/Optimal compression with immediate writer streaming and normalized pipeline telemetry, plus the 73-export multi-platform Game VFS & 3-mode Auto-Updater SDK.",
+  "version": "0.2.4",
+  "release_notes": "Nyzro v0.2.4: Major engine & pipeline speedup (barrier-free small-file streaming pool, parallel Reed-Solomon 3% FEC waves, 5x lower unpack RAM on multi-GB archives, continuous archive conversion pool, GBDT router refinements, encrypted+FEC auto-heal fix), AI Model Shrinker tab (GPU VRAM-compressed safetensors/GGUF/ONNX with fused Vulkan GEMV), flexible Indie/Small Studio/Studio SDK licensing (free under 50k EUR LTM, Rent-to-Own), and full 3-mode Auto-Updater documentation.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.2.0-x64.exe",
-      "size": 97593856,
-      "sha256": "7a39d0ab47ba825945642cf362ff1579b0ab4e71302f42063c252be93f0fc94e",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.2.0/Nyzro-Setup-0.2.0-x64.exe"
+      "relative_path": "Nyzro-Setup-0.2.4-x64.exe",
+      "size": 98246144,
+      "sha256": "93aec5281b6260f02dd273419e9c582dc5b782efaf107558f6a6dbf3a39a6725",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.2.4/Nyzro-Setup-0.2.4-x64.exe"
     }
   ]
 }

@@ -101,9 +101,11 @@ The C-ABI exports 5 universal updater functions (`nyzro_updater_keygen_json`, `n
 
 > **Multi-Hop & Platform Transport Notes:** Because `.nyzd` delta patches bind cryptographically to the base container's manifest SHA-256 (`old_manifest_sha256`), publish either cumulative per-release deltas (`v1.0.0 -> latest`, `v1.1.0 -> latest`) or generate sequential hop deltas (`v1.1.0 -> v1.2.0`) against the intermediate patched container. For built-in HTTP/HTTPS manifest & payload downloads, Nyzro uses native **WinHTTP** on Windows and system **`curl`** on Linux/macOS; on **Android** (where `curl` is absent from the app `PATH`), use the **BYO-Downloader mode** (`OkHttp` / `UnityWebRequest` / `HttpURLConnection` + `nyzro_updater_check_json` + `nyzro_updater_apply_local_patch`).
 
-### Full C-ABI Surface (`73` Exports in `nyzro_sdk.h`)
+### Full C-ABI Surface (`82` Exports in `nyzro_sdk.h`)
 
-Beyond VFS mounting and the 3-mode Auto-Updater, `nyzro_sdk` exposes the full archiver engine through one panic-safe C interface:
+Beyond VFS mounting (`73` core exports) and the 3-mode Auto-Updater, `nyzro_sdk` exposes the full archiver engine and **Nyzro ML In-VRAM AI Streaming (`9` `nyzro_ml_*` exports)** through one panic-safe C interface:
+
+* **Nyzro ML Universal In-VRAM & Zero-Disk AI Streaming (`nyzro_ml_*`):** Pack any AI model (`.safetensors`, Multi-Shard model folders / `.index.json`, `.gguf` v2/v3, `.onnx` — supporting `BF16`, `F16`, `F32`, `FP8`, plus lossless containering for pre-quantized `Q4_K`/`Q8_0` GGUFs, zero calibration) into AES-256-GCM encrypted + Reed-Solomon `.nzo` containers (`nyzro_ml_pack_model`), inspect VRAM budgets in `< 1 ms` (`nyzro_ml_inspect_json`), stream compressed `NYML v1` weights zero-disk straight into GPU VRAM over Vulkan / Metal / DX12 (`nyzro_ml_open_nzo`, `nyzro_ml_open_model`), run fused on-the-fly compressed `GEMV` (`nyzro_ml_gemv_f32`) or on-GPU BF16 scratch decompression (`nyzro_ml_decompress_bf16`). Wrappers included in `python/nyzro_ml.py` (with optional PyTorch/ComfyUI `nn.Linear` adapter), `cpp/NyzroMl.hpp`, and `unity/Runtime/NyzroMlRuntime.cs`. CLI counterparts: `nyzro ml-pack`, `nyzro ml-inspect`, `nyzro ml-bench`.
 
 * **Overlay Priority Stacks (`NyzroMountStack`):** Layer base packs, DLCs, hotfix `.nzo` archives, and priority weights into one unified lookup handle (`nyzro_vfs_stack_*`).
 * **In-Memory Buffer Compression & Profiling:** `nyzro_compress_buffer`, `nyzro_decompress_buffer`, and `nyzro_profile_buffer_json` (compress/decompress savegames, network packets, or ML tensors in RAM without touching disk).
@@ -142,7 +144,7 @@ Measured on Windows 11 x64 (`i7-13700F`, `256 MiB` LRU cache, `8` reader threads
 | Platform / Target | Status | Details |
 |---|---|---|
 | **Windows x64** | **Prebuilt & Hardware-Verified (`nyzro_sdk.dll`)** | Turnkey Unity UPM, Godot 4, Unreal 5, Ren'Py, GameMaker, Node.js/RPG Maker MZ, LuaJIT, Rust, Go, C/C++17, C#/.NET, Python |
-| **Linux x64 / macOS ARM64** | **Prebuilt (CI-Built & Tested)** | `libnyzro_sdk.so` / `libnyzro_sdk.dylib` (CPU-only `--no-default-features`, same 73-export C-ABI + wrappers) |
+| **Linux x64 / macOS ARM64** | **Prebuilt (CI-Built & Tested)** | `libnyzro_sdk.so` / `libnyzro_sdk.dylib` (CPU-only `--no-default-features`, same 82-export C-ABI + wrappers) |
 | **Android ARM64 / ARMv7** | **Prebuilt CPU-Only `.so` (`cargo-ndk`)** | `bin/android-{arm64,armv7}/libnyzro_sdk.so` + native `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI (`android/NyzroSdk.kt`/`.java`); device validation pending |
 | **Consoles (PS5 / Xbox / Switch)** | **Enterprise NDA** | Custom static libraries via [`info@nyeo.eu`](mailto:info@nyeo.eu) |
 

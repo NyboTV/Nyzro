@@ -21,23 +21,35 @@ This Commercial SDK License governs all developer and runtime components of the 
 - Python Bindings: `nyzro_sdk.py`
 - All FFI, Zero-Disk VFS Mount, Binary Delta Patch (`.nyzd`), In-Memory Buffer (`NYZB`), Profiling, Encryption, and FEC APIs (`nyzro_*`).
 
-## 2. 30-Day Free Local Evaluation & Prototyping (No License Key Required)
-Natural persons, studios, and development teams may download, integrate, and test the Nyzro SDK **free of charge for up to 30 calendar days without requesting a license key** on local development machines strictly for **internal evaluation, benchmarking, functional verification, and local prototyping**, provided that:
-- all evaluation builds run locally with zero cloud DRM or telemetry (unlicensed evaluation prints a single console/stderr evaluation notice and reports `"sdk_licensed": false` in JSON metadata);
-- there is **NO redistribution** of `nyzro_sdk.dll`, `nyzro_sdk.lib`, headers, or bindings/wrappers to third parties or end users;
-- the SDK is NOT shipped, published, or deployed in public builds, demos, Early Access releases, storefronts (e.g., Steam, Epic, consoles, mobile app stores), AI production pipelines, or live/production servers.
+## 2. 30-Day Free Local Evaluation & Community Free-to-Ship Tier (`< €50,000` LTM)
+1. **30-Day Free Local Evaluation (No License Key Required):** Natural persons, studios, and development teams may download, integrate, and test the Nyzro SDK **free of charge for up to 30 calendar days without requesting a license key** on local development machines strictly for **internal evaluation, benchmarking, functional verification, and local prototyping** (zero cloud DRM, zero telemetry; unlicensed builds print a single local evaluation notice and report `"sdk_licensed": false`).
+2. **Community / Hobby Free-to-Ship Tier (`€0` — Public Releases Permitted under €50,000 LTM):** Solo developers and hobby teams whose **combined trailing 12-month (LTM) gross revenue and project funding remain strictly below €50,000** (for both the studio/individual and the shipped title) may publicly distribute builds containing the Nyzro SDK **free of charge**, provided that:
+   - a clearly visible **"Powered by Nyzro"** credit is included in the game credits, about screen, or distribution README (and NYEO attribution notices remain intact);
+   - the title is not an enterprise/server/cloud hosting product or competing SDK; and
+   - if trailing 12-month gross revenue or funding exceeds **€50,000**, the licensee upgrades to the applicable commercial tier within 30 days (see Section 3).
 
-To extend a local evaluation beyond 30 days or obtain a Commercial SDK License, contact **`info@nyeo.eu`** (licenses are issued offline as cryptographically signed Ed25519 `NYZLIC-1` tokens delivered via email).
+To extend a local evaluation without attribution/banner (e.g., complimentary 60-day studio pilot) or obtain a Commercial SDK License, contact **`info@nyeo.eu`** or open a ticket on our Discord (`https://discord.gg/cNv8P6ecm2`).
 
-## 3. Mandatory Paid Commercial SDK License for Release or Production
-Shipping, distributing, deploying, or operating the Nyzro SDK beyond purely local development evaluation requires a **paid Nyzro Commercial SDK License** obtained in advance in writing from **NYEO Digital (`info@nyeo.eu`)**. This expressly includes:
+## 3. Commercial SDK Licenses, Optional Maintenance & Fair Breakout Upgrades
+Commercial distribution above the Community threshold (`€50,000` LTM), shipping without attribution requirements, or operating the SDK in commercial software, AI production pipelines, or server/enterprise environments requires a **paid Nyzro Commercial SDK License** obtained in writing from **NYEO Digital (`info@nyeo.eu`)**.
 
-1. **Video Games & Game Engines (Indie / AA / AAA):** Integrating, bundling, or shipping `nyzro_sdk.dll` or Zero-Disk VFS Mount APIs in any commercially or publicly distributed game across PC, Console, or Mobile (Unreal Engine, Unity, Godot, or custom C++/Rust engines).
-2. **Commercial Software Applications:** Distributing or embedding the SDK inside commercial or business-used desktop, client, or tool applications.
-3. **AI/ML Production Pipelines:** Operating Nyzro tensor/checkpoint/buffer compression (`Safetensors`, `GGUF`, `PyTorch`, `ONNX`) or dataset infrastructures in production training, inference, or dataset serving pipelines.
-4. **Enterprise & Server Infrastructure:** Operating the SDK in data centers, cloud backends, CI/CD systems, backup servers, or SaaS platforms.
-
-For Commercial SDK licensing tiers (Indie Per-Title, Studio AA/AAA, Enterprise Server/AI) and custom OEM terms, contact **`info@nyeo.eu`**.
+1. **Per-Title Perpetual Tiers (0% Royalties — One-Time or 12-Month Rent-to-Own):**
+   - **Indie (`€390` one-time / title, or `€39/mo × 12` Rent-to-Own):** Teams `< 5` people and `< €250,000` trailing 12-month (LTM) studio & title gross revenue/funding.
+   - **Small Studio (`€1,490` one-time / title, or `€149/mo × 12` Rent-to-Own):** Teams `≤ 15` people and `< €1,000,000` LTM studio & title gross revenue/funding.
+   - **Studio / AA (`€4,900` one-time / title, or `€490/mo × 12` Rent-to-Own):** Up to `€10,000,000` annual studio revenue / `€5,000,000` LTM title gross revenue.
+   - *Rent-to-Own terms:* During the 12-month installment plan, time-limited keys are issued; upon full payment of the 12th monthly installment, the license converts into a permanent perpetual title license.
+2. **Annual Subscription Tiers (No Rent-to-Own):**
+   - **Publisher / Studio-Flat (`€15,000 / year`):** Unlimited new titles shipped during the active subscription year (titles released during the term retain perpetual distribution rights).
+   - **Enterprise / AAA / AI (`nyzro-ml`) / Server / Consoles (from `€15,000 / year`, custom scope):** Production cloud/data-center backends, AI/ML serving pipelines, AAA titles (`> €5,000,000` LTM), custom SLAs, or console static libraries under NDA.
+3. **12 Months SDK Updates & Optional 20% Annual Maintenance:**
+   - Every commercial license includes **12 months of SDK updates** (`updates_until`, verified strictly offline against the binary's embedded `NYZRO_SDK_BUILD_DATE`).
+   - Shipped games built with any SDK released on or before `updates_until` run **forever with zero killswitches or renewals required**.
+   - To adopt newer SDK releases after month 12, licensees may optionally renew maintenance for **20% of the license tier per year** (`€78` Indie · `€298` Small Studio · `€980` Studio).
+4. **Fair Breakout-Hit Upgrade Window & 15% Proactive Self-Report Discount:**
+   - The revenue-tier upgrade obligation applies during the **active 12-month SDK update period plus 12 months thereafter** (renewing by 12 months whenever optional SDK update maintenance is extended; shipping regular game patches with an unchanged SDK binary does **not** extend the window). Licensees review thresholds once per year.
+   - If a licensed title crosses into a higher LTM tier during this window, **100% of previously paid license fees are credited** toward the upgrade (0% royalties remain unchanged). Licensees who **proactively self-report within 30 days** receive an additional **15% Self-Report Discount** on the remaining upgrade difference.
+5. **Optional Zero-Upfront Revenue-Share (Available on Request):**
+   - For pre-launch indie teams with tight upfront budgets, NYEO optionally offers a **€0 upfront / 0.5% gross revenue share above €50,000**, strictly **capped at `2×` the regular tier fee** (0% permanently once capped, semi-annual store report). Contact `info@nyeo.eu` to request this option.
 
 ## 4. Strict Prohibitions (§§ 69c et seq. UrhG)
 Without a valid Commercial SDK License agreement, you **MUST NOT**:

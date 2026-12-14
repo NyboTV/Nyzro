@@ -11,7 +11,7 @@
 
 The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; portable CPU-only `--no-default-features` C-ABI target for Linux/SteamOS, macOS, and Android ARM64) exposes the `nyzro-core` Zero-Disk VFS, Binary Delta-Patching, and Lossless Codec engine over a panic-safe C-ABI with zero external runtime DLL dependencies:
 
-- **Full C-ABI Surface (`73` Exports):** In addition to Zero-Disk VFS and Auto-Updater, `nyzro_sdk` exposes `NyzroMountStack` overlay priority stacks (`nyzro_stack_*`), in-memory buffer compression/profiling (`nyzro_compress_buffer`, `nyzro_decompress_buffer`, `nyzro_profile_buffer_json`), VFS prefetching (`nyzro_vfs_prefetch_json`, `nyzro_vfs_prefetch_clear`), live `NyzroJobControl` (pause/cancel/CPU-thread throttling), programmatic `pack` / `unpack` / `verify --repair` / `convert`, optional `nyzro_sdk_set_app_id` license binding, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
+- **Full C-ABI Surface (`82` Exports):** In addition to Zero-Disk VFS (`73` core exports) and Auto-Updater, `nyzro_sdk` exposes **Nyzro ML In-VRAM & Zero-Disk AI Streaming (`9` `nyzro_ml_*` exports)**, `NyzroMountStack` overlay priority stacks (`nyzro_stack_*`), in-memory buffer compression/profiling (`nyzro_compress_buffer`, `nyzro_decompress_buffer`, `nyzro_profile_buffer_json`), VFS prefetching (`nyzro_vfs_prefetch_json`, `nyzro_vfs_prefetch_clear`), live `NyzroJobControl` (pause/cancel/CPU-thread throttling), programmatic `pack` / `unpack` / `verify --repair` / `convert`, optional `nyzro_sdk_set_app_id` license binding, `nyzro_set_log_callback`, and thread-local JSON errors (`nyzro_last_error`).
 - **Updater Transport Note:** Built-in HTTPS/HTTP downloads use native WinHTTP on Windows and system `curl` on Linux/macOS; on Android, pair `nyzro_updater_check_json` + `nyzro_updater_apply_local_patch` with the BYO-Downloader mode (`OkHttp` / `UnityWebRequest`).
 - **Zero-Disk Game VFS (`NyzroArchiveMount`):** Lock-free positioned I/O (`seek_read` / `read_at`), single-flight solid stream decompression, byte-range streaming (`nyzro_vfs_read_range`, `nyzro_vfs_open_reader`), and O(1) directory listing (`nyzro_vfs_entry_path_at`, `nyzro_vfs_list_dir_json`).
 - **Universal Auto-Updater (`nyzro_updater_*`):** Zero-lock-in auto-update engine supporting **3 modes** out of the box:
@@ -50,17 +50,19 @@ Nyzro-SDK-vX.Y.Z/
   lib/win-x64/nyzro_sdk.lib
   include/nyzro_sdk.h
   cpp/NyzroGameVfs.hpp
+  cpp/NyzroMl.hpp
   csharp/NyzroSdk.cs
   python/nyzro_sdk.py
+  python/nyzro_ml.py
   cmake/NyzroSDKConfig.cmake
   unity/
-    package.json, README.md, LICENSE_SDK_COMMERCIAL.md
+    package.json, README.md, LICENSE_SDK_COMMERCIAL.md, THIRD_PARTY_NOTICES.md
     Plugins/
       x86_64/nyzro_sdk.dll (+ .meta)
       Linux/x86_64/libnyzro_sdk.so (+ .meta)
       macOS/libnyzro_sdk.dylib (+ .meta)
       Android/{arm64-v8a,armeabi-v7a}/libnyzro_sdk.so (+ .meta)
-    Runtime/{NyzroSdk.cs, NyzroVfsManager.cs, NyzroAssetBundleLoader.cs, NyzroAutoUpdater.cs, Nyzro.Vfs.Runtime.asmdef, link.xml}
+    Runtime/{NyzroSdk.cs, NyzroVfsManager.cs, NyzroAssetBundleLoader.cs, NyzroAutoUpdater.cs, NyzroMlRuntime.cs, Nyzro.Vfs.Runtime.asmdef, link.xml}
     Editor/{NyzroBuildPackerWindow.cs, Nyzro.Vfs.Editor.asmdef}
   godot/
     README.md, NyzroGodotVfs.cs, nyzro.gdextension, NyzroGodotExtension.hpp, module_registration.cpp, NyzroUpdaterUi.gd, CMakeLists.txt, build_gdextension.ps1, build_gdextension.sh
@@ -86,6 +88,7 @@ Nyzro-SDK-vX.Y.Z/
     standalone_updater/{README.md, updater_config.json, nyzro_updater.cpp, nyzro_updater_cli.py}
   README_SDK.md
   LICENSE_SDK_COMMERCIAL.md
+  THIRD_PARTY_NOTICES.md
 ```
 
 ---
@@ -138,6 +141,47 @@ int main() {
     return 0;
 }
 ```
+
+---
+
+## Nyzro ML — Universal Cross-Platform In-VRAM AI Model Compression & Zero-Disk `.nzo` Streaming
+
+Pack ANY supported AI model (**`.safetensors`**, **Multi-Shard folders / `model.safetensors.index.json`**, **`.gguf` v2/v3 (Llama / Ollama / llama.cpp)**, and **`.onnx`**, covering `BF16`, `F16`, `F32`, `FP8`, plus lossless encrypted containering for pre-quantized `Q4_K`/`Q8_0` GGUFs — zero calibration dataset required) into an AES-256-GCM encrypted, Reed-Solomon FEC-protected `.nzo` container and stream compressed `NYML v1` weight buffers directly into GPU VRAM over **Vulkan / Metal / DX12** (zero CUDA lock-in, zero disk extraction).
+
+### C-ABI Exports (`11` functions in `nyzro_sdk.h`)
+- `nyzro_ml_pack_model` / `nyzro_ml_pack_safetensors` — Pack any `.safetensors`, sharded model folder, `.gguf`, or `.onnx` into encrypted/FEC `.nzo` using 3 intuitive presets (`ML_MODE_FAST` = Lossless bit-exact, `ML_MODE_BALANCED` = SmartE8M4, `ML_MODE_MAX` = Full-Model Compact E8M3 + Zstd L19) or `ML_MODE_AUTO` with a target `vram_budget_mb`.
+- `nyzro_ml_inspect_json` — Sub-millisecond header/manifest inspection and VRAM savings breakdown.
+- `nyzro_ml_open_nzo` / `nyzro_ml_open_model` / `nyzro_ml_open_safetensors` — Zero-Disk mount & direct GPU VRAM upload (in-RAM AES-256-GCM decrypt + per-tensor SHA-256 verify).
+- `nyzro_ml_gemv_f32` — Fused on-the-fly GPU decompress + GEMV (`y = W * x`) directly on compressed VRAM buffers (auto-selects Vulkan/Metal subgroups with automatic fallback).
+- `nyzro_ml_decompress_bf16` — On-GPU scratch decompressor for Batch > 1 / PyTorch / Unity Sentis interop.
+- `nyzro_ml_stats_json`, `nyzro_ml_manifest_json`, `nyzro_ml_close`.
+
+### Quick Start (Python / C++17 / Unity C#)
+
+```python
+from nyzro_ml import NyzroMlLibrary, ML_MODE_SMART_E8M3
+
+ml = NyzroMlLibrary()
+ml.pack_safetensors("model.safetensors", "model.nzo", mode=ML_MODE_SMART_E8M3, password="secret", recovery_percent=3)
+
+with ml.open_nzo("model.nzo", password="secret") as model:
+    print(model.stats())  # VRAM saved %, GPU adapter, load time
+    y = model.gemv_f32("model.layers.0.self_attn.q_proj.weight", x_vec)
+```
+
+```cpp
+#include "NyzroMl.hpp"
+
+auto model = nyzro::ml::NyzroMlModel::open_nzo("model.nzo", "secret");
+auto y = model.gemv_f32("model.layers.0.self_attn.q_proj.weight", x_vec);
+```
+
+- **Unity C#:** `unity/Runtime/NyzroMlRuntime.cs` (`NyzroMlRuntime.PackSafetensors`, `NyzroMlModel.OpenNzo`, `GemvF32`, `DecompressBf16`).
+- **CLI Tools:** `nyzro ml-pack`, `nyzro ml-inspect`, `nyzro ml-bench`.
+- **Verified RTX 4060 Results (`Qwen2.5-0.5B-Instruct`, `942.29 MiB` BF16, AES-256-GCM + 3% FEC):**
+  - `lossless`: **667.88 MiB VRAM (-29.12%)**, 659.78 MiB `.nzo` (-29.98%), bit-exact (0 bit mismatches).
+  - `e8m4`: **562.08 MiB VRAM (-40.35%)**, 541.40 MiB `.nzo` (-42.54%), 97.2% Top-1 / 100.0% Top-5 parity.
+  - `e8m3`: **497.16 MiB VRAM (-47.24% total / -54.65% linear)**, 483.93 MiB `.nzo` (-48.64%), 91.5% native GPU memory bandwidth.
 
 ---
 

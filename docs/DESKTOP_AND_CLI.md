@@ -80,6 +80,11 @@ nyzro register-shell
 # Hardware & engine benchmarks (GPU throughput & local profile suite)
 nyzro gpu-bench --size-mb 64
 nyzro engine-matrix-bench --suite
+
+# Nyzro ML: Pack, inspect & GPU-benchmark .safetensors models in encrypted Zero-Disk .nzo (presets: fast | balanced | max)
+nyzro ml-pack .\model.safetensors -o .\model.nzo --mode max --password secret --recovery-percent 3
+nyzro ml-inspect .\model.nzo --password secret --json
+nyzro ml-bench .\model.nzo --password secret --reps 20
 ```
 
 ---

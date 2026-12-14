@@ -8,16 +8,28 @@
 
 <p align="center">
   <a href="https://github.com/NyboTV/Nyzro/releases/latest">
-    <img src="https://img.shields.io/github/v/release/NyboTV/Nyzro?style=for-the-badge&color=2563eb" alt="Latest Release">
+    <img src="https://img.shields.io/github/v/release/NyboTV/Nyzro?style=for-the-badge&color=2563eb&label=Release" alt="Latest Release">
   </a>
-  <img src="https://img.shields.io/badge/Game%20VFS-Unity%20%7C%20Godot%204%20%7C%20UE5%20%7C%20Ren'Py-06b6d4?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
-  <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%20%E2%86%92%2098.9%E2%80%9399.99%25%20saved-22c55e?style=for-the-badge" alt="Binary Delta Patching">
-  <img src="https://img.shields.io/badge/Windows%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-Multi--Platform%20SDK-0f172a?style=for-the-badge" alt="Multi-Platform SDK">
+  <a href="https://github.com/NyboTV/Nyzro/releases/latest">
+    <img src="https://img.shields.io/github/downloads/NyboTV/Nyzro/latest/total?style=for-the-badge&color=0ea5e9&label=Latest%20Downloads" alt="Latest Release Downloads">
+  </a>
+  <a href="https://github.com/NyboTV/Nyzro/releases">
+    <img src="https://img.shields.io/github/downloads/NyboTV/Nyzro/total?style=for-the-badge&color=16a34a&label=Total%20Downloads" alt="Total Downloads">
+  </a>
+  <a href="https://www.npmjs.com/package/@nyeo/nyzro-sdk">
+    <img src="https://img.shields.io/npm/v/@nyeo/nyzro-sdk?style=for-the-badge&color=cb3837&logo=npm&logoColor=white&label=npm%20SDK" alt="npm @nyeo/nyzro-sdk">
+  </a>
   <a href="https://discord.gg/cNv8P6ecm2">
-    <img src="https://img.shields.io/badge/Discord-Nyeo%20Community%20%26%20Licensing-5865F2?style=for-the-badge" alt="Nyeo Discord">
+    <img src="https://img.shields.io/badge/Discord-Nyeo%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Nyeo Discord">
   </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Game%20VFS-Unity%20%7C%20Godot%20%7C%20UE5%20%7C%20Ren'Py-0891b2?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
+  <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%2099%25%20smaller-15803d?style=for-the-badge" alt="Binary Delta Patching">
+  <img src="https://img.shields.io/badge/Platforms-Win%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-1e293b?style=for-the-badge" alt="Multi-Platform SDK">
   <a href="LICENSE.md">
-    <img src="https://img.shields.io/badge/license-Free%20Forever%20Personal%20%2F%20Commercial%20Only-475569?style=for-the-badge" alt="Free Forever Personal / Commercial License Only">
+    <img src="https://img.shields.io/badge/License-Free%20Personal%20%2F%20Commercial%20SDK-475569?style=for-the-badge" alt="Free Personal / Commercial SDK">
   </a>
 </p>
 
@@ -47,7 +59,8 @@
 > **Benchmark Snapshot (`i7-13700F` + `RTX 4060`):**
 > * **Live Unity 6 3D URP Full Game (`1,184.49 MiB` Baseline):** Slim Nyzro build drops total folder size to **`744.73 MiB` (`-37.13%`)**; `960.55 MiB` of 3D scenes compress to **`460.43 MiB` (`-52.07%`)** and mount live zero-disk in **`16 ms`** (`0.73 ms` SDK mount / `1,686.9 MiB/s` cached), while a `4 KiB` mid-bundle update builds a **`66.3 KiB` `.nyzd` patch (`99.99%` saved)** in **`5.33 s`**.
 > * **Game Files (*FS25* Textures & 3D, 260.81 MiB, 173 files):** Every Nyzro profile beats `WinRAR 7.23 -m5 -s` (`158.69 MiB` / `6.96s` / `331 MiB/s` unpack) and `7-Zip 26.01 -mx9` (`151.79 MiB` / `34.69s` / `129 MiB/s`) — `nyzro fast` finishes in **1.59 s** (`919 MiB/s` unpack), and `nyzro optimal` hits **149.97 MiB** in **10.86 s** (`3.19x` faster pack & `2.89x` faster unpack than `7-Zip -mx9`).
-> * **Mixed Files (Docs, Code & Binaries — *Silesia*, 202.12 MiB), Text (`enwik8`, 95.37 MiB) & Source (`linux-6.12.tar`, 1,474.48 MiB):** `nyzro max` beats `7-Zip -mx9` on *Silesia* (**42.54 vs 46.43 MiB**, **1.35x faster** pack) and `linux-6.12.tar` (**132.87 vs 134.44 MiB**, **3.4x less RAM**); `nyzro optimal` also beats `7-Zip -mx9` on *Silesia* (**46.10 vs 46.43 MiB**, **205.3 MiB/s** unpack) and `WinRAR -m5 -s` on `linux-6.12.tar` (**147.27 vs 150.99 MiB**). → **[Full Benchmark Tables & Reproduce Script](docs/BENCHMARKS.md)**
+> * **Mixed Files (*Silesia*, 202.12 MiB), Linker Binaries (`rust-lld.exe`, 208.37 MiB) & Source (`linux-6.12.tar`, 1,474.48 MiB):** `nyzro max` beats `7-Zip -mx9` on *Silesia* (**42.01 vs 46.43 MiB**, **1.16x faster** pack) and `linux-6.12.tar` (**132.87 vs 134.44 MiB**, **3.4x less RAM**); `nyzro optimal` also beats `7-Zip -mx9` on *Silesia* (**43.29 vs 46.43 MiB**, **4.02x faster** at **10.81 s**) and `7-Zip -mx5` on `rust-lld.exe` (**32.53 vs 34.89 MiB**, **2.27x faster** pack at **15.61 s**, **240.8 MiB/s** unpack).
+> * **Multi-Gigabyte Real-World Workloads & Archive Conversion:** `Fs25_ModManager` (21,032 files, 1.40 GiB) packs to **611.59 MiB** in **43.44 s** (`18.70 s` unpack) vs `7-Zip -mx5` `892.09 MiB` (`74.68 s` / `44.26 s`); a **9.07 GiB** Ren'Py game (`8,016` files) shrinks to **4,885.82 MiB** in **30.93 s** (`15.04 s` / `263 MiB` unpack RAM) vs `WinRAR -m5 -s` `9,149 MiB` (`278 s`); `nyzro convert` shrinks a `1,030.18 MiB` `.zip` by **-117.00 MiB** and even beats an existing `583.60 MiB` `.7z` by **-7.78 MiB** with **2.3x faster unpack** (`546 MiB` RAM). → **[Full Benchmark Tables & Reproduce Script](docs/BENCHMARKS.md)**
 
 ---
 
@@ -58,10 +71,10 @@ Download from **[Latest GitHub Release](https://github.com/NyboTV/Nyzro/releases
 | Download | Purpose | Notes |
 |---|---|---|
 | [`Nyzro-Setup-x64.exe`](https://github.com/NyboTV/Nyzro/releases/latest) | Full Windows x64 Installer | Installs `NyzroStudio.exe`, `nyzro.exe`, Win11 Explorer context menu & optional SDK |
-| [`Portable .nzo (19.74 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.zip (30.50 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | Portable Windows Studio + CLI | **-35.28% smaller** as `.nzo` *(incl. 3% Reed-Solomon auto-repair)*; zero registry writes |
-| [`Linux .nzo (14.66 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.tar.gz (24.97 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | Linux x64 Bundle *(CI Build)* | **-41.28% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only binaries |
-| [`macOS .nzo (11.74 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.tar.gz (20.54 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | macOS Apple Silicon *(CI Build)* | **-42.83% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only (unsigned) |
-| [`SDK .nzo (19.66 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.zip (61.06 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | **Multi-Platform Game VFS SDK** | **-67.81% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; Win64, Linux, macOS & Android libs |
+| [`Portable .nzo (19.54 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.zip (31.25 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | Portable Windows Studio + CLI | **-37.47% smaller** as `.nzo` *(incl. 3% Reed-Solomon auto-repair)*; zero registry writes |
+| [`Linux .nzo (15.73 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.tar.gz (23.50 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | Linux x64 Bundle *(CI Build)* | **-33.07% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only binaries |
+| [`macOS .nzo (11.26 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.tar.gz (19.22 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | macOS Apple Silicon *(CI Build)* | **-41.40% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only (unsigned) |
+| [`SDK .nzo (17.98 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.zip (54.45 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | **Multi-Platform Game VFS SDK** | **-66.99% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; Win64, Linux, macOS & Android libs |
 | [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/latest) | Verification Checksums | Exact SHA-256 digests for every `.exe`, `.zip`, `.tar.gz`, and `.nzo` release file |
 
 ```powershell
@@ -116,6 +129,8 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 </p>
 
 > **Deep Dives:** **[Serverless `.nyzd` Delta Patching Guide](docs/DELTA_PATCHING.md)** · **[Zero-Disk Game VFS & Engine SDK Guide](docs/SDK_AND_VFS.md)**
+>
+> **Community SDK Benchmarks Wanted:** Testing Nyzro's Game VFS or `.nyzd` delta patches in a real Unity, Unreal, Godot, or Ren'Py build? Share your results on **[Discord](https://discord.gg/cNv8P6ecm2)** or via a **[GitHub Issue / PR](https://github.com/NyboTV/Nyzro/issues)**! Verified community reports are featured in our README & [Benchmarks](docs/BENCHMARKS.md) with your **username, UTC timestamp, Nyzro version, engine version, and public build metrics** *(never include private project files or confidential paths)*.
 
 ---
 
@@ -131,12 +146,13 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 
 ---
 
-## 📄 Free Forever Personal Use & Commercial Licensing
+## 📄 Free Personal Use, Community Tier & Commercial Licensing
 
-* **Desktop App & CLI (`NyzroStudio.exe`, `nyzro.exe`):** **100% free forever for personal, non-commercial use** under [LICENSE.md](LICENSE.md) — **zero nag screens, zero trial popups, zero expiration, and no license key required**. Commercial/business users, freelancers, and servers receive a 30-day evaluation before requiring a paid NYEO Business License via [`info@nyeo.eu`](mailto:info@nyeo.eu).
-* **Game VFS & Delta SDK (`Nyzro-SDK` `.nzo` / `.zip`):**
-  1. **30-Day Free Local Evaluation:** Works out of the box with no key or registration (`stderr` logs one local evaluation notice).
-  2. **Commercial Shipping (`NYZLIC-1`):** Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** ([Nyeo](https://nyeo.eu)) or open a ticket on our **[Nyeo Discord](https://discord.gg/cNv8P6ecm2)** for `Indie` / `Studio` / `Enterprise` offline Ed25519 license keys — **zero cloud DRM, zero phone-home telemetry**.
+* **Desktop App & CLI (`NyzroStudio.exe`, `nyzro.exe`):** **100% free forever for personal, non-commercial use** under [LICENSE.md](LICENSE.md) — **zero nag screens, zero trial popups, zero expiration, and no license key required**. Commercial/business users, freelancers, and servers receive a 30-day evaluation before requiring a paid NYEO Business License (`€29/seat` or `€199` 10-seat pack via [`info@nyeo.eu`](mailto:info@nyeo.eu) or [Discord](https://discord.gg/cNv8P6ecm2)).
+* **Game VFS, Auto-Updater & AI SDK (`Nyzro-SDK` `.nzo` / `.zip`):**
+  1. **30-Day Local Evaluation & Community Free-to-Ship (`€0` under `€50k` LTM):** Test locally out of the box with no key or registration, and even ship public indie/hobby builds free under `€50,000` trailing 12-month revenue/funding with a *"Powered by Nyzro"* credit.
+  2. **Flexible Commercial Shipping (`0% Royalties`, Offline Ed25519 Keys — Zero Cloud DRM):** Perpetual per-title tiers (**Indie `€390`**, **Small Studio `€1,490`**, **Studio/AA `€4,900`** — each available as one-time purchase or **12-month Rent-to-Own**), **Publisher-Flat / Enterprise** (annual subscription from `€15,000/yr`), plus optional **20%/yr SDK update maintenance** after year 1 (existing shipped builds run forever with zero renewal required). *Tight pre-launch budget? Ask about our capped `0.5%` Zero-Upfront Revenue-Share option.*
+  3. Contact **[`info@nyeo.eu`](mailto:info@nyeo.eu)** ([Nyeo](https://nyeo.eu)) or open a ticket on our **[Nyeo Discord](https://discord.gg/cNv8P6ecm2)**.
 * See [LICENSE_SDK_COMMERCIAL.md](LICENSE_SDK_COMMERCIAL.md) and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---

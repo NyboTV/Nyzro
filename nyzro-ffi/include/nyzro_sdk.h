@@ -560,6 +560,94 @@ int32_t nyzro_stack_list_dir_json(
     size_t* out_len
 );
 
+/* --- Cross-Platform AI/ML In-VRAM Compression & Zero-Disk GPU Streaming (NYML v1) --- */
+
+typedef struct NyzroMlModelHandle NyzroMlModelHandle;
+
+/* Compression modes: 0=Auto, 1=Fast/Lossless (bit-exact, ~-30% VRAM), 2=Balanced/SmartE8M4 (~-40..45%), 3=Hybrid, 4=SmartE8M3 (linear), 5=Max/MaxCompact (full-model E8M3 + Zstd L19, ~-54..58% VRAM) */
+/* Packs ANY supported AI model (.safetensors, multi-shard folder/.index.json, .gguf, .onnx) into .nzo */
+int32_t nyzro_ml_pack_model(
+    const char* src_model_path,
+    const char* dst_nzo,
+    uint32_t mode,
+    uint32_t vram_budget_mb,
+    const char* password,
+    uint8_t recovery_percent,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_ml_pack_safetensors(
+    const char* src_safetensors,
+    const char* dst_nzo,
+    uint32_t mode,
+    uint32_t vram_budget_mb,
+    const char* password,
+    uint8_t recovery_percent,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_ml_inspect_json(
+    const char* input_path,
+    uint32_t mode,
+    uint32_t vram_budget_mb,
+    const char* password,
+    uint8_t** out_json_ptr,
+    size_t* out_json_len
+);
+
+int32_t nyzro_ml_open_nzo(
+    const char* nzo_path,
+    const char* password,
+    NyzroMlModelHandle** out_handle
+);
+
+int32_t nyzro_ml_open_model(
+    const char* model_path,
+    uint32_t mode,
+    uint32_t vram_budget_mb,
+    NyzroMlModelHandle** out_handle
+);
+
+int32_t nyzro_ml_open_safetensors(
+    const char* st_path,
+    uint32_t mode,
+    uint32_t vram_budget_mb,
+    NyzroMlModelHandle** out_handle
+);
+
+void nyzro_ml_close(NyzroMlModelHandle* handle);
+
+int32_t nyzro_ml_stats_json(
+    const NyzroMlModelHandle* handle,
+    uint8_t** out_json_ptr,
+    size_t* out_json_len
+);
+
+int32_t nyzro_ml_manifest_json(
+    const NyzroMlModelHandle* handle,
+    uint8_t** out_json_ptr,
+    size_t* out_json_len
+);
+
+int32_t nyzro_ml_gemv_f32(
+    const NyzroMlModelHandle* handle,
+    const char* tensor_name,
+    const float* x_in,
+    size_t cols,
+    float* y_out,
+    size_t rows
+);
+
+int32_t nyzro_ml_decompress_bf16(
+    const NyzroMlModelHandle* handle,
+    const char* tensor_name,
+    uint16_t* dst_bf16,
+    size_t dst_elems,
+    size_t* out_written
+);
+
 #ifdef __cplusplus
 }
 #endif

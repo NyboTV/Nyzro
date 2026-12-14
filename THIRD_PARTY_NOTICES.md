@@ -1,6 +1,6 @@
 # Third-Party Notices & Open-Source Attributions
 
-> **Product:** Nyzro Studio / Nyzro Archiver (v0.2.0)
+> **Product:** Nyzro Studio / Nyzro Archiver (v0.2.4)
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**
 > **Audit Result (Cargo.lock / cargo metadata):** 0 GPL, 0 LGPL, and 0 AGPL crates on the Windows target (all permissive / RARLAB reader-permitted terms).
 
@@ -22,9 +22,9 @@
 ### zip (9.9.0, MIT), sevenz-rust2 (0.27.0, Apache-2.0), tar (0.4.46, MIT OR Apache-2.0), bzip2-rs (0.1.2, MIT/Apache-2.0), libbz2-rs-sys (0.2.7, bzip2-1.0.6), ppmd-rust (1.5.2, MIT-0), lz4_flex (0.14.2, MIT), ed25519-dalek (2.2.0, BSD-3-Clause/MIT/Apache-2.0)
 - **Notice:** Foreign archive reading/extraction crates and offline Ed25519 signature verification built strictly without copyleft or non-permissive optional codecs.
 
-### unrar-rs (0.16.11, Apache-2.0 with RARLAB UnRAR Reader Restriction)
+### unrar-rs (0.16.11, Apache-2.0 with RARLAB UnRAR Reader Restriction — Desktop Studio & CLI only)
 - **Repository:** https://github.com/scryer-media/rarpar
-- **Notice:** Pure-Rust RAR archive reader/decompressor built with `default-features = false, features = ["crypto-rust"]` (zero `aws-lc-rs`, zero external RAR binary, no RAR writer/compressor). Supporting permissive crates include `ppmd-turbo` (`0.2.3`, `Apache-2.0`), `crc-turbo` (`1.11.2`, `(MIT OR Apache-2.0) AND Zlib`), `reedsolomon-rs` (`0.6.0`, `Apache-2.0`), `blake2s_simd` (`1.0.5`, `MIT`), and `rmp-serde` (`1.3.1`, `MIT`).
+- **Notice:** Pure-Rust RAR archive reader/decompressor enabled strictly in `nyzro-gui` and `nyzro-cli` via the optional `rar-reader` feature (`default-features = false, features = ["crypto-rust"]`; zero `aws-lc-rs`, zero external RAR binary, no RAR writer/compressor). The commercial Game/AI SDK (`nyzro-ffi` / `nyzro_sdk.dll` / `.so` / `.dylib`) is built **without** `rar-reader` and contains zero RARLAB-restricted code. Supporting permissive crates include `ppmd-turbo` (`0.2.3`, `Apache-2.0`), `crc-turbo` (`1.11.2`, `(MIT OR Apache-2.0) AND Zlib`), `reedsolomon-rs` (`0.6.0`, `Apache-2.0`), `blake2s_simd` (`1.0.5`, `MIT`), and `rmp-serde` (`1.3.1`, `MIT`).
 - **RARLAB License Restriction (from `unrar-rs` `LICENSE`):**
 
 ```text
@@ -49,8 +49,8 @@ is not available, and in source code comments of resulting package.
 - **Notice:** Permissively licensed under `MIT`, `Apache-2.0`, or `MIT OR Apache-2.0`. For dual-licensed `self_cell` (`1.3.0`, `Apache-2.0 OR GPL-2.0-only`), Nyzro strictly elects the permissive `Apache-2.0` license.
 
 ### FFmpeg Standalone CLI Tool (LGPL-3.0-or-later, `tools/ffmpeg.exe`)
-- **Upstream:** https://ffmpeg.org (built via https://github.com/BtbN/FFmpeg-Builds `win64-lgpl`)
-- **Notice:** Optional standalone LGPL-3.0 executable (`tools/ffmpeg.exe`, zero `--enable-gpl`, zero `--enable-nonfree`) invoked strictly as a separate OS subprocess (`CreateProcess`) exclusively when the user explicitly enables Smart Media Optimize. Nyzro links no LGPL/GPL libraries into its core binaries or SDK.
+- **Upstream:** https://ffmpeg.org (built via https://github.com/BtbN/FFmpeg-Builds `win64-lgpl`, version `n8.1.4-18-g22b33bc196-20261211`, commit `22b33bc196`)
+- **Notice:** Optional standalone LGPL-3.0 executable (`tools/ffmpeg.exe`, zero `--enable-gpl`, zero `--enable-nonfree`, `--disable-libx264`, `--disable-libx265`) invoked strictly as a separate OS subprocess (`CreateProcess`) exclusively when the user explicitly enables Smart Media Optimize. Nyzro links no LGPL/GPL libraries into its core binaries or SDK, and the commercial SDK bundle ships zero FFmpeg binaries. Complete license texts and the written corresponding-source offer are installed alongside the binary in `tools/FFMPEG_LGPL_3.0.txt`, `tools/FFMPEG_GPL_3.0.txt`, and `tools/FFMPEG_SOURCE_OFFER.txt`.
 
 ---
 
