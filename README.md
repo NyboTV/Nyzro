@@ -75,6 +75,7 @@ Download from **[Latest GitHub Release](https://github.com/NyboTV/Nyzro/releases
 | [`Linux .nzo (15.73 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.tar.gz (23.50 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | Linux x64 Bundle *(CI Build)* | **-33.07% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only binaries |
 | [`macOS .nzo (11.26 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.tar.gz (19.22 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | macOS Apple Silicon *(CI Build)* | **-41.40% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; CPU-only (unsigned) |
 | [`SDK .nzo (17.98 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.zip (54.45 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | **Multi-Platform Game VFS SDK** | **-66.99% smaller** as `.nzo` *(incl. 3% Reed-Solomon parity)*; Win64, Linux, macOS & Android libs |
+| [`Unpack .nzo (5.23 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) · [`.zip (7.66 MiB)`](https://github.com/NyboTV/Nyzro/releases/latest) | **Free `.nzo` Unpacker & Rescuer** | **-31.76% smaller** as `.nzo` *(incl. 3% FEC)*; royalty-free CLI + `nyzro_unpack.dll/.lib/.h` ([Docs](nyzro-unpack/README_UNPACK.md)) |
 | [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/latest) | Verification Checksums | Exact SHA-256 digests for every `.exe`, `.zip`, `.tar.gz`, and `.nzo` release file |
 
 ```powershell
@@ -148,6 +149,7 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 
 ## 📄 Free Personal Use, Community Tier & Commercial Licensing
 
+* **Free Standalone Unpacker & Rescuer (`nyzro-unpack`, `nyzro_unpack.dll/.lib/.h`):** **100% royalty-free for personal AND commercial integration** under [nyzro-unpack/LICENSE_UNPACK.md](nyzro-unpack/LICENSE_UNPACK.md) — embed native `.nzo` extraction, listing, SHA-256 verification, and Reed-Solomon repair into file managers, mod managers, launchers, backup tools, or OS integrations with zero fees and zero license keys *(extraction/verification/repair only; creating an encoder/packer from it is prohibited)*.
 * **Desktop App & CLI (`NyzroStudio.exe`, `nyzro.exe`):** **100% free forever for personal, non-commercial use** under [LICENSE.md](LICENSE.md) — **zero nag screens, zero trial popups, zero expiration, and no license key required**. Commercial/business users, freelancers, and servers receive a 30-day evaluation before requiring a paid NYEO Business License (`€29/seat` or `€199` 10-seat pack via [`info@nyeo.eu`](mailto:info@nyeo.eu) or [Discord](https://discord.gg/cNv8P6ecm2)).
 * **Game VFS, Auto-Updater & AI SDK (`Nyzro-SDK` `.nzo` / `.zip`):**
   1. **30-Day Local Evaluation & Community Free-to-Ship (`€0` under `€50k` LTM):** Test locally out of the box with no key or registration, and even ship public indie/hobby builds free under `€50,000` trailing 12-month revenue/funding with a *"Powered by Nyzro"* credit.
