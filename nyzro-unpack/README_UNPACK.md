@@ -10,9 +10,9 @@ Use `nyzro-unpack` to integrate native `.nzo` extraction, listing, SHA-256 verif
 
 | File | Purpose |
 |---|---|
-| `nyzro-unpack.exe` | Standalone CPU-only CLI unpacker, verifier & Reed-Solomon rescuer |
-| `nyzro_unpack.dll` | Standalone panic-safe C-ABI shared library (zero packer / zero VFS / zero license checks) |
-| `nyzro_unpack.lib` | Windows import library for C / C++ / Rust / Zig linkers |
+| `nyzro-unpack.exe` / `nyzro-unpack` | Standalone CPU-only CLI unpacker, verifier & Reed-Solomon rescuer *(Windows / Linux / macOS)* |
+| `nyzro_unpack.dll` / `libnyzro_unpack.so` / `libnyzro_unpack.dylib` | Standalone panic-safe C-ABI shared library *(zero packer / zero VFS / zero license checks; Android package includes `jniLibs/arm64-v8a/` & `jniLibs/armeabi-v7a/`)* |
+| `nyzro_unpack.lib` | Windows import library for C / C++ / Rust / Zig linkers *(Windows bundle)* |
 | `include/nyzro_unpack.h` | Public C99 / C++17 header (`7` clean functions) |
 | `LICENSE_UNPACK.md` | Royalty-free personal & commercial unpacker redistribution license |
 | `THIRD_PARTY_NOTICES.md` | Third-party open-source component attributions |
