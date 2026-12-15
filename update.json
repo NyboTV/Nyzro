@@ -1,12 +1,30 @@
 {
   "version": "0.2.4",
-  "release_notes": "Nyzro v0.2.4: Major engine & pipeline speedup (barrier-free small-file streaming pool, parallel Reed-Solomon 3% FEC waves, 5x lower unpack RAM on multi-GB archives, continuous archive conversion pool, GBDT router refinements, encrypted+FEC auto-heal fix), AI Model Shrinker tab (GPU VRAM-compressed safetensors/GGUF/ONNX with fused Vulkan GEMV), flexible Indie/Small Studio/Studio SDK licensing (free under 50k EUR LTM, Rent-to-Own), and full 3-mode Auto-Updater documentation.",
+  "release_notes": "Nyzro v0.2.4: Faster barrier-free engine & parallel 3% Reed-Solomon FEC, 5x lower unpack RAM on multi-GB archives, AI Model Shrinker tab (lossless GPU VRAM compression), and free standalone nyzro-unpack.",
   "files": [
     {
-      "relative_path": "Nyzro-Setup-0.2.4-x64.exe",
-      "size": 98246144,
-      "sha256": "93aec5281b6260f02dd273419e9c582dc5b782efaf107558f6a6dbf3a39a6725",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/v0.2.4/Nyzro-Setup-0.2.4-x64.exe"
+      "relative_path": "NyzroStudio.exe",
+      "size": 28403712,
+      "sha256": "6d5f40bb0db75bc2e94c672f1999267a8b18de7a43ec9f2b837c3012b58051b9",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/NyzroStudio.exe"
+    },
+    {
+      "relative_path": "nyzro.exe",
+      "size": 22262272,
+      "sha256": "392dbee32e20775d077d10c6ee8030c39e54c49d781367d069b67ff8893f087e",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/nyzro.exe"
+    },
+    {
+      "relative_path": "Nyzro-Uninstall.exe",
+      "size": 12960256,
+      "sha256": "9886ab4d0787c33beecab89efd3a529d88d1a5b98efde6e0df9c88b35533bb1c",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/Nyzro-Uninstall.exe"
+    },
+    {
+      "relative_path": "nyzro_shell_ext.dll",
+      "size": 379904,
+      "sha256": "fc0f3c35d24f78221637506782030ef6253fce2e03aa7c757917f6713a66a77f",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/nyzro_shell_ext.dll"
     }
   ]
 }
