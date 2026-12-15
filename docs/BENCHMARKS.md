@@ -7,6 +7,7 @@
 ## 1. Test Hardware & Methodology Disclosures
 
 * **Reference Workstation:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060** · 31.8 GiB RAM · Local NVMe SSD.
+* **Tested Versions (Explicit Version Transparency):** Every benchmark section below explicitly states the exact Nyzro version it was measured on (`v0.2.4` for the full cross-tool baseline matrices; `v0.2.5` for all newly changed/added `v0.2.5` paths in Section 4.6) so results are never mixed or ambiguous.
 * **Run Settings:** [`scripts/benchmark_reproduce.py`](../scripts/benchmark_reproduce.py) invokes `nyzro.exe` with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` tested on `fast`).
 * **Medians & Iteration Counts:** Corpora (`160–252 MiB`) reside on local NVMe under warm OS page cache across sequential iterations:
   * **`nyzro fast`, `fast --verify skip`, `optimal`, `game-vfs`, `7-Zip -mx5`, and `WinRAR -m3 / -m5 -s`** report **3-run medians** (`--runs 3`, with exact `[min..max]` pack times).
@@ -16,7 +17,7 @@
 
 ---
 
-## 2. Standard & Game-Asset Corpora (All 4 Datasets)
+## 2. Standard & Game-Asset Corpora (All 6 Datasets — Measured on `v0.2.4`)
 
 ### 2.1 DirectX 3D Simulation Game Assets (`.dds` Textures & 3D Meshes, `260.81 MiB` / `273,475,291 B`, 173 files)
 
@@ -122,7 +123,7 @@ Concurrent 1-run pass on the same workstation (`--no-calibration --deterministic
 
 ---
 
-## 3. Zero-Disk Game-VFS & Mutated Binary Delta (`.nyzd`) Benchmarks
+## 3. Zero-Disk Game-VFS & Mutated Binary Delta (`.nyzd`) Benchmarks (`v0.2.4`)
 
 ### 3.1 Live Unity 6 3D URP Full-Game Build (Standard Export vs. Nyzro `GAME_VFS` SDK)
 
@@ -180,7 +181,7 @@ Direct side-by-side comparison measured through `nyzro_sdk.dll` (`i7-13700F`, NV
 
 ---
 
-## 4. Large Real-World Workloads, Archive Conversion & Optical Disc Images
+## 4. Large Real-World Workloads, Archive Conversion & Optical Disc Images (`v0.2.4`)
 
 All workloads below were verified 100% SHA-256 bit-exact on the reference workstation (`--no-calibration --verify full`):
 
@@ -224,7 +225,20 @@ Measured on `Windows 11 x64` · `i7-13700F` · `NVIDIA GeForce RTX 4060` (Vulkan
   * `silesia` GUI default (`46.28 MiB` in `9.76 s`): **`64 KiB` mid-archive byte wipe** auto-healed **100% SHA-256 bit-exact** via `nyzro-unpack verify --repair` in **`1.79 s`** (`fec_repaired_shards=2`).
   * `Game_Test_1` (`3,317.76 MiB` Godot `.pck`, GUI default `3%` FEC): packed to `3,229.87 MiB` in `31.07 s`, unpacked via `nyzro-unpack.exe` in **`4.42 s` (`751.5 MiB/s`)**.
 * **Free Standalone Unpacker (`nyzro-unpack.exe` / `nyzro_unpack.dll`):** Unpacks `silesia` (`fast`) in **`0.233 s` (`867.5 MiB/s`)**, `game-vfs` in **`0.425 s` (`475.6 MiB/s`)**, and `rust-lld.exe` (`game-vfs`) in **`0.484 s` (`430.5 MiB/s`)**.
-* **Multi-Engine & Language SDK Verification Matrix:** See the live-verified 10-target matrix (Unity 6, Godot 4.8 .NET, Ren'Py 8.3.7, LÖVE2D 11.5, C++17, C# .NET 8/10, Python 3.12, Node.js v23, Safe Rust, Go 1.27.5, plus GameMaker C-Bridge & untested targets) at the top of **[`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md#sdk-verification--benchmark-status-v024)** and **[`docs/SDK_AND_VFS.md`](SDK_AND_VFS.md#0-sdk-verification--benchmark-status-v024)**.
+* **Multi-Engine & Language SDK Verification Matrix:** See the live-verified 10-target matrix (Unity 6, Godot 4.8 .NET, Ren'Py 8.3.7, LÖVE2D 11.5, C++17, C# .NET 8/10, Python 3.12, Node.js v23, Safe Rust, Go 1.27.5, plus GameMaker C-Bridge & untested targets) at the top of **[`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md)** and **[`docs/SDK_AND_VFS.md`](SDK_AND_VFS.md)**.
+
+### 4.6 `v0.2.5` Release Verification & Regression Benchmarks (`Nyzro v0.2.5`)
+
+Measured on `Windows 11 x64` · `i7-13700F` · `RTX 4060` with `v0.2.5` release binaries (`nyzro.exe`, `nyzro_sdk.dll`, `nyzro-unpack.exe`):
+
+| Test / Workload (`v0.2.5`) | Input | Measured Result (`v0.2.5`) | vs. `v0.2.4` Baseline / Notes |
+|---|---|---|---|
+| **Small-File App Tree (`game-vfs`, `--verify full`)** | `1,433.11 MiB` (`21,034` files) | **`630.82 MiB`** (`44.02%`) · **`29.00 s`** pack · `20.47 s` unpack | **`-1.41 s` faster** vs `v0.2.4` (`30.41 s`), `0` size regression |
+| **Silesia (`game-vfs`, `--verify full`)** | `202.12 MiB` (`12` files) | **`50.49 MiB`** (`24.98%`) · `8.90 s` pack · `0.48 s` unpack · `0.87 ms` mount | 100% parity with `v0.2.4` |
+| **Custom Engine Allocator (`nyzro_set_allocator`)** | `21,034`-file VFS mount + read | `custom_active=true` · **`126,844`** custom allocs · `0` leaks | Zero overhead when unset |
+| **SDK Debug Mode (`nyzro_sdk_set_debug`)** | Live `nyzro_sdk.dll` log | Structured file log written · **`0`** leaked `NYZLIC-*` secrets | Auto-redacts keys & user home paths |
+| **Folder-to-Folder Diff (`nyzro diff <dirA> <dirB>`)** | `40` -> `41` files (2 updated) | **`5,336 B`** `.nyzd` patch in **`0.34 s`** | 100% SHA-256 bit-exact after `nyzro patch` |
+| **Long-Term Recovery (`nyzro-unpack rescue`)** | Corrupted `3%` FEC `.nzo` | `NYZ2` detected · `1` shard healed · **`40/40`** files in **`19.0 ms`** | 100% SHA-256 bit-exact recovery |
 
 ---
 

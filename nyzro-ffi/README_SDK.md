@@ -7,11 +7,11 @@
 
 ---
 
-## SDK Verification & Benchmark Status (`v0.2.5`)
+## SDK Verification & Benchmark Status (`v0.2.4` Baseline · `v0.2.5` Additions Verified)
 
-> **Transparency first:** Every row below explicitly shows which integrations were **live-verified on real hardware** (`Windows 11 x64`, `i7-13700F`, `RTX 4060`, `v0.2.5` release binaries on a `95.66 MiB -> 19.11 MiB` `game-vfs` pack with a `39.4 KiB` `.nyzd` delta patch, unless noted otherwise) and which ones are **CI-only or still untested**.
+> **Transparency first:** Every row below explicitly shows which integrations were **live-verified on real hardware** (`Windows 11 x64`, `i7-13700F`, `RTX 4060` — full multi-engine matrix measured on `v0.2.4` release binaries on a `95.66 MiB -> 19.11 MiB` `game-vfs` pack with a `39.4 KiB` `.nyzd` delta patch; `v0.2.5` additions `nyzro_set_allocator`, `nyzro_sdk_set_debug`, `ZstdDict`, and `nyzro-unpack rescue` live-verified on `v0.2.5`) and which ones are **CI-only or still untested**.
 
-| SDK Integration / Engine | Bundle Path | Status | Measured Results / Notes (`v0.2.5`) |
+| SDK Integration / Engine | Bundle Path | Status | Measured Results / Notes (`v0.2.4` / `v0.2.5`) |
 |---|---|---|---|
 | **Unity 6 (`6000.0.85f2`) UPM** | `unity/` | **Verified (Live 3D URP Build)** | Full build `1,184.49 -> 744.73 MiB` (`-37.13%`), **`16 ms`** live mount+load, `0.73 ms` median VFS mount, `1,686.9 MiB/s` cached 8T, `66.3 KiB` `.nyzd` patch (`99.99%` saved) |
 | **Godot 4 .NET (`4.8-stable` C#)** | `godot/NyzroGodotVfs.cs` | **Verified (Live Runtime)** | **`0.16 ms`** mount, `508.6 MiB/s` cold, **`5,753.2 MiB/s`** cached, `1.71 s` `.nyzd` delta patch + remount, `100%` SHA-256 |
@@ -35,7 +35,7 @@
 
 ---
 
-## Standard Game Export vs. Nyzro SDK — Size, Speed & Update Comparison (`v0.2.5`)
+## Standard Game Export vs. Nyzro SDK — Size, Speed & Update Comparison (`v0.2.4` Baseline · Verified Parity on `v0.2.5`)
 
 Measured side-by-side on `Windows 11 x64` (`i7-13700F`, NVMe SSD) via `nyzro_sdk.dll` across real game workloads from **200 MiB to 9+ GiB**:
 
@@ -163,7 +163,7 @@ Nyzro-SDK-vX.Y.Z/
 
 ## Engine Integration Quick Start
 
-> See the **[SDK Verification & Benchmark Status (`v0.2.4`)](#sdk-verification--benchmark-status-v024)** table at the top of this document for live test status, hardware measurements, and untested targets.
+> See the **[SDK Verification & Benchmark Status](#sdk-verification--benchmark-status-v024-baseline--v025-additions-verified)** table at the top of this document for live test status, hardware measurements, and untested targets.
 > Multi-platform native binaries (`linux-x64`, `android-arm64`/`armeabi-v7a`, and optional `macos-arm64`) are bundled in full multi-platform release packages; local Windows developer builds include `win-x64`.
 
 ### 1. Unity UPM Package (`unity/`)
