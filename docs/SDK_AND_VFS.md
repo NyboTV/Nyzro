@@ -14,7 +14,7 @@ Full hardware measurements (`Windows 11 x64`, `i7-13700F`, `RTX 4060`) & honest 
 | **Godot 4 .NET (`4.8-stable` C#)** | **Verified (Live Runtime)** | **`0.16 ms`** mount, `508.6 MiB/s` cold, **`5,753.2 MiB/s`** cached, `1.71 s` `.nyzd` delta + remount, `100%` SHA-256 |
 | **Ren'Py (`8.3.7`)** | **Verified (Live Runtime)** | Lint + live `renpy.loader` hook OK, **`0.26 ms`** mount, `419.8 MiB/s` cold, **`1,559.9 MiB/s`** cached, `1.61 s` `.nyzd` patch + remount |
 | **LÖVE2D (`11.5`) / LuaJIT FFI** | **Verified (Live Runtime)** | **`0.22 ms`** mount, `499.1 MiB/s` cold, **`3,213.2 MiB/s`** cached, `1.83 s` signed HTTP `.nyzd` update |
-| **C / C++17 & `GameUpdater.exe`** | **Verified (MinGW `g++ -O2`)** | **`0.19 ms`** mount, `553.9 MiB/s` cold, **`4,265.5 MiB/s`** cached, `2.05 s` signed HTTP `.nyzd` update |
+| **Custom C / C++17 Engines & `GameUpdater.exe`** | **Verified (MinGW `g++ -O2`)** | Inhouse/proprietary C/C++ engines (`82` C99 exports, `0` external DLLs): **`0.19 ms`** mount, `553.9 MiB/s` cold, **`4,265.5 MiB/s`** cached, `2.05 s` signed HTTP `.nyzd` update |
 | **C# / .NET (`8.0` / `10.0`)** | **Verified (`.NET 8.0.428`)** | **`0.21 ms`** mount, `542.2 MiB/s` cold, **`7,077.0 MiB/s`** cached, `1.82 s` signed HTTP `.nyzd` update |
 | **Python (`3.12`) VFS & AI ML** | **Verified (`test_python_sdk` + `test_ml_sdk`)** | **`0.21 ms`** mount, `461.6 MiB/s` cold, **`1,704.4 MiB/s`** cached; RTX 4060 ML FFI `100%` bit-exact (`214.88 GB/s` GEMV) |
 | **Node.js / TS / Electron (`koffi`)** | **Verified (Node `v23.11.1`)** | **`0.25 ms`** mount, `563.1 MiB/s` cold, **`6,388.4 MiB/s`** cached, `1.94 s` signed HTTP update *(RPG Maker MZ IDE untested)* |
@@ -26,6 +26,19 @@ Full hardware measurements (`Windows 11 x64`, `i7-13700F`, `RTX 4060`) & honest 
 | **Unreal Engine 5 (`5.3+`)** | **Untested (Source Only)** | Plugin source provided; live UE5 Editor/packaged build pending |
 | **Android (Java / Kotlin / JNI)** | **CI-Built Only (Device Untested)** | `arm64-v8a` & `armeabi-v7a` `.so` compiled in CI; physical device validation pending |
 | **Linux x64 & macOS ARM64** | **CI-Tested Only** | Compiled & unit-tested in CI; bare-metal SteamOS/macOS game builds welcome |
+
+### Standard Export vs. Nyzro `game-vfs` by Game Size (`v0.2.4`, `nyzro_sdk.dll`)
+
+| Game Size / Workload | Standard Export | Standard ZIP | Nyzro `game-vfs` (`.nzo`) | Mount & Read Speed | Small Update (`.nyzd`) |
+|---|---:|---:|---:|---|---|
+| **Small (`202 MiB`, Mixed)** | `202.12 MiB` | `65.06 MiB` | **`50.49 MiB`** (**-75.0%** vs Raw, **-22.4%** vs ZIP) | `0.28 ms` mount · `1,665 MiB/s` 8T | **`52.5 KiB`** (**-99.90%**) |
+| **Medium (`1.40 GiB`, `20k+` loose files)** | `1,433.11 MiB` (`1,942 ms`/500f) | `977.45 MiB` (`74 ms`/500f) | **`630.81 MiB`** (**-56.0%** vs Raw, **-35.5%** vs ZIP) | `27.9 ms` mount · **`10.9 ms`** cached/500f (**178x** vs OS) | Sub-MB delta vs full ZIP |
+| **Medium (`1.18 GiB`, Live Unity 6 3D)** | `1,184.49 MiB` | — | **`744.73 MiB`** (**-37.1%** full / **-52.1%** scenes) | `0.73 ms` mount (`16 ms` in-game) · `1,687 MiB/s` 8T | **`66.3 KiB`** (**-99.99%**) |
+| **Large (`3.24 GiB`, Godot `.pck` pre-comp.)** | `3,317.76 MiB` | `3,187.83 MiB` (`74.7 s`) | **`3,140.14 MiB`** (**-5.4%**, `39.6 s`) | `0.92 ms` mount · `1,463 MiB/s` 8T · `p50` `1.86 ms` | **`214.0 KiB`** on `64 KiB` edit (**-99.993%**) |
+| **Very Large (`9.07 GiB`, Ren'Py `8k` files)** | `9,292.47 MiB` (`.rpa`) | `9,201.10 MiB` (`252.9 s`) | **`4,884.99 MiB`** (**-47.4% / -4.30 GiB**, `32.2 s`) | `10.96 ms` mount · `1,668 MiB/s` 8T · 200f in `0.64 s` | Sub-MB `.nyzd` vs `9.07 GiB` `.rpa` |
+
+* **AES-256-GCM Encrypted VFS:** `29.4 ms` (payload) / `65.0 ms` (payload + filenames) one-time startup mount, **`0%` cached read penalty** (`1,796–1,813 MiB/s` 8T).
+* **`NyzroMountStack` (`Base` + `DLC` + `Mod`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg override lookup+read; **`set_budget_ex` (`200 MiB/s` cap):** `194.7 MiB/s` verified on `3.24 GiB` `.pck`.
 
 ---
 

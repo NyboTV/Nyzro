@@ -17,7 +17,7 @@
 | **Godot 4 .NET (`4.8-stable` C#)** | `godot/NyzroGodotVfs.cs` | **Verified (Live Runtime)** | **`0.16 ms`** mount, `508.6 MiB/s` cold, **`5,753.2 MiB/s`** cached, `1.71 s` `.nyzd` delta patch + remount, `100%` SHA-256 |
 | **Ren'Py (`8.3.7`)** | `renpy/nyzro_renpy.rpy` | **Verified (Live Runtime)** | Lint + live `renpy.loader.load_core()` hook passed, **`0.26 ms`** mount, `419.8 MiB/s` cold, **`1,559.9 MiB/s`** cached, `1.61 s` `.nyzd` patch + remount, `100%` SHA-256 |
 | **LÖVE2D (`11.5`) / LuaJIT FFI** | `lua/nyzro_ffi.lua` | **Verified (Live Runtime)** | **`0.22 ms`** mount, `499.1 MiB/s` cold, **`3,213.2 MiB/s`** cached, `1.83 s` Ed25519-signed HTTP `.nyzd` update, `100%` SHA-256 |
-| **C / C++17 & `GameUpdater.exe`** | `include/`, `cpp/`, `examples/` | **Verified (MinGW `g++ -O2`)** | **`0.19 ms`** mount, `553.9 MiB/s` cold, **`4,265.5 MiB/s`** cached, `cpp_vfs_demo` + `GameUpdater.exe` signed HTTP update `2.05 s`, `100%` SHA-256 |
+| **Custom C / C++17 Engines & `GameUpdater.exe`** | `include/`, `cpp/`, `cmake/`, `examples/` | **Verified (MinGW `g++ -O2`)** | Inhouse/proprietary C/C++ engines (`82` C99 exports, `0` external DLLs): **`0.19 ms`** mount, `553.9 MiB/s` cold, **`4,265.5 MiB/s`** cached, `GameUpdater.exe` signed HTTP update `2.05 s` |
 | **C# / .NET (`8.0` / `10.0`)** | `csharp/NyzroSdk.cs` | **Verified (`.NET 8.0.428`)** | **`0.21 ms`** mount, `542.2 MiB/s` cold, **`7,077.0 MiB/s`** cached, `NyzroEntryStream` + signed HTTP update `1.82 s`, `100%` SHA-256 |
 | **Python (`3.12`) VFS & AI ML** | `python/nyzro_sdk.py`, `nyzro_ml.py` | **Verified (`test_python_sdk` + `test_ml_sdk`)** | **`0.21 ms`** mount, `461.6 MiB/s` cold, **`1,704.4 MiB/s`** cached, `nyzro_updater_cli.py` `1.91 s`; RTX 4060 ML FFI `100%` bit-exact (`214.88 GB/s` GEMV) |
 | **Node.js / TS / Electron** | `nodejs/nyzro_sdk.mjs` | **Verified (Node `v23.11.1` + `koffi`)** | **`0.25 ms`** mount, `563.1 MiB/s` cold, **`6,388.4 MiB/s`** cached, `1.94 s` signed HTTP `.nyzd` update, `100%` SHA-256 *(RPG Maker MZ IDE plugin runtime untested)* |
@@ -32,6 +32,29 @@
 | **Consoles (PS5 / Xbox / Switch)** | Enterprise NDA | **On Request (NDA)** | Custom static SDK libraries built under studio NDA via `info@nyeo.eu` |
 
 > *Running an untested target (UE5, GameMaker IDE, Godot GDExtension, RPG Maker MZ, Android device, SteamOS, or macOS)? Share your results via [GitHub Issues](https://github.com/NyboTV/Nyzro/issues) or [Discord](https://discord.gg/cNv8P6ecm2) to get credited in our verified matrix.*
+
+---
+
+## Standard Game Export vs. Nyzro SDK — Size, Speed & Update Comparison (`v0.2.4`)
+
+Measured side-by-side on `Windows 11 x64` (`i7-13700F`, NVMe SSD) via `nyzro_sdk.dll` across real game workloads from **200 MiB to 9+ GiB**:
+
+| Game Size / Workload | Standard Export (`Raw` / `.pck` / `.rpa` / Loose) | Standard ZIP (`.love` / Store ZIP) | Nyzro `game-vfs` (`.nzo`) | Space Saved | Zero-Disk Mount & Read (`nyzro_sdk.dll`) | Small Update Download (Standard vs. `.nyzd`) |
+|---|---:|---:|---:|---:|---|---|
+| **Small — Mixed Assets (`202.12 MiB`, 12 files)** | `202.12 MiB` | `65.06 MiB` (`DEFLATE -6`) | **`50.49 MiB`** *(L19)* · `55.26 MiB` *(L9)* · `60.55 MiB` *(L3)* | **-75.0%** vs Raw · **-22.4%** vs ZIP | **`0.28 ms`** mount · `516.8 MiB/s` cold · **`1,664.7 MiB/s`** 8T cached | `50.49 MiB` full vs. **`52.5 KiB`** `.nyzd` (**-99.90%**) |
+| **Medium — 20k+ Loose Files (`1,433.11 MiB`, `20,295` files)** | `1,433.11 MiB` *(500 files OS read: **`1,942.1 ms`**)* | `977.45 MiB` *(500 files: `74.4 ms`)* | **`630.81 MiB`** | **-56.0%** vs Loose · **-35.5%** vs ZIP | `27.87 ms` mount · 500 files **`93.6 ms`** cold (**20.7x** vs OS) · **`10.9 ms`** cached (**178x** vs OS) | Re-ship loose files / `977 MiB` ZIP vs. tiny `.nyzd` delta |
+| **Medium — Live Unity 6 3D URP Full Game (`1,184.49 MiB`)** | `1,184.49 MiB` (`960.55 MiB` scenes) | — | **`744.73 MiB`** (`460.43 MiB` `.nzo`) | **-37.1%** full game · **-52.1%** scenes | **`0.73 ms`** mount (`16 ms` in-game bundle load) · **`1,686.9 MiB/s`** 8T cached | `460.4 MiB` full vs. **`66.3 KiB`** `.nyzd` (**-99.99%**) |
+| **Large — Godot `.pck` Pre-Compressed (`3,317.76 MiB` / `3.24 GiB`)** | `3,317.76 MiB` *(uncompressed `.pck`)* | `3,187.83 MiB` (`74.71 s`) | **`3,140.14 MiB`** (`39.61 s`, **1.9x** faster than ZIP) | **-5.4%** *(honest: already pre-compressed media)* | **`0.92 ms`** mount · `608.0 MiB/s` cold · **`1,462.8 MiB/s`** 8T · `p50` seek `1.86 ms` | `3,317.8 MiB` `.pck` vs. **`214.0 KiB`** `.nyzd` on `64 KiB` edit (**-99.993%**) |
+| **Very Large — Ren'Py Game (`9,292.47 MiB` / `9.07 GiB`, `8,016` files)** | `9,292.47 MiB` *(uncompressed `.rpa`)* | `9,201.10 MiB` (`252.92 s`, `-0.98%`) | **`4,884.99 MiB`** (`32.22 s`, **7.85x** faster than ZIP) | **-47.4%** (`-4.30 GiB`) vs `.rpa` · **-46.9%** vs ZIP | **`10.96 ms`** mount · `488.4 MiB/s` cold · **`1,667.8 MiB/s`** 8T · 200 files (396 MiB) in **`0.64 s`** (`616 MiB/s`) | `9.07 GiB` `.rpa` / `4.88 GiB` full vs. sub-MB `.nyzd` |
+
+> **Honest Engineering Takeaway:**
+> * On **uncompressed assets, Unity bundles, Ren'Py PNGs/scripts, textures, meshes, and multi-thousand-file builds**, Nyzro shrinks the shipped build by **`37%–56%`** (up to **`-4.30 GiB`** on a single `9.07 GiB` game) while cutting multi-file load time by up to **`20x–178x`** vs. loose files.
+> * On **already pre-compressed containers** (`.mp4`, `.ogg`, `.webp`, or pre-compressed Godot `.pck`), compression savings are naturally modest (~`5%`) — there, the decisive win is **`< 1 ms` Zero-Disk mounting** plus **`99.9%+` smaller `.nyzd` delta updates** (`214 KiB` instead of re-downloading `3.24 GiB`).
+
+### Verified Runtime Features (`nyzro_sdk.dll` on `v0.2.4`)
+* **AES-256-GCM Encrypted VFS (Asset Protection):** `Plain` (`0.28 ms` mount / `516.8 MiB/s` cold / `1,664.7 MiB/s` 8T cached) vs. **`Encrypted Payload`** (`29.44 ms` one-time Argon2id mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached) vs. **`Encrypted Payload + Filenames`** (`65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached) — **zero cached gameplay penalty**.
+* **`NyzroMountStack` (3-Layer `Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 stacked archives, **`4.76 µs`** average priority lookup + read, verified dynamic unmount fallback (`Mod -> DLC -> Base`).
+* **Gameplay-Safe Bandwidth Cap (`set_budget_ex`):** Tested with `200 MiB/s` cap on the `3.24 GiB` `.pck` archive — measured **`194.7 MiB/s`** steady throughput with zero frame-time spikes (`useGpu = false` default).
 
 ---
 

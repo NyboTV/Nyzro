@@ -157,6 +157,22 @@ Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`Te
 | **Unity Slice (*FOUNDRY*, 121 files)** *(4 KiB DLL mutation + JSON + 64 KiB `.assets`)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
 | **DirectX Game Assets (*FS25*, 77 files)** *(updated `.xml` + 32 KiB `.dds` mutation)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
 | **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB asset update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
+| **Godot `.pck` Monolith (`3.24 GiB`, pre-compressed)** *(64 KiB mid-`.pck` mutation)* | 3,317.76 MiB | 3,140.14 MiB | **214.0 KiB** (`0.007%`) | **99.993%** | 13.97 s | — |
+
+### 3.4 Standard Game Export vs. Nyzro `game-vfs` SDK Across 4 Game Sizes (`v0.2.4`)
+
+Direct side-by-side comparison measured through `nyzro_sdk.dll` (`i7-13700F`, NVMe SSD):
+
+| Tier / Workload | Standard Export | Standard ZIP | Nyzro `game-vfs` (`.nzo`) | Mount Median | Cold / 8T Cached Read | Seek Latency (`64 KiB` `p50` / `p99`) | Key Advantage vs. Standard |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **Small (`202.12 MiB`, Silesia)** | `202.12 MiB` | `65.06 MiB` (`DEFLATE -6`) | **`50.49 MiB`** (`-75.0%` / `-22.4%` vs ZIP) | **0.28 ms** | `516.8` / **`1,664.7 MiB/s`** | `1.21` / `6.85 ms` | Smaller & faster than ZIP + `52.5 KiB` `.nyzd` |
+| **Medium (`1,433.11 MiB`, `20,295` files)** | `1,433.11 MiB` (`1,942.1 ms`/500f) | `977.45 MiB` (`74.4 ms`/500f) | **`630.81 MiB`** (`-56.0%` / `-35.5%` vs ZIP) | **27.87 ms** | `93.6 ms` cold / **`10.9 ms`** cached (500f) | — | **20.7x–178x faster** multi-file load vs loose OS files |
+| **Large (`3,317.76 MiB`, Godot `.pck`)** | `3,317.76 MiB` | `3,187.83 MiB` (`74.71 s`) | **`3,140.14 MiB`** (`-5.35%`, `39.61 s`) | **0.92 ms** | `608.0` / **`1,462.8 MiB/s`** | `1.86` / `3.86 ms` | **1.9x** faster than ZIP + **`214 KiB` `.nyzd`** (`-99.993%`) |
+| **Very Large (`9,292.47 MiB`, Ren'Py)** | `9,292.47 MiB` (`.rpa`) | `9,201.10 MiB` (`252.92 s`, `-0.98%`) | **`4,884.99 MiB`** (`-47.43%`, `32.22 s`) | **10.96 ms** | `488.4` / **`1,667.8 MiB/s`** | `1.80` / `5.48 ms` | **`-4.30 GiB` smaller**, **7.85x** faster than ZIP, 200f 8T in `0.64 s` |
+
+* **AES-256-GCM Encrypted VFS vs. Plain (`202 MiB`):** Payload-only `29.44 ms` mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached; Payload + Encrypted Filenames `65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached (`0%` cached overhead).
+* **`NyzroMountStack` (`Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg priority lookup + read, verified live unmount fallback.
+* **`set_budget_ex` Gameplay Throttle (`200 MiB/s` cap on `3.24 GiB` `.pck`):** Measured **`194.7 MiB/s`** steady throughput.
 
 ---
 
