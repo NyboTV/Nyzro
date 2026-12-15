@@ -22,7 +22,8 @@
   "homepage": "https://github.com/NyboTV/Nyzro",
   "repository": {
     "type": "git",
-    "url": "https://github.com/NyboTV/Nyzro.git"
+    "url": "git+https://github.com/NyboTV/Nyzro.git",
+    "directory": "nyzro-ffi/nodejs"
   },
   "keywords": [
     "nyzro",
