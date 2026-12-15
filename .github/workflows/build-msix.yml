@@ -1,0 +1,87 @@
+name: Build Microsoft Store MSIX
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Nyzro version without leading v (defaults to update.json version)"
+        required: false
+        type: string
+      package_name:
+        description: "Partner Center Identity Name (optional; overrides MSIX_PACKAGE_NAME repo var)"
+        required: false
+        type: string
+      publisher:
+        description: "Partner Center Publisher CN=... (optional; overrides MSIX_PUBLISHER repo var)"
+        required: false
+        type: string
+      publisher_display_name:
+        description: "Publisher Display Name (optional; defaults to NYEO Digital)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  build-msix:
+    name: Pack Microsoft Store MSIX (windows-latest)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout public repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python & Pillow
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Pillow for Store PNG icon generation
+        run: python -m pip install --upgrade pillow
+
+      - name: Resolve version & download Windows binaries from updater payload tag
+        id: meta
+        shell: pwsh
+        run: |
+          $ver = "${{ inputs.version }}"
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            $u = Get-Content update.json -Raw | ConvertFrom-Json
+            $ver = $u.version
+          }
+          $ver = $ver.Trim().TrimStart('v', 'V')
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          $tag = "updater-win-x64-v$ver"
+          $binDir = Join-Path $env:RUNNER_TEMP "nyzro_msix_bins"
+          New-Item -ItemType Directory -Force -Path $binDir | Out-Null
+          "bin_dir=$binDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+          foreach ($f in @("NyzroStudio.exe", "nyzro.exe", "nyzro_shell_ext.dll")) {
+            $url = "https://github.com/NyboTV/Nyzro/releases/download/$tag/$f"
+            Write-Host "Downloading $url ..."
+            curl.exe -fSL $url -o (Join-Path $binDir $f)
+            if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
+          }
+
+      - name: Pack MSIX with Microsoft Windows SDK makeappx.exe
+        shell: pwsh
+        env:
+          MSIX_PACKAGE_NAME: ${{ inputs.package_name || vars.MSIX_PACKAGE_NAME || 'NYEO.NyzroStudio' }}
+          MSIX_PUBLISHER: ${{ inputs.publisher || vars.MSIX_PUBLISHER || 'CN=NYEO-PLACEHOLDER-SET-FROM-PARTNER-CENTER' }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME || 'NYEO Digital' }}
+        run: |
+          $outPath = Join-Path $env:RUNNER_TEMP ("Nyzro-" + "${{ steps.meta.outputs.version }}" + "-Windows-x64.msix")
+          python scripts/build_msix.py `
+            --bin-dir "${{ steps.meta.outputs.bin_dir }}" `
+            --version "${{ steps.meta.outputs.version }}" `
+            --out "$outPath"
+          $hash = (Get-FileHash -Algorithm SHA256 -Path $outPath).Hash.ToLower()
+          Write-Host "MSIX SHA-256: $hash"
+          "msix_path=$outPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
+      - name: Upload Microsoft Store MSIX artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nyzro-${{ steps.meta.outputs.version }}-Windows-x64-MSIX
+          path: ${{ runner.temp }}\Nyzro-${{ steps.meta.outputs.version }}-Windows-x64.msix
+          retention-days: 30

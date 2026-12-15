@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:uap5="http://schemas.microsoft.com/appx/manifest/uap/windows10/5"
+  xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10"
+  xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10"
+  xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4"
+  xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  IgnorableNamespaces="uap uap5 uap10 rescap com desktop desktop4 desktop5">
+
+  <Identity
+    Name="{{PACKAGE_NAME}}"
+    Publisher="{{PUBLISHER}}"
+    Version="{{VERSION_4}}"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>{{DISPLAY_NAME}}</DisplayName>
+    <PublisherDisplayName>{{PUBLISHER_DISPLAY_NAME}}</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.19041.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+    <Resource Language="de-de" />
+  </Resources>
+
+  <Capabilities>
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+
+  <Applications>
+    <Application
+      Id="NyzroStudio"
+      Executable="NyzroStudio.exe"
+      EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="{{DISPLAY_NAME}}"
+        Description="Fast, bit-exact .nzo archive studio and CLI with SHA-256 verification, AES-256-GCM encryption, and Reed-Solomon self-healing."
+        BackgroundColor="transparent"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile
+          Wide310x150Logo="Assets\Wide310x150Logo.png"
+          Square310x310Logo="Assets\Square310x310Logo.png"
+          ShortName="Nyzro" />
+      </uap:VisualElements>
+
+      <Extensions>
+        <uap:Extension Category="windows.fileTypeAssociation">
+          <uap:FileTypeAssociation Name="nzoarchive">
+            <uap:DisplayName>Nyzro Compressed Archive</uap:DisplayName>
+            <uap:Logo>Assets\Square44x44Logo.png</uap:Logo>
+            <uap:SupportedFileTypes>
+              <uap:FileType>.nzo</uap:FileType>
+              <uap:FileType>.nyz</uap:FileType>
+            </uap:SupportedFileTypes>
+          </uap:FileTypeAssociation>
+        </uap:Extension>
+
+        <uap5:Extension Category="windows.appExecutionAlias" Executable="nyzro.exe" EntryPoint="Windows.FullTrustApplication">
+          <uap5:AppExecutionAlias>
+            <uap5:ExecutionAlias Alias="nyzro.exe" />
+          </uap5:AppExecutionAlias>
+        </uap5:Extension>
+
+        <com:Extension Category="windows.comServer">
+          <com:ComServer>
+            <com:SurrogateServer DisplayName="Nyzro Explorer Command">
+              <com:Class
+                Id="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01"
+                Path="nyzro_shell_ext.dll"
+                ThreadingModel="STA" />
+            </com:SurrogateServer>
+          </com:ComServer>
+        </com:Extension>
+
+        <desktop4:Extension Category="windows.fileExplorerContextMenus">
+          <desktop4:FileExplorerContextMenus>
+            <desktop4:ItemType Type="*">
+              <desktop4:Verb Id="NyzroMenuAllFiles" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop5:ItemType Type="Directory">
+              <desktop5:Verb Id="NyzroMenuDirectory" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop5:ItemType>
+            <desktop4:ItemType Type=".nzo">
+              <desktop4:Verb Id="NyzroMenuNzo" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".nyz">
+              <desktop4:Verb Id="NyzroMenuNyz" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".zip">
+              <desktop4:Verb Id="NyzroMenuZip" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".rar">
+              <desktop4:Verb Id="NyzroMenuRar" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".7z">
+              <desktop4:Verb Id="NyzroMenu7z" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".tar">
+              <desktop4:Verb Id="NyzroMenuTar" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".gz">
+              <desktop4:Verb Id="NyzroMenuGz" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".tgz">
+              <desktop4:Verb Id="NyzroMenuTgz" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".zst">
+              <desktop4:Verb Id="NyzroMenuZst" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".xz">
+              <desktop4:Verb Id="NyzroMenuXz" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".bz2">
+              <desktop4:Verb Id="NyzroMenuBz2" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+          </desktop4:FileExplorerContextMenus>
+        </desktop4:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>
