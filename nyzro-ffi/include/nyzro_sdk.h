@@ -54,6 +54,14 @@ extern "C" {
 
 typedef void (*NyzroProgressCallback)(const char* event_json, void* user_data);
 typedef void (*NyzroLogCallback)(uint32_t level, const char* message, void* user_data);
+
+typedef struct NyzroAllocator {
+    void* (*alloc_fn)(size_t size, size_t align, void* user_data);
+    void* (*realloc_fn)(void* ptr, size_t old_size, size_t new_size, size_t align, void* user_data);
+    void (*free_fn)(void* ptr, size_t size, size_t align, void* user_data);
+    void* user_data;
+} NyzroAllocator;
+
 typedef struct NyzroArchiveHandle NyzroArchiveHandle;
 typedef struct NyzroJobControl NyzroJobControl;
 typedef struct NyzroVfsReaderHandle NyzroVfsReaderHandle;
@@ -86,6 +94,13 @@ _Static_assert(sizeof(NyzroVfsStats) == 80, "NyzroVfsStats ABI size mismatch");
 const char* nyzro_sdk_version(void);
 const char* nyzro_last_error(void);
 int32_t nyzro_set_log_callback(NyzroLogCallback cb, void* user_data);
+/* Enable structured SDK debug logging (redacts NYZLIC-* keys and user home paths).
+ * Also configurable via NYZRO_SDK_DEBUG=1 and NYZRO_SDK_DEBUG_LOG=<path>. */
+int32_t nyzro_sdk_set_debug(uint32_t enabled, const char* log_file_path_or_null);
+/* Install a custom thread-safe C/C++ heap allocator (MUST be called before the first SDK allocation;
+ * callback function pointers must remain valid for the full lifetime of the library including process exit). */
+int32_t nyzro_set_allocator(const NyzroAllocator* alloc_or_null);
+int32_t nyzro_allocator_stats_json(uint8_t* out_buf, size_t out_cap);
 
 int32_t nyzro_sdk_set_license_key(const char* key);
 int32_t nyzro_sdk_set_app_id(const char* app_id);

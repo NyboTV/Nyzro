@@ -33,8 +33,9 @@ Nyzro solves this with a completely offline two-file workflow:
 ### CLI (No Engine Code Required for Archive Updates)
 
 ```powershell
-# Developer: create a compact .nyzd patch between two .nzo releases
+# Developer: create a compact .nyzd patch between two .nzo releases OR directly between two build directories
 nyzro diff .\Build_v1.nzo .\Build_v2.nzo -o .\Update_v1_to_v2.nyzd
+nyzro diff .\Build_v1_Dir .\Build_v2_Dir -o .\Update_v1_to_v2.nyzd
 
 # Player: apply the patch locally onto their existing Build_v1.nzo
 nyzro patch .\Build_v1.nzo .\Update_v1_to_v2.nyzd -o .\Build_v2.nzo

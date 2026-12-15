@@ -209,6 +209,17 @@ class NyzroSDK:
         self._lib.nyzro_sdk_set_app_id.argtypes = [ctypes.c_char_p]
         self._lib.nyzro_sdk_set_app_id.restype = ctypes.c_int32
 
+        if hasattr(self._lib, "nyzro_sdk_set_debug"):
+            self._lib.nyzro_sdk_set_debug.argtypes = [ctypes.c_uint32, ctypes.c_char_p]
+            self._lib.nyzro_sdk_set_debug.restype = ctypes.c_int32
+
+        if hasattr(self._lib, "nyzro_allocator_stats_json"):
+            self._lib.nyzro_allocator_stats_json.argtypes = [
+                ctypes.POINTER(ctypes.c_uint8),
+                ctypes.c_size_t,
+            ]
+            self._lib.nyzro_allocator_stats_json.restype = ctypes.c_int32
+
         self._lib.nyzro_sdk_license_status_json.argtypes = [
             ctypes.POINTER(ctypes.c_uint8),
             ctypes.c_size_t,
@@ -806,6 +817,24 @@ class NyzroSDK:
         rc = self._lib.nyzro_sdk_set_app_id(raw)
         if rc != 0:
             self._raise_error(rc, "nyzro_sdk_set_app_id failed")
+
+    def set_debug(self, enabled: bool = True, log_path: Optional[Union[str, Path]] = None) -> None:
+        if not hasattr(self._lib, "nyzro_sdk_set_debug"):
+            return
+        raw = str(log_path).encode("utf-8") if log_path is not None else None
+        rc = self._lib.nyzro_sdk_set_debug(1 if enabled else 0, raw)
+        if rc != 0:
+            self._raise_error(rc, "nyzro_sdk_set_debug failed")
+
+    def allocator_stats(self) -> dict[str, Any]:
+        if not hasattr(self._lib, "nyzro_allocator_stats_json"):
+            return {"custom_active": False}
+        return json.loads(
+            self._read_probe_str(
+                lambda p, c: self._lib.nyzro_allocator_stats_json(p, c),
+                "nyzro_allocator_stats_json failed",
+            )
+        )
 
     def create_mount_stack(self) -> "NyzroMountStack":
         return NyzroMountStack(self)

@@ -33,6 +33,8 @@ export class NyzroSDK {
   version(): string;
   lastError(): string;
   setLicenseKey(key?: string | null): void;
+  setDebug(enabled: boolean, logFilePath?: string | null): void;
+  allocatorStats(): Record<string, unknown>;
   mount(archivePath: string, opts?: { password?: string; useGpu?: boolean; cacheMb?: number }): NyzroVfsMount;
   updaterKeygen(): { public_key_b64: string; private_key_b64: string };
   updaterBuildManifest(request: Record<string, unknown>): Record<string, unknown>;

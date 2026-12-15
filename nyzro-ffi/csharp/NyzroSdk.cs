@@ -157,6 +157,12 @@ namespace Nyeo.Nyzro
         internal static extern int nyzro_sdk_set_app_id(byte[] appIdUtf8);
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_sdk_set_debug(uint enabled, byte[] logFilePathUtf8);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_allocator_stats_json(IntPtr outBuf, UIntPtr outCap);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int nyzro_sdk_license_status_json(IntPtr outBuf, UIntPtr outCap);
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -855,6 +861,32 @@ namespace Nyeo.Nyzro
         public static void ClearAppId()
         {
             SetAppId(null);
+        }
+
+        /// <summary>
+        /// Enable or disable SDK diagnostics logging (redacts license keys and home paths).
+        /// </summary>
+        public static void SetDebug(bool enabled, string logFilePath = null)
+        {
+            int rc = NativeMethods.nyzro_sdk_set_debug(
+                enabled ? 1u : 0u,
+                string.IsNullOrEmpty(logFilePath) ? null : Utf8Native.ToNullTerminatedUtf8(logFilePath)
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_sdk_set_debug failed");
+            }
+        }
+
+        /// <summary>
+        /// Returns JSON telemetry for the active memory allocator (custom vs system, call counts, live bytes).
+        /// </summary>
+        public static string GetAllocatorStatsJson()
+        {
+            return Utf8Native.ReadProbeString(
+                (ptr, cap) => NativeMethods.nyzro_allocator_stats_json(ptr, cap),
+                "nyzro_allocator_stats_json failed"
+            );
         }
 
         public static string StatusJson()

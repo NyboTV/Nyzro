@@ -33,6 +33,9 @@ nyzro-unpack list backup.nzo --json
 
 # Verify SHA-256 integrity (add --repair to heal damaged Reed-Solomon parity shards in-place)
 nyzro-unpack verify backup.nzo --repair
+
+# Long-term recovery: diagnose format generation, heal FEC parity, and salvage every intact file
+nyzro-unpack rescue damaged.nzo -o .\salvaged --json
 ```
 
 ---

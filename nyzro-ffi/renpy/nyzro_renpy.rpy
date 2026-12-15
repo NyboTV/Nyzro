@@ -208,6 +208,18 @@ init -50 python:
                 raise KeyError("Nyzro mount not active: %s" % (name,))
             return self._mounts[name]
 
+        def set_debug(self, enabled=True, log_path=None):
+            """Enables or disables Nyzro SDK debug logging to a shareable redacted .log file."""
+            sdk = self.sdk(safe=True)
+            if sdk is None or not hasattr(sdk, "set_debug"):
+                return False
+            try:
+                sdk.set_debug(bool(enabled), log_path=log_path)
+                return True
+            except Exception as exc:
+                self._record_fallback("set_debug failed", exc)
+                return False
+
         def is_mounted(self, name):
             return name in self._mounts
 

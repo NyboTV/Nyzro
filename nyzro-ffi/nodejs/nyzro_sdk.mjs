@@ -40,6 +40,8 @@ export class NyzroSDK {
       version: this._lib.func('const char* nyzro_sdk_version()'),
       lastError: this._lib.func('const char* nyzro_last_error()'),
       setLicense: this._lib.func('int32 nyzro_sdk_set_license_key(const char*)'),
+      setDebug: this._lib.func('int32 nyzro_sdk_set_debug(uint32, const char*)'),
+      allocStats: this._lib.func('int32 nyzro_allocator_stats_json(_Out_ uint8*, size_t)'),
       freeBuf: this._lib.func('void nyzro_free_buffer(void*, size_t)'),
       mount: this._lib.func('int32 nyzro_mount_archive(const char*, const char*, uint32, uint32, _Out_ void**)'),
       unmountEx: this._lib.func('int32 nyzro_unmount_archive_ex(void*, uint32)'),
@@ -77,6 +79,16 @@ export class NyzroSDK {
   setLicenseKey(key) {
     const rc = this._fn.setLicense(key || null);
     if (rc !== 0) this._throwErr(rc, 'nyzro_sdk_set_license_key');
+  }
+  setDebug(enabled, logFilePath = null) {
+    const rc = this._fn.setDebug(enabled ? 1 : 0, logFilePath || null);
+    if (rc !== 0) this._throwErr(rc, 'nyzro_sdk_set_debug');
+  }
+  allocatorStats() {
+    const buf = Buffer.alloc(1024);
+    const written = this._fn.allocStats(buf, buf.length);
+    if (written <= 0) return {};
+    return JSON.parse(buf.subarray(0, written).toString('utf8'));
   }
 
   mount(archivePath, opts = {}) {
