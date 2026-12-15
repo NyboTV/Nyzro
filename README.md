@@ -22,6 +22,9 @@
   <a href="https://discord.gg/cNv8P6ecm2">
     <img src="https://img.shields.io/badge/Discord-Nyeo%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white" alt="Nyeo Discord">
   </a>
+  <a href="https://trello.com/b/2XkGXaHk/nyzro-public-roadmap">
+    <img src="https://img.shields.io/badge/Roadmap-Trello%20Public%20Board-0052CC?style=for-the-badge&logo=trello&logoColor=white" alt="Nyzro Public Roadmap">
+  </a>
 </p>
 
 <p align="center">
@@ -44,6 +47,7 @@
   <a href="docs/DELTA_PATCHING.md">Delta Patching (.nyzd)</a> ·
   <a href="docs/SDK_AND_VFS.md">SDK Guide</a> ·
   <a href="docs/DESKTOP_AND_CLI.md">Studio &amp; CLI Guide</a> ·
+  <a href="https://trello.com/b/2XkGXaHk/nyzro-public-roadmap">Public Roadmap</a> ·
   <a href="PRIVACY.md">Privacy</a> ·
   <a href="#-free-personal-use-community-tier--commercial-licensing">Licensing</a>
 </p>
@@ -169,5 +173,5 @@ Stop forcing returning players to re-download entire `3+ GiB` game archives for 
 ---
 
 <p align="center">
-  © 2026 <strong>Nyeo</strong> · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a> · <a href="https://discord.gg/cNv8P6ecm2">Discord</a>
+  © 2026 <strong>Nyeo</strong> · Papenburg, Germany · <a href="mailto:info@nyeo.eu">info@nyeo.eu</a> · <a href="https://discord.gg/cNv8P6ecm2">Discord</a> · <a href="https://trello.com/b/2XkGXaHk/nyzro-public-roadmap">Public Roadmap</a>
 </p>
