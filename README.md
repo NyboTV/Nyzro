@@ -44,7 +44,7 @@
   <a href="docs/DELTA_PATCHING.md">Delta Patching (.nyzd)</a> ·
   <a href="docs/SDK_AND_VFS.md">SDK Guide</a> ·
   <a href="docs/DESKTOP_AND_CLI.md">Studio &amp; CLI Guide</a> ·
-  <a href="#-free-forever-personal-use--commercial-licensing">Licensing</a>
+  <a href="#-free-personal-use-community-tier--commercial-licensing">Licensing</a>
 </p>
 
 ---
@@ -53,13 +53,14 @@
 
 **Nyzro** combines two pure-Rust products built for speed, integrity, and real-world game/archive workloads:
 
-1. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — A clean, native pure-Rust (`egui` / `eframe`) `.nzo` archiver & built-in file explorer in **12 languages** (Dark/Light/Auto theme, Simple & Expert mode); opens and converts `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar*`, `.gz`, `.zst`, `.xz`, `.bz2`, and `.nzo`; calibrates automatically to your PC hardware; verifies writes with **SHA-256**, supports **AES-256-GCM + Argon2id** encryption (with optional encrypted filenames), **Reed-Solomon auto-repair** (`3%` default in Studio GUI, `0–50%` configurable in Studio & CLI), multi-volume `.nzo.001` splitting, optional Media Shrink (`--media-optimize`), and serverless `.nyzd` delta patching (`diff`/`patch`) — **100% free forever for personal use** (zero nag screens, zero trial popups, no license keys).
-2. **Zero-Disk Game VFS & `.nyzd` Delta Patch SDK (`nyzro_sdk.dll`)** — Mount compressed `.nzo` asset bundles in **< 1 ms (`0.40–1.12 ms`)** directly into memory without extracting temp folders (**`16 ms`** end-to-end in a live Unity 6 3D URP build, shrinking `1,184.49 MiB -> 744.73 MiB` / **`-37.13%`**), stream cached reads at **1,055–2,600+ MiB/s**, and update even **`960+ MiB` monolithic `.bundle` builds** or giant `3+ GiB` packages with tiny **`.nyzd` binary delta patches (`66.3 KiB`–`11 MiB`, `98.9–99.99%` smaller downloads)** hosted on MEGA, itch.io, Patreon, Gofile, or GitHub Releases — **no patch server needed**.
+1. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro.exe`)** — A clean, native pure-Rust (`egui` / `eframe`) `.nzo` archiver & built-in file explorer in **12 languages** (Dark/Light/Auto theme, Simple & Expert mode); opens and converts `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar*`, `.gz`, `.zst`, `.xz`, `.bz2`, and `.nzo`; calibrates automatically to your PC hardware; includes an **AI Model Shrinker** tab (lossless GPU VRAM compression for `.safetensors` / `.gguf` / `.onnx`), **SHA-256** verify-on-write, **AES-256-GCM + Argon2id** encryption (with optional encrypted filenames), **Reed-Solomon auto-repair** (`3%` default in Studio GUI, `0–50%` configurable in Studio & CLI), multi-volume `.nzo.001` splitting, optional Media Shrink (`--media-optimize`), and serverless `.nyzd` delta patching (`diff`/`patch`) — **100% free forever for personal use** (zero nag screens, zero trial popups, no license keys).
+2. **Zero-Disk Game VFS, AI Runtime & `.nyzd` Delta Patch SDK (`nyzro_sdk.dll` / `@nyeo/nyzro-sdk`)** — Mount compressed `.nzo` asset bundles in **< 1 ms (`0.40–1.12 ms`)** directly into memory without extracting temp folders (**`16 ms`** end-to-end in a live Unity 6 3D URP build, shrinking `1,184.49 MiB -> 744.73 MiB` / **`-37.13%`**), stream background assets at **`1,077.5 MiB/s`** with **`0` dropped 120-FPS frames** (`+0.04–0.12 ms` p99 across Native Vulkan, Godot 4.8 & LÖVE 11.5 on RTX 4060), shrink local BF16/FP16 AI models by **30–65% VRAM (`Cosine = 1.000000`)**, and update even **`960+ MiB` monolithic `.bundle` builds** or giant `3+ GiB` packages with tiny **`.nyzd` binary delta patches (`66.3 KiB`–`11 MiB`, `98.9–99.99%` smaller downloads)** hosted on MEGA, itch.io, Patreon, Gofile, or GitHub Releases — **no patch server needed**.
 
 > **Benchmark Snapshot (`i7-13700F` + `RTX 4060`):**
 > * **Live Unity 6 3D URP Full Game (`1,184.49 MiB` Baseline):** Slim Nyzro build drops total folder size to **`744.73 MiB` (`-37.13%`)**; `960.55 MiB` of 3D scenes compress to **`460.43 MiB` (`-52.07%`)** and mount live zero-disk in **`16 ms`** (`0.73 ms` SDK mount / `1,686.9 MiB/s` cached), while a `4 KiB` mid-bundle update builds a **`66.3 KiB` `.nyzd` patch (`99.99%` saved)** in **`5.33 s`**.
 > * **Game Files (*FS25* Textures & 3D, 260.81 MiB, 173 files):** Every Nyzro profile beats `WinRAR 7.23 -m5 -s` (`158.69 MiB` / `6.96s` / `331 MiB/s` unpack) and `7-Zip 26.01 -mx9` (`151.79 MiB` / `34.69s` / `129 MiB/s`) — `nyzro fast` finishes in **1.59 s** (`919 MiB/s` unpack), and `nyzro optimal` hits **149.97 MiB** in **10.86 s** (`3.19x` faster pack & `2.89x` faster unpack than `7-Zip -mx9`).
 > * **Mixed Files (*Silesia*, 202.12 MiB), Linker Binaries (`rust-lld.exe`, 208.37 MiB) & Source (`linux-6.12.tar`, 1,474.48 MiB):** `nyzro max` beats `7-Zip -mx9` on *Silesia* (**42.01 vs 46.43 MiB**, **1.16x faster** pack) and `linux-6.12.tar` (**132.87 vs 134.44 MiB**, **3.4x less RAM**); `nyzro optimal` also beats `7-Zip -mx9` on *Silesia* (**43.29 vs 46.43 MiB**, **4.02x faster** at **10.81 s**) and `7-Zip -mx5` on `rust-lld.exe` (**32.53 vs 34.89 MiB**, **2.27x faster** pack at **15.61 s**, **240.8 MiB/s** unpack).
+> * **3-Engine 120-FPS GPU Frame-Time Jitter & AI Model Shrinker (`RTX 4060`):** Streaming a `3.24 GiB` `.nzo` archive at `200 MiB/s`–`1,077.5 MiB/s` during active GPU rendering adds only **`+0.035–0.121 ms` p99** with **`0` dropped 60/120-FPS frames** (Native Vulkan `wgpu 31`, Godot `4.8-stable` 3D Forward+, LÖVE `11.5` OpenGL); lossless AI weight compression shrinks `Qwen2.5-1.5B` by **`-30.08%`** (`214.88 GB/s` fused Vulkan GEMV, `Cosine = 1.000000`), `SD-VAE` by **`-65.45%`**, and `Whisper-Small` by **`-64.28%`**.
 > * **Multi-Gigabyte Real-World Workloads & Archive Conversion:** `Fs25_ModManager` (21,032 files, 1.40 GiB) packs to **611.59 MiB** in **43.44 s** (`18.70 s` unpack) vs `7-Zip -mx5` `892.09 MiB` (`74.68 s` / `44.26 s`); a **9.07 GiB** Ren'Py game (`8,016` files) shrinks to **4,885.82 MiB** in **30.93 s** (`15.04 s` / `263 MiB` unpack RAM) vs `WinRAR -m5 -s` `9,149 MiB` (`278 s`); `nyzro convert` shrinks a `1,030.18 MiB` `.zip` by **-117.00 MiB** and even beats an existing `583.60 MiB` `.7z` by **-7.78 MiB** with **2.3x faster unpack** (`546 MiB` RAM). → **[Full Benchmark Tables & Reproduce Script](docs/BENCHMARKS.md)**
 
 ---
@@ -79,13 +80,20 @@ Download from **[Latest GitHub Release](https://github.com/NyboTV/Nyzro/releases
 | [`SHA256SUMS.txt`](https://github.com/NyboTV/Nyzro/releases/latest) | Verification Checksums | Exact SHA-256 digests for every `.exe`, `.zip`, `.tar.gz`, and `.nzo` release file |
 
 ```powershell
-# Verify downloaded installer hash on Windows before running
+# Windows: Install via Scoop (auto-updated) or verify downloaded Setup hash
+scoop bucket add nyeo https://github.com/NyboTV/scoop-nyeo
+scoop install nyeo/nyzro
+
+# Or verify the downloaded installer hash before running
 Get-FileHash .\Nyzro-Setup-*-x64.exe -Algorithm SHA256
 ```
 
 ```bash
 # Linux x64 & macOS Apple Silicon (verifies SHA-256 automatically)
 curl -fsSL https://raw.githubusercontent.com/NyboTV/Nyzro/main/scripts/install.sh | sh
+
+# Node.js / Electron / TypeScript / RPG Maker MZ SDK (Verified Provenance)
+npm install @nyeo/nyzro-sdk
 ```
 
 > **Windows SmartScreen Note (Early Test Phase):** Nyzro is an independently bootstrapped project in public testing. Early preview binaries are **not yet code-signed** with a paid Authenticode certificate, so Windows SmartScreen may show an *"Unknown publisher"* prompt on first run. Download exclusively from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases) and verify `SHA256SUMS.txt` (Click *More info -> Run anyway*). Code signing will be added once Nyzro reaches a stable milestone.
