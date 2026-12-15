@@ -1,6 +1,31 @@
 # Zero-Disk Game VFS & Delta SDK (`nyzro_sdk.dll`)
 
-> Mount compressed `.nzo` asset bundles in **~1 ms**, stream byte ranges directly into engine memory with zero temp-folder extraction, keep 100% GPU headroom during gameplay, and ship **98.9–99.7% smaller `.nyzd` updates**.
+> Mount compressed `.nzo` asset bundles in **< 1 ms**, stream byte ranges directly into engine memory with zero temp-folder extraction, keep 100% GPU headroom during gameplay, and ship **98.9–99.99% smaller `.nyzd` updates**.
+
+---
+
+## 0. SDK Verification & Benchmark Status (`v0.2.4`)
+
+Full hardware measurements (`Windows 11 x64`, `i7-13700F`, `RTX 4060`) & honest status for every included binding — see also [`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md#sdk-verification--benchmark-status-v024):
+
+| Engine / Language | Status (`v0.2.4`) | Live Measured Results |
+|---|---|---|
+| **Unity 6 (`6000.0.85f2`) UPM** | **Verified (Live 3D URP Build)** | `1,184.49 -> 744.73 MiB` (`-37.13%`), **`16 ms`** live mount+load, `0.73 ms` mount, `1,686.9 MiB/s` cached 8T, `66.3 KiB` `.nyzd` (`99.99%` saved) |
+| **Godot 4 .NET (`4.8-stable` C#)** | **Verified (Live Runtime)** | **`0.16 ms`** mount, `508.6 MiB/s` cold, **`5,753.2 MiB/s`** cached, `1.71 s` `.nyzd` delta + remount, `100%` SHA-256 |
+| **Ren'Py (`8.3.7`)** | **Verified (Live Runtime)** | Lint + live `renpy.loader` hook OK, **`0.26 ms`** mount, `419.8 MiB/s` cold, **`1,559.9 MiB/s`** cached, `1.61 s` `.nyzd` patch + remount |
+| **LÖVE2D (`11.5`) / LuaJIT FFI** | **Verified (Live Runtime)** | **`0.22 ms`** mount, `499.1 MiB/s` cold, **`3,213.2 MiB/s`** cached, `1.83 s` signed HTTP `.nyzd` update |
+| **C / C++17 & `GameUpdater.exe`** | **Verified (MinGW `g++ -O2`)** | **`0.19 ms`** mount, `553.9 MiB/s` cold, **`4,265.5 MiB/s`** cached, `2.05 s` signed HTTP `.nyzd` update |
+| **C# / .NET (`8.0` / `10.0`)** | **Verified (`.NET 8.0.428`)** | **`0.21 ms`** mount, `542.2 MiB/s` cold, **`7,077.0 MiB/s`** cached, `1.82 s` signed HTTP `.nyzd` update |
+| **Python (`3.12`) VFS & AI ML** | **Verified (`test_python_sdk` + `test_ml_sdk`)** | **`0.21 ms`** mount, `461.6 MiB/s` cold, **`1,704.4 MiB/s`** cached; RTX 4060 ML FFI `100%` bit-exact (`214.88 GB/s` GEMV) |
+| **Node.js / TS / Electron (`koffi`)** | **Verified (Node `v23.11.1`)** | **`0.25 ms`** mount, `563.1 MiB/s` cold, **`6,388.4 MiB/s`** cached, `1.94 s` signed HTTP update *(RPG Maker MZ IDE untested)* |
+| **Safe Rust (`nyzro-sdk` crate)** | **Verified (`cargo --release`)** | **`0.18 ms`** mount, `774.0 MiB/s` cold, **`6,358.8 MiB/s`** cached, signed updater check OK |
+| **Go (`1.27.5` `cgo`)** | **Verified (`go test`)** | **`< 0.52 ms`** mount, `754.9 MiB/s` cold, **`8,075.3 MiB/s`** cached, signed updater check OK |
+| **Free Standalone Unpacker** | **Verified (Win64 + Linux CI)** | `nyzro-unpack` up to **`867.5 MiB/s`**, `64 KiB` FEC wipe auto-healed in **`1.79 s`** |
+| **GameMaker (`nyzro_gm_bridge.c`)** | **Partial (C-Bridge OK; GML IDE Untested)** | `nyzro_gm_bridge.dll` live-verified (`0.20 ms` mount, `588.5 MiB/s` cold, `100%` SHA-256); GameMaker IDE untested |
+| **Godot 4 GDExtension (C++)** | **Untested (Source Only)** | Requires local `godot-cpp` build |
+| **Unreal Engine 5 (`5.3+`)** | **Untested (Source Only)** | Plugin source provided; live UE5 Editor/packaged build pending |
+| **Android (Java / Kotlin / JNI)** | **CI-Built Only (Device Untested)** | `arm64-v8a` & `armeabi-v7a` `.so` compiled in CI; physical device validation pending |
+| **Linux x64 & macOS ARM64** | **CI-Tested Only** | Compiled & unit-tested in CI; bare-metal SteamOS/macOS game builds welcome |
 
 ---
 

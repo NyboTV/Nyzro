@@ -221,7 +221,7 @@ namespace Nyeo.Nyzro.Godot
                 {
                     if (!string.IsNullOrEmpty(remountKey))
                     {
-                        CallDeferred(MethodName.UnmountPack, remountKey);
+                        UnmountPack(remountKey);
                     }
                     string opts = System.Text.Json.JsonSerializer.Serialize(new
                     {
@@ -238,7 +238,7 @@ namespace Nyeo.Nyzro.Godot
                     );
                     if (!string.IsNullOrEmpty(remountKey))
                     {
-                        CallDeferred(MethodName.MountPack, remountKey, osTarget, password, DefaultCacheMb);
+                        MountPack(remountKey, osTarget, password, DefaultCacheMb);
                     }
                     CallDeferred(MethodName.EmitSignal, SignalName.UpdateCompleted, rep);
                 }

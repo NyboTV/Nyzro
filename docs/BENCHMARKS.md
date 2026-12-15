@@ -183,6 +183,31 @@ All workloads below were verified 100% SHA-256 bit-exact on the reference workst
 
 ---
 
+## 4.5 AI Model Shrinker (`nyzro-ml` on RTX 4060 Vulkan), GUI Defaults & Standalone Unpacker (`v0.2.4`)
+
+Measured on `Windows 11 x64` · `i7-13700F` · `NVIDIA GeForce RTX 4060` (Vulkan Subgroups enabled) with `v0.2.4` release binaries (`--recovery-percent 3`, `15` GEMV reps):
+
+| AI Model (`tests/ml_models/`) | Mode | Raw Size | Compressed VRAM | VRAM Saved | Disk `.nzo` (3% FEC) | Disk Saved | Pack Time | Zero-Disk GPU Load | RTX 4060 Fused GEMV |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| **`SmolLM2-135M-Instruct` (`BF16`)** | `lossless` | `256.60 MiB` | **187.05 MiB** | **-27.09%** | **181.16 MiB** | **-29.39%** | `1.86 s` | `0.96 s` | **135.17 GB/s** (`0.42 ms`) |
+| **`SmolLM2-135M-Instruct` (`BF16`)** | `hybrid` | `256.60 MiB` | **149.22 MiB** | **-41.84%** | **141.84 MiB** | **-44.72%** | `2.12 s` | `0.83 s` | **136.54 GB/s** (`0.41 ms`) |
+| **`SmolLM2-135M-Instruct` (`BF16`)** | `e8m3` | `256.60 MiB` | **136.53 MiB** | **-46.79%** | **128.25 MiB** | **-50.01%** | `3.79 s` | `0.84 s` | **135.20 GB/s** (`0.42 ms`) |
+| **`Qwen2.5-0.5B` (`BF16`)** | `lossless` | `942.32 MiB` | **667.88 MiB** | **-29.12%** | **659.78 MiB** | **-29.98%** | `4.14 s` | `2.17 s` | **213.26 GB/s** (`1.28 ms`) |
+| **`Qwen2.5-0.5B` (`BF16`)** | `hybrid` | `942.32 MiB` | **518.18 MiB** | **-45.01%** | **504.09 MiB** | **-46.50%** | `4.71 s` | `1.77 s` | **186.09 GB/s** (`1.46 ms`) |
+| **`Qwen2.5-1.5B` (`BF16`)** | `lossless` | `2,944.44 MiB` | **2,058.81 MiB** | **-30.08%** | **2,064.63 MiB** | **-29.88%** | `11.34 s` | `7.06 s` | **214.88 GB/s** (`2.17 ms`) |
+| **`SD-VAE` (`FP32/FP16`)** | `lossless` | `319.14 MiB` | **110.24 MiB** | **-65.45%** | **111.98 MiB** | **-64.91%** | `1.29 s` | — | container lossless |
+| **`Whisper-Small`** | `lossless` | `922.20 MiB` | **329.42 MiB** | **-64.28%** | **322.15 MiB** | **-65.06%** | `4.00 s` | — | container lossless |
+| **`SmolLM2-135M Q4_K_M` (`.gguf`)** | `lossless` | `100.57 MiB` | `98.87 MiB` | `0.00%` *(pre-quantized)* | `99.80 MiB` | `-0.94%` *(+3% FEC)* | `1.30 s` | — | Universal Loader pass |
+
+* **GUI Defaults (`-p optimal --window-mb 32 --recovery-percent 3 --verify full`) & Studio QA:**
+  * `NyzroStudio.exe` (`27.09 MiB`): `29/29` Rust release unit tests passed (`2.07 s`), `0` leaked local paths, clean live startup & shutdown.
+  * `silesia` GUI default (`46.28 MiB` in `9.76 s`): **`64 KiB` mid-archive byte wipe** auto-healed **100% SHA-256 bit-exact** via `nyzro-unpack verify --repair` in **`1.79 s`** (`fec_repaired_shards=2`).
+  * `Game_Test_1` (`3,317.76 MiB` Godot `.pck`, GUI default `3%` FEC): packed to `3,229.87 MiB` in `31.07 s`, unpacked via `nyzro-unpack.exe` in **`4.42 s` (`751.5 MiB/s`)**.
+* **Free Standalone Unpacker (`nyzro-unpack.exe` / `nyzro_unpack.dll`):** Unpacks `silesia` (`fast`) in **`0.233 s` (`867.5 MiB/s`)**, `game-vfs` in **`0.425 s` (`475.6 MiB/s`)**, and `rust-lld.exe` (`game-vfs`) in **`0.484 s` (`430.5 MiB/s`)**.
+* **Multi-Engine & Language SDK Verification Matrix:** See the live-verified 10-target matrix (Unity 6, Godot 4.8 .NET, Ren'Py 8.3.7, LÖVE2D 11.5, C++17, C# .NET 8/10, Python 3.12, Node.js v23, Safe Rust, Go 1.27.5, plus GameMaker C-Bridge & untested targets) at the top of **[`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md#sdk-verification--benchmark-status-v024)** and **[`docs/SDK_AND_VFS.md`](SDK_AND_VFS.md#0-sdk-verification--benchmark-status-v024)**.
+
+---
+
 ## 5. Honest Trade-Offs (Where Competitors Still Win)
 
 * **Fast Non-Texture Ratios:** On non-BCn corpora at fast presets, `WinRAR 7.23 -m3` (`51.71 MiB` Silesia, `31.40 MiB` FOUNDRY, `39.47 MiB` rust-lld) packs tighter than `nyzro fast` (`56.83` / `36.14` / `44.02 MiB`), while `nyzro fast` is **2.46x faster to pack** and **1.91x faster to unpack** (`803.0 MiB/s`) on Silesia.

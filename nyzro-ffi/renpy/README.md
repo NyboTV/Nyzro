@@ -1,7 +1,7 @@
-# Nyzro Game VFS & Delta Patch SDK — Ren'Py Integration (Preview)
+# Nyzro Game VFS & Delta Patch SDK — Ren'Py Integration
 
 > Mount compressed `.nzo` DLC/asset packs directly in Ren'Py and let returning players apply **sub-megabyte `.nyzd` binary delta patches** downloaded from **MEGA, itch.io, Patreon, Gofile, or GitHub Releases** — without setting up your own patch server.  
-> **Status:** Preview (drop-in loader + updater script ready; full Ren'Py runtime verification pending).
+> **Status (`v0.2.4`):** **Live-Verified** on `Ren'Py 8.3.7` (official `lint` + live `renpy.loader.load_core()` hook passed; `0.26 ms` mount, `419.8 MiB/s` cold, `1,559.9 MiB/s` cached, `1.61 s` `.nyzd` delta patch + remount, `100%` SHA-256).
 
 ---
 

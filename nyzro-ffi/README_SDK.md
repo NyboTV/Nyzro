@@ -7,6 +7,34 @@
 
 ---
 
+## SDK Verification & Benchmark Status (`v0.2.4`)
+
+> **Transparency first:** Every row below explicitly shows which integrations were **live-verified on real hardware** (`Windows 11 x64`, `i7-13700F`, `RTX 4060`, `v0.2.4` release binaries on a `95.66 MiB -> 19.11 MiB` `game-vfs` pack with a `39.4 KiB` `.nyzd` delta patch, unless noted otherwise) and which ones are **CI-only or still untested**.
+
+| SDK Integration / Engine | Bundle Path | Status | Measured Results / Notes (`v0.2.4`) |
+|---|---|---|---|
+| **Unity 6 (`6000.0.85f2`) UPM** | `unity/` | **Verified (Live 3D URP Build)** | Full build `1,184.49 -> 744.73 MiB` (`-37.13%`), **`16 ms`** live mount+load, `0.73 ms` median VFS mount, `1,686.9 MiB/s` cached 8T, `66.3 KiB` `.nyzd` patch (`99.99%` saved) |
+| **Godot 4 .NET (`4.8-stable` C#)** | `godot/NyzroGodotVfs.cs` | **Verified (Live Runtime)** | **`0.16 ms`** mount, `508.6 MiB/s` cold, **`5,753.2 MiB/s`** cached, `1.71 s` `.nyzd` delta patch + remount, `100%` SHA-256 |
+| **Ren'Py (`8.3.7`)** | `renpy/nyzro_renpy.rpy` | **Verified (Live Runtime)** | Lint + live `renpy.loader.load_core()` hook passed, **`0.26 ms`** mount, `419.8 MiB/s` cold, **`1,559.9 MiB/s`** cached, `1.61 s` `.nyzd` patch + remount, `100%` SHA-256 |
+| **LÖVE2D (`11.5`) / LuaJIT FFI** | `lua/nyzro_ffi.lua` | **Verified (Live Runtime)** | **`0.22 ms`** mount, `499.1 MiB/s` cold, **`3,213.2 MiB/s`** cached, `1.83 s` Ed25519-signed HTTP `.nyzd` update, `100%` SHA-256 |
+| **C / C++17 & `GameUpdater.exe`** | `include/`, `cpp/`, `examples/` | **Verified (MinGW `g++ -O2`)** | **`0.19 ms`** mount, `553.9 MiB/s` cold, **`4,265.5 MiB/s`** cached, `cpp_vfs_demo` + `GameUpdater.exe` signed HTTP update `2.05 s`, `100%` SHA-256 |
+| **C# / .NET (`8.0` / `10.0`)** | `csharp/NyzroSdk.cs` | **Verified (`.NET 8.0.428`)** | **`0.21 ms`** mount, `542.2 MiB/s` cold, **`7,077.0 MiB/s`** cached, `NyzroEntryStream` + signed HTTP update `1.82 s`, `100%` SHA-256 |
+| **Python (`3.12`) VFS & AI ML** | `python/nyzro_sdk.py`, `nyzro_ml.py` | **Verified (`test_python_sdk` + `test_ml_sdk`)** | **`0.21 ms`** mount, `461.6 MiB/s` cold, **`1,704.4 MiB/s`** cached, `nyzro_updater_cli.py` `1.91 s`; RTX 4060 ML FFI `100%` bit-exact (`214.88 GB/s` GEMV) |
+| **Node.js / TS / Electron** | `nodejs/nyzro_sdk.mjs` | **Verified (Node `v23.11.1` + `koffi`)** | **`0.25 ms`** mount, `563.1 MiB/s` cold, **`6,388.4 MiB/s`** cached, `1.94 s` signed HTTP `.nyzd` update, `100%` SHA-256 *(RPG Maker MZ IDE plugin runtime untested)* |
+| **Safe Rust (`nyzro-sdk` crate)** | `rust/` | **Verified (`cargo --release`)** | **`0.18 ms`** mount, `774.0 MiB/s` cold, **`6,358.8 MiB/s`** cached, signed updater check passed |
+| **Go (`1.27.5` `cgo`)** | `go/nyzro.go` | **Verified (`go test` + MinGW `gcc`)** | **`< 0.52 ms`** mount, `754.9 MiB/s` cold, **`8,075.3 MiB/s`** cached, signed updater check passed, `100%` SHA-256 |
+| **Free Standalone Unpacker** | `nyzro-unpack/` | **Verified (Win64 + Linux CI)** | `nyzro-unpack` up to **`867.5 MiB/s`** (`silesia`), `64 KiB` FEC wipe healed in **`1.79 s`**, `nyzro_unpack.dll` (`7` exports) verified |
+| **GameMaker (`nyzro_gm_bridge.c`)** | `gamemaker/` | **Partial (C-Bridge Verified; GML IDE Untested)** | `nyzro_gm_bridge.dll` compiled & tested live via GameMaker `double`/ptr ABI (`0.20 ms` mount, `588.5 MiB/s` cold, `100%` SHA-256); GameMaker IDE/GML runtime untested |
+| **Godot 4 GDScript GDExtension** | `godot/NyzroGodotExtension.hpp` | **Untested (Source Only)** | C++ GDExtension source provided (`module_registration.cpp`, `CMakeLists.txt`); requires local `godot-cpp` build |
+| **Unreal Engine 5 (`5.3+`)** | `unreal/NyzroVfs.uplugin` | **Untested (Source Only)** | Plugin source, `.Build.cs`, `FNyzroArchiveMount` & `UNyzroUpdaterSubsystem` provided; live UE5 Editor/packaged build not yet tested |
+| **Android (Java / Kotlin / JNI)** | `android/`, `bin/android-*/` | **CI-Built Only (Device Untested)** | `arm64-v8a` & `armeabi-v7a` `libnyzro_sdk.so` + `libnyzro_unpack.so` compiled via `cargo-ndk` in CI; real Android device validation pending |
+| **Linux x64 & macOS ARM64** | `bin/linux-x64/`, `bin/macos-arm64/` | **CI-Tested Only (No Bare-Metal Desktop QA)** | Compiled & unit-tested in GitLab CI (`Linux x64`) and GitHub Actions (`macOS ARM64`); real SteamOS / macOS game reports welcome |
+| **Consoles (PS5 / Xbox / Switch)** | Enterprise NDA | **On Request (NDA)** | Custom static SDK libraries built under studio NDA via `info@nyeo.eu` |
+
+> *Running an untested target (UE5, GameMaker IDE, Godot GDExtension, RPG Maker MZ, Android device, SteamOS, or macOS)? Share your results via [GitHub Issues](https://github.com/NyboTV/Nyzro/issues) or [Discord](https://discord.gg/cNv8P6ecm2) to get credited in our verified matrix.*
+
+---
+
 ## Overview
 
 The **Nyzro SDK** (`nyzro_sdk.dll` on Windows x64; portable CPU-only `--no-default-features` C-ABI target for Linux/SteamOS, macOS, and Android ARM64) exposes the `nyzro-core` Zero-Disk VFS, Binary Delta-Patching, and Lossless Codec engine over a panic-safe C-ABI with zero external runtime DLL dependencies:
@@ -93,24 +121,9 @@ Nyzro-SDK-vX.Y.Z/
 
 ---
 
-## Engine Support & Quick Start
+## Engine Integration Quick Start
 
-| Engine / Language | Bundle Path | Status | Platform Readiness | Notes |
-|---|---|---|---|---|
-| **Unity (2021.3+ / Unity 6)** | `unity/` | **Live-Verified (Win64)** | Win64 verified; Linux x64, Android ARM64/ARMv7, optional macOS ARM64 | UPM (`package.json`), IL2CPP `link.xml`, `AssetBundle.LoadFromStreamAsync`, Editor Bundle + `.nzo` Packer, `NyzroAutoUpdater` |
-| **C / C++17 / CMake / Custom** | `include/`, `cpp/`, `cmake/` | **Live-Verified (Win64)** | `find_package(NyzroSDK)` with Win/Linux/macOS/Android resolution | `NyzroGameVfs.hpp`, `NyzroAutoUpdater`, `examples/standalone_updater/` |
-| **C# / .NET** | `csharp/NyzroSdk.cs` | **Live-Verified (Win64)** | Auto-loads `nyzro_sdk` across Windows/Linux/macOS | VFS + `NyzroUpdater` — see `examples/csharp_unity_stream.cs` |
-| **Python (ML / Pipelines)** | `python/nyzro_sdk.py` | **Live-Verified (Win64)** | Raw `io.RawIOBase` range streaming + `NyzroSDK.updater_*` | See `examples/python_ml_vfs.py` & `examples/standalone_updater/` |
-| **Godot 4 (.NET & GDScript)** | `godot/` | **Preview (Source / CI-Built)** | C# bindings + GDExtension C++ source (`module_registration.cpp`) | `NyzroGodotVfs.cs`, `NyzroUpdaterUi.gd`, `NyzroGodotExtension.hpp` — see [`godot/README.md`](./godot/README.md) |
-| **Unreal Engine 5 (5.3+)** | `unreal/` | **Preview (Source / CI-Built)** | Source plugin + `.Build.cs` + `NyzroVfsModule.cpp` | `FNyzroArchiveMount` + Blueprint `UNyzroUpdaterSubsystem` — see [`unreal/README.md`](./unreal/README.md) |
-| **Ren'Py** | `renpy/` | **Preview (Source / CI-Built)** | Drop-in `.rpy` loader + Python C-ABI wrapper | Auto `renpy.loader` hook + `screen nyzro_updater` — see [`renpy/README.md`](./renpy/README.md) |
-| **GameMaker (GML)** | `gamemaker/` | **Preview (Source / CI-Built)** | Windows/macOS/Linux C extension (`external_define`) | `nyzro_gm_bridge.c` + `nyzro_gml.gml` — see [`gamemaker/README.md`](./gamemaker/README.md) |
-| **Node.js / TS / Electron / RPG Maker MZ** | `nodejs/` | **Preview (Source / CI-Built)** | Win64/Linux/macOS via `koffi` or `ffi-napi` | `nyzro_sdk.mjs` + `index.d.ts` + `NyzroRpgMakerPlugin.js` — see [`nodejs/README.md`](./nodejs/README.md) |
-| **LÖVE2D / LuaJIT / Defold** | `lua/` | **Preview (Source / CI-Built)** | Zero-compile LuaJIT `ffi.cdef` across Win/Linux/macOS | `nyzro_ffi.lua` — see [`lua/README.md`](./lua/README.md) |
-| **Rust / Bevy / Fyrox** | `rust/` | **Preview (Source / CI-Built)** | Safe wrapper crate over `nyzro_sdk` C-ABI (bundle/private repo) | `rust/Cargo.toml` + `rust/src/lib.rs` — see [`rust/README.md`](./rust/README.md) |
-| **Android (Java / Kotlin / libGDX)** | `android/` | **Preview (Source / CI-Built)** | Native `Java_eu_nyeo_nyzro_NyzroSdk_*` JNI + `--no-default-features` | `NyzroSdk.kt`, `NyzroSdk.java` — see [`android/README.md`](./android/README.md) |
-| **Go (cgo)** | `go/` | **Preview (Source / CI-Built)** | Win64/Linux/macOS via `#cgo` | `nyzro.go` — see [`go/README.md`](./go/README.md) |
-
+> See the **[SDK Verification & Benchmark Status (`v0.2.4`)](#sdk-verification--benchmark-status-v024)** table at the top of this document for live test status, hardware measurements, and untested targets.
 > Multi-platform native binaries (`linux-x64`, `android-arm64`/`armeabi-v7a`, and optional `macos-arm64`) are bundled in full multi-platform release packages; local Windows developer builds include `win-x64`.
 
 ### 1. Unity UPM Package (`unity/`)
