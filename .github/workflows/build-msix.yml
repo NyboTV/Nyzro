@@ -18,9 +18,19 @@ on:
         required: false
         type: string
       publisher_display_name:
-        description: "Publisher Display Name (optional; defaults to NYEO Digital)"
+        description: "Publisher Display Name (optional; defaults to Nyeo)"
         required: false
         type: string
+      publish_to_store:
+        description: "Submit built MSIX to Microsoft Store Partner Center (requires PARTNER_CENTER_* secrets)"
+        required: false
+        type: boolean
+        default: false
+      no_commit:
+        description: "Keep Microsoft Store submission in draft state (--noCommit) instead of auto-submitting"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -71,18 +81,78 @@ jobs:
           MSIX_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME || 'Nyeo' }}
           MSIX_DISPLAY_NAME: 'Nyzro'
         run: |
-          $outPath = Join-Path $env:RUNNER_TEMP ("Nyzro-" + "${{ steps.meta.outputs.version }}" + "-Windows-x64.msix")
+          $msixDir = Join-Path $env:RUNNER_TEMP "nyzro_msix_out"
+          New-Item -ItemType Directory -Force -Path $msixDir | Out-Null
+          $outPath = Join-Path $msixDir ("Nyzro-" + "${{ steps.meta.outputs.version }}" + "-Windows-x64.msix")
           python scripts/build_msix.py `
             --bin-dir "${{ steps.meta.outputs.bin_dir }}" `
             --version "${{ steps.meta.outputs.version }}" `
             --out "$outPath"
           $hash = (Get-FileHash -Algorithm SHA256 -Path $outPath).Hash.ToLower()
           Write-Host "MSIX SHA-256: $hash"
+          "msix_dir=$msixDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           "msix_path=$outPath" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
 
       - name: Upload Microsoft Store MSIX artifact
         uses: actions/upload-artifact@v4
         with:
           name: Nyzro-${{ steps.meta.outputs.version }}-Windows-x64-MSIX
-          path: ${{ runner.temp }}\Nyzro-${{ steps.meta.outputs.version }}-Windows-x64.msix
+          path: ${{ runner.temp }}\nyzro_msix_out\Nyzro-${{ steps.meta.outputs.version }}-Windows-x64.msix
           retention-days: 30
+
+      - name: Check Microsoft Store API credentials availability
+        id: store_auth
+        shell: pwsh
+        env:
+          TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+        run: |
+          $wantPublish = ("${{ github.event_name }}" -eq "release") -or ("${{ inputs.publish_to_store }}" -eq "true")
+          $hasCreds = (-not [string]::IsNullOrWhiteSpace($env:TENANT_ID)) -and `
+                      (-not [string]::IsNullOrWhiteSpace($env:SELLER_ID)) -and `
+                      (-not [string]::IsNullOrWhiteSpace($env:CLIENT_ID)) -and `
+                      (-not [string]::IsNullOrWhiteSpace($env:CLIENT_SECRET))
+          if ($wantPublish -and $hasCreds) {
+            "enabled=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            Write-Host "Microsoft Store auto-publish enabled for product 9N65F4H9CCSW."
+          } else {
+            "enabled=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+            Write-Host "Skipping Microsoft Store auto-publish (wantPublish=$wantPublish, hasCreds=$hasCreds)."
+          }
+
+      - name: Setup Microsoft Store Developer CLI (msstore)
+        if: steps.store_auth.outputs.enabled == 'true'
+        uses: microsoft/microsoft-store-apppublisher@v1.4
+
+      - name: Publish MSIX to Microsoft Store (9N65F4H9CCSW)
+        if: steps.store_auth.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          PARTNER_CENTER_TENANT_ID: ${{ secrets.PARTNER_CENTER_TENANT_ID }}
+          PARTNER_CENTER_SELLER_ID: ${{ secrets.PARTNER_CENTER_SELLER_ID }}
+          PARTNER_CENTER_CLIENT_ID: ${{ secrets.PARTNER_CENTER_CLIENT_ID }}
+          PARTNER_CENTER_CLIENT_SECRET: ${{ secrets.PARTNER_CENTER_CLIENT_SECRET }}
+          MSIX_DIR: ${{ runner.temp }}\nyzro_msix_out
+        run: |
+          msstore reconfigure `
+            --tenantId "$env:PARTNER_CENTER_TENANT_ID" `
+            --sellerId "$env:PARTNER_CENTER_SELLER_ID" `
+            --clientId "$env:PARTNER_CENTER_CLIENT_ID" `
+            --clientSecret "$env:PARTNER_CENTER_CLIENT_SECRET"
+          if ($LASTEXITCODE -ne 0) { throw "msstore reconfigure failed" }
+
+          $publishArgs = @(
+            "publish",
+            $env:MSIX_DIR,
+            "--appId", "9N65F4H9CCSW",
+            "--inputDirectory", $env:MSIX_DIR,
+            "--replacePackages",
+            "--uploadTimeout", "600"
+          )
+          if ("${{ inputs.no_commit }}" -eq "true") {
+            $publishArgs += "--noCommit"
+          }
+          & msstore @publishArgs
+          if ($LASTEXITCODE -ne 0) { throw "msstore publish failed" }
