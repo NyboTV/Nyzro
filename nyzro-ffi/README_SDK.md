@@ -54,7 +54,22 @@ Measured side-by-side on `Windows 11 x64` (`i7-13700F`, NVMe SSD) via `nyzro_sdk
 ### Verified Runtime Features (`nyzro_sdk.dll` on `v0.2.4`)
 * **AES-256-GCM Encrypted VFS (Asset Protection):** `Plain` (`0.28 ms` mount / `516.8 MiB/s` cold / `1,664.7 MiB/s` 8T cached) vs. **`Encrypted Payload`** (`29.44 ms` one-time Argon2id mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached) vs. **`Encrypted Payload + Filenames`** (`65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached) — **zero cached gameplay penalty**.
 * **`NyzroMountStack` (3-Layer `Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 stacked archives, **`4.76 µs`** average priority lookup + read, verified dynamic unmount fallback (`Mod -> DLC -> Base`).
-* **Gameplay-Safe Bandwidth Cap (`set_budget_ex`):** Tested with `200 MiB/s` cap on the `3.24 GiB` `.pck` archive — measured **`194.7 MiB/s`** steady throughput with zero frame-time spikes (`useGpu = false` default).
+* **Gameplay-Safe Bandwidth Cap (`set_budget_ex`):** Tested with `200 MiB/s` cap on the `3.24 GiB` `.pck` archive — measured **`194.7–198.1 MiB/s`** steady throughput with zero frame-time spikes (`useGpu = false` default).
+
+### Live 120-FPS GPU Frame-Time Jitter Under Background VFS Streaming (`RTX 4060`, `3.24 GiB` `.nzo`)
+
+Real GPU render loops running while background threads continuously stream 1 MiB ranges from a `3.24 GiB` `.nzo` archive (`useGpu = false` default):
+
+| Engine / GPU Backend | Scenario | Avg Frame | `p99` Frame | Max Frame | Dropped (`120` / `60 FPS`) | Background Stream Rate |
+|---|---|---:|---:|---:|---:|---:|
+| **Native Vulkan (`wgpu 31`, 1080p Shader)** | Nyzro VFS Gameplay-Budget (`200 MiB/s`) | `1.98 ms` | **`3.92 ms`** | `4.07 ms` | **`0` / `0`** *(480f)* | `73.5 MiB/s` (`294 MiB`) |
+| **Native Vulkan (`wgpu 31`, 1080p Shader)** | Nyzro VFS Unthrottled (`4T`) | `4.91 ms` | **`7.05 ms`** | `7.94 ms` | **`0` / `0`** *(480f)* | **`977.5 MiB/s`** (`3.82 GiB`) |
+| **Godot `4.8-stable` (Vulkan 3D, 64 PBR Meshes)** | Baseline (3D Scene Only) | `0.22 ms` | `0.37 ms` | `0.43 ms` | `0` / `0` *(360f)* | `0 MiB/s` |
+| **Godot `4.8-stable` (Vulkan 3D + `NyzroGodotVfs`)** | Nyzro VFS Gameplay-Budget (`200 MiB/s`) | `0.24 ms` | **`0.41 ms`** *(+0.04 ms)* | `0.69 ms` | **`0` / `0`** *(360f)* | **`198.1 MiB/s`** |
+| **Godot `4.8-stable` (Vulkan 3D + `NyzroGodotVfs`)** | Nyzro VFS Unthrottled (`4T`) | `0.28 ms` | **`0.50 ms`** *(+0.12 ms)* | `0.77 ms` | **`0` / `0`** *(360f)* | **`1,077.5 MiB/s`** |
+| **LÖVE `11.5` (OpenGL 3.3 + LuaJIT FFI)** | Baseline (GLSL Shader + 400 Quads) | `1.81 ms` | `2.88 ms` | `3.20 ms` | `0` / `0` *(360f)* | `0 MiB/s` |
+| **LÖVE `11.5` (OpenGL 3.3 + `nyzro_ffi.lua`)** | Nyzro VFS Gameplay-Budget (`200 MiB/s`) | `1.79 ms` | **`2.98 ms`** *(+0.10 ms)* | `8.34 ms` | `1` / **`0`** *(360f)* | `71.9 MiB/s` |
+| **LÖVE `11.5` (OpenGL 3.3 + `nyzro_ffi.lua`)** | Nyzro VFS Unthrottled | `1.81 ms` | **`3.00 ms`** *(+0.12 ms)* | `10.63 ms` | `1` / **`0`** *(360f)* | **`288.1 MiB/s`** |
 
 ---
 

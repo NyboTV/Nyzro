@@ -172,7 +172,11 @@ Direct side-by-side comparison measured through `nyzro_sdk.dll` (`i7-13700F`, NV
 
 * **AES-256-GCM Encrypted VFS vs. Plain (`202 MiB`):** Payload-only `29.44 ms` mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached; Payload + Encrypted Filenames `65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached (`0%` cached overhead).
 * **`NyzroMountStack` (`Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg priority lookup + read, verified live unmount fallback.
-* **`set_budget_ex` Gameplay Throttle (`200 MiB/s` cap on `3.24 GiB` `.pck`):** Measured **`194.7 MiB/s`** steady throughput.
+* **`set_budget_ex` Gameplay Throttle (`200 MiB/s` cap on `3.24 GiB` `.pck`):** Measured **`194.7–198.1 MiB/s`** steady throughput.
+* **Live 120-FPS GPU Frame-Time Jitter (`RTX 4060`, concurrent streaming from `3.24 GiB` `.nzo`, `useGpu = false`):**
+  * **Native Vulkan (`wgpu 31`, 1080p shader, `480` frames @ 120 FPS):** Gameplay-Budget `p99 = 3.92 ms` (`0` dropped); Unthrottled `4T` at **`977.5 MiB/s`** (`3.82 GiB` in `4 s`) -> `p99 = 7.05 ms`, `max = 7.94 ms` (**`0` dropped 120-FPS frames**).
+  * **Godot `4.8-stable` (Vulkan 3D, 64 PBR meshes, `360` frames):** Baseline `p99 = 0.37 ms` -> Gameplay-Budget (`198.1 MiB/s`) **`p99 = 0.41 ms`** (`+0.04 ms`, `0` dropped) -> Unthrottled `4T` (**`1,077.5 MiB/s`**) **`p99 = 0.50 ms`** (`+0.12 ms`, **`0` dropped**).
+  * **LÖVE `11.5` (OpenGL 3.3 + LuaJIT FFI, `360` frames):** Baseline `p99 = 2.88 ms` -> Gameplay-Budget **`p99 = 2.98 ms`** (`+0.10 ms`, `0` dropped 60-FPS) -> Unthrottled (`288.1 MiB/s`) **`p99 = 3.00 ms`** (`+0.12 ms`, `0` dropped 60-FPS).
 
 ---
 

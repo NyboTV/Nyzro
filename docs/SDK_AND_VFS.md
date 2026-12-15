@@ -38,7 +38,11 @@ Full hardware measurements (`Windows 11 x64`, `i7-13700F`, `RTX 4060`) & honest 
 | **Very Large (`9.07 GiB`, Ren'Py `8k` files)** | `9,292.47 MiB` (`.rpa`) | `9,201.10 MiB` (`252.9 s`) | **`4,884.99 MiB`** (**-47.4% / -4.30 GiB**, `32.2 s`) | `10.96 ms` mount · `1,668 MiB/s` 8T · 200f in `0.64 s` | Sub-MB `.nyzd` vs `9.07 GiB` `.rpa` |
 
 * **AES-256-GCM Encrypted VFS:** `29.4 ms` (payload) / `65.0 ms` (payload + filenames) one-time startup mount, **`0%` cached read penalty** (`1,796–1,813 MiB/s` 8T).
-* **`NyzroMountStack` (`Base` + `DLC` + `Mod`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg override lookup+read; **`set_budget_ex` (`200 MiB/s` cap):** `194.7 MiB/s` verified on `3.24 GiB` `.pck`.
+* **`NyzroMountStack` (`Base` + `DLC` + `Mod`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg override lookup+read; **`set_budget_ex` (`200 MiB/s` cap):** `194.7–198.1 MiB/s` verified on `3.24 GiB` `.pck`.
+* **Live 120-FPS GPU Frame-Time Jitter (`RTX 4060`, streaming from `3.24 GiB` `.nzo`):**
+  * **Native Vulkan (`wgpu 31`, 1080p):** **`0 / 480`** dropped 120-FPS frames with Gameplay-Budget (`p99 = 3.92 ms`) AND even unthrottled at **`977.5 MiB/s`** (`3.82 GiB` in `4 s`, `p99 = 7.05 ms`).
+  * **Godot `4.8-stable` (Vulkan 3D):** **`0 / 360`** dropped frames — `p99` shifts by only **`+0.04 ms`** (`0.37 -> 0.41 ms`) at `198.1 MiB/s` Gameplay-Budget and **`+0.12 ms`** (`0.50 ms`) at **`1,077.5 MiB/s`** 4-thread unthrottled.
+  * **LÖVE `11.5` (OpenGL 3.3 + LuaJIT FFI):** **`0 / 360`** dropped 60-FPS frames — `p99` shifts by only **`+0.10 ms`** (`2.88 -> 2.98 ms`) at Gameplay-Budget and **`+0.12 ms`** (`3.00 ms`) at `288.1 MiB/s`.
 
 ---
 
