@@ -1,30 +1,30 @@
 {
-  "version": "0.2.4",
-  "release_notes": "Nyzro v0.2.4: Faster barrier-free engine & parallel 3% Reed-Solomon FEC, 5x lower unpack RAM on multi-GB archives, AI Model Shrinker tab (lossless GPU VRAM compression), and free standalone nyzro-unpack.",
+  "version": "0.2.5",
+  "release_notes": "Nyzro v0.2.5: Microsoft Store MSIX readiness, In-App Auto-Updater hardening, SDK Debug Mode & Custom Memory Allocator, Game-VFS ZstdDict support, Folder-to-Folder binary delta patching, and nyzro-unpack rescue.",
   "files": [
     {
       "relative_path": "NyzroStudio.exe",
-      "size": 28403712,
-      "sha256": "6d5f40bb0db75bc2e94c672f1999267a8b18de7a43ec9f2b837c3012b58051b9",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/NyzroStudio.exe"
+      "size": 28521984,
+      "sha256": "dfc2be181cacb766920d943481a530bd993d3852f204cf35cd1d0a48beffe7aa",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.5/NyzroStudio.exe"
     },
     {
       "relative_path": "nyzro.exe",
-      "size": 22262272,
-      "sha256": "392dbee32e20775d077d10c6ee8030c39e54c49d781367d069b67ff8893f087e",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/nyzro.exe"
+      "size": 22383104,
+      "sha256": "461716166e4e77165c0eb7878df728645d16ead9cfb3a65c41ecd775678a854d",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.5/nyzro.exe"
     },
     {
       "relative_path": "Nyzro-Uninstall.exe",
       "size": 12960256,
-      "sha256": "9886ab4d0787c33beecab89efd3a529d88d1a5b98efde6e0df9c88b35533bb1c",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/Nyzro-Uninstall.exe"
+      "sha256": "f4a9b082e8ef9b619b64544949f217adb5628dc037486655cb423d8b0a35ec4f",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.5/Nyzro-Uninstall.exe"
     },
     {
       "relative_path": "nyzro_shell_ext.dll",
       "size": 379904,
-      "sha256": "fc0f3c35d24f78221637506782030ef6253fce2e03aa7c757917f6713a66a77f",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.4/nyzro_shell_ext.dll"
+      "sha256": "95cddcb35890a1ce908637f6f57172975f484dc08b94b89a1521ea4b5eb17fd6",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.2.5/nyzro_shell_ext.dll"
     }
   ]
 }

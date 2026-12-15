@@ -66,9 +66,10 @@ jobs:
       - name: Pack MSIX with Microsoft Windows SDK makeappx.exe
         shell: pwsh
         env:
-          MSIX_PACKAGE_NAME: ${{ inputs.package_name || vars.MSIX_PACKAGE_NAME || 'NYEO.NyzroStudio' }}
-          MSIX_PUBLISHER: ${{ inputs.publisher || vars.MSIX_PUBLISHER || 'CN=NYEO-PLACEHOLDER-SET-FROM-PARTNER-CENTER' }}
-          MSIX_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME || 'NYEO Digital' }}
+          MSIX_PACKAGE_NAME: ${{ inputs.package_name || vars.MSIX_PACKAGE_NAME || 'Nyeo.Nyzro' }}
+          MSIX_PUBLISHER: ${{ inputs.publisher || vars.MSIX_PUBLISHER || 'CN=90D8B42F-9EEC-4B42-AF17-6C6BD063CAF3' }}
+          MSIX_PUBLISHER_DISPLAY_NAME: ${{ inputs.publisher_display_name || vars.MSIX_PUBLISHER_DISPLAY_NAME || 'Nyeo' }}
+          MSIX_DISPLAY_NAME: 'Nyzro'
         run: |
           $outPath = Join-Path $env:RUNNER_TEMP ("Nyzro-" + "${{ steps.meta.outputs.version }}" + "-Windows-x64.msix")
           python scripts/build_msix.py `
