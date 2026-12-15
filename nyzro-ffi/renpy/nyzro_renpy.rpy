@@ -1,11 +1,13 @@
-# Nyzro Zero-Disk VFS & Serverless .nyzd Delta Patcher for Ren'Py
+# Nyzro Zero-Disk VFS & Serverless .nyzd Delta Patcher for Ren'Py (8.x / Python 3)
 # Copyright (c) 2026 Nyeo. All Rights Reserved.
 # Contact & Commercial Licensing: info@nyeo.eu
 
 init -50 python:
+    import io
     import json
     import os
     import sys
+    import threading
 
     def _nyzro_find_sdk_python_dir():
         candidates = [
@@ -28,7 +30,7 @@ init -50 python:
             arch_dirs = ["macos-arm64", "macos-x64", "macos"]
         else:
             names = ["libnyzro_sdk.so", "nyzro_sdk.so"]
-            arch_dirs = ["android-arm64", "linux-x64", "linux-arm64", "linux"]
+            arch_dirs = ["android-arm64", "android-armv7", "linux-x64", "linux-arm64", "linux"]
 
         search_roots = [
             os.path.join(config.gamedir, "libs"),
@@ -49,53 +51,174 @@ init -50 python:
                         return nested
         return None
 
+    def _nyzro_collect_mount_files(mount, strip_prefix=""):
+        """Recursively enumerates normalized relative file paths from a NyzroVfsMount."""
+        pref = strip_prefix.replace("\\", "/").strip("/")
+        out = []
+
+        # Fast path: iterate indexed entries directly when entry_count / entry_path_at exist
+        if hasattr(mount, "entry_count") and hasattr(mount, "entry_path_at"):
+            try:
+                count = int(mount.entry_count())
+                for idx in range(count):
+                    raw = mount.entry_path_at(idx)
+                    if not raw:
+                        continue
+                    norm = raw.replace("\\", "/").lstrip("/")
+                    if not norm or norm.endswith("/"):
+                        continue
+                    if pref:
+                        pref_slash = pref + "/"
+                        if not norm.startswith(pref_slash):
+                            continue
+                        rel = norm[len(pref_slash):]
+                    else:
+                        rel = norm
+                    if rel:
+                        out.append(rel)
+                return out
+            except Exception:
+                out = []
+
+        # Fallback path: recursive list_dir traversal
+        queue = [pref]
+        seen_dirs = set()
+        while queue:
+            cur = queue.pop(0)
+            if cur in seen_dirs:
+                continue
+            seen_dirs.add(cur)
+            try:
+                items = mount.list_dir(cur)
+            except Exception:
+                continue
+            for item in items or []:
+                if isinstance(item, dict):
+                    path = (item.get("path") or item.get("name") or "").replace("\\", "/").lstrip("/")
+                    is_dir = bool(item.get("is_dir")) or path.endswith("/")
+                else:
+                    path = str(item).replace("\\", "/").lstrip("/")
+                    is_dir = path.endswith("/")
+                if not path:
+                    continue
+                if is_dir:
+                    queue.append(path.rstrip("/"))
+                else:
+                    if pref:
+                        pref_slash = pref + "/"
+                        if path.startswith(pref_slash):
+                            out.append(path[len(pref_slash):])
+                    else:
+                        out.append(path)
+        return out
+
     class NyzroRenpyManager(object):
-        """Lazy loader and Zero-Disk .nzo + serverless .nyzd patch helper for Ren'Py games."""
+        """
+        Zero-Disk .nzo VFS & serverless .nyzd delta patch helper for Ren'Py 8.x.
+        Designed with crash-safe graceful fallback: if the native SDK library or
+        archive is missing/unsupported on a platform (e.g. Android APK using .rpa),
+        Ren'Py continues running cleanly with its standard file/.rpa loader.
+        """
+
+        DEFAULT_STREAM_THRESHOLD_BYTES = 1024 * 1024  # Stream entries >= 1 MiB via open_stream()
 
         def __init__(self):
             self._sdk = None
             self._mounts = {}
+            self._mount_file_index = {}
+            self._loader_mounts = []
+            self._loader_installed = False
+            self._stream_threshold = self.DEFAULT_STREAM_THRESHOLD_BYTES
+            self._update_lock = threading.Lock()
+            self.available = True
+            self.last_error = None
+            self.is_updating = False
+            self.progress_percent = 0
             self.last_status = "Ready to check for updates."
 
-        def sdk(self, license_key=None):
+        def _record_fallback(self, context, exc):
+            self.available = False
+            self.last_error = "%s: %s" % (context, exc)
+            try:
+                sys.stderr.write("[Nyzro Ren'Py] Graceful fallback active (%s)\n" % (self.last_error,))
+            except Exception:
+                pass
+            return None
+
+        def sdk(self, license_key=None, safe=False):
             if self._sdk is None:
-                py_dir = _nyzro_find_sdk_python_dir()
-                if py_dir and py_dir not in sys.path:
-                    sys.path.insert(0, py_dir)
-                import nyzro_sdk
-                lib_path = _nyzro_find_native_lib()
-                self._sdk = nyzro_sdk.NyzroSDK(dll_path=lib_path)
-                if license_key:
+                try:
+                    py_dir = _nyzro_find_sdk_python_dir()
+                    if py_dir and py_dir not in sys.path:
+                        sys.path.insert(0, py_dir)
+                    import nyzro_sdk
+                    lib_path = _nyzro_find_native_lib()
+                    self._sdk = nyzro_sdk.NyzroSDK(dll_path=lib_path)
+                    if license_key:
+                        self._sdk.set_license_key(license_key)
+                    self.available = True
+                    self.last_error = None
+                except Exception as exc:
+                    if safe:
+                        return self._record_fallback("SDK load failed", exc)
+                    raise
+            elif license_key:
+                try:
                     self._sdk.set_license_key(license_key)
+                except Exception as exc:
+                    if safe:
+                        return self._record_fallback("License activation failed", exc)
+                    raise
             return self._sdk
 
-        def mount(self, name, archive_path, cache_mb=64, password=None, use_gpu=False):
+        def mount(self, name, archive_path, cache_mb=64, password=None, use_gpu=False, safe=True):
+            """
+            Mounts a .nzo pack. When safe=True (default), missing archives or
+            unsupported platforms return None and leave Ren'Py's standard loader intact.
+            """
             self.unmount(name)
-            sdk = self.sdk()
-            mount = sdk.mount(
-                archive_path,
-                password=password,
-                use_gpu=use_gpu,
-                cache_mb=int(cache_mb),
-            )
-            mount.set_budget(
-                max_concurrent_decodes=2,
-                max_throughput_mb_s=200,
-                allow_gpu=bool(use_gpu),
-            )
-            self._mounts[name] = mount
-            return mount
+            if safe and (not archive_path or not os.path.isfile(archive_path)):
+                self.last_error = "Archive not found (using standard Ren'Py assets): %s" % (archive_path,)
+                return None
+            try:
+                sdk = self.sdk(safe=safe)
+                if sdk is None:
+                    return None
+                mount = sdk.mount(
+                    archive_path,
+                    password=password,
+                    use_gpu=use_gpu,
+                    cache_mb=int(cache_mb),
+                )
+                mount.set_budget(
+                    max_concurrent_decodes=2,
+                    max_throughput_mb_s=200,
+                    allow_gpu=bool(use_gpu),
+                )
+                self._mounts[name] = mount
+                self._mount_file_index.pop(name, None)
+                return mount
+            except Exception as exc:
+                if safe:
+                    return self._record_fallback("Mount '%s' failed" % (name,), exc)
+                raise
 
         def get_mount(self, name):
             if name not in self._mounts:
                 raise KeyError("Nyzro mount not active: %s" % (name,))
             return self._mounts[name]
 
+        def is_mounted(self, name):
+            return name in self._mounts
+
         def read_entry(self, mount_name, rel_path):
             return self.get_mount(mount_name).read(rel_path)
 
         def read_range(self, mount_name, rel_path, offset, length):
             return self.get_mount(mount_name).read_range(rel_path, offset, length)
+
+        def open_stream(self, mount_name, rel_path):
+            return self.get_mount(mount_name).open_stream(rel_path)
 
         def list_entries(self, mount_name, dir_prefix=None):
             return self.get_mount(mount_name).list_dir(dir_prefix or "")
@@ -121,36 +244,57 @@ init -50 python:
             if in_place:
                 os.replace(stage_out, base_nzo)
             if remount_key:
-                self.mount(remount_key, out_nzo or base_nzo, password=password)
+                self.mount(remount_key, out_nzo or base_nzo, password=password, safe=False)
             return report
 
         def unmount(self, name):
             mount = self._mounts.pop(name, None)
+            self._mount_file_index.pop(name, None)
             if mount is not None:
-                mount.close()
+                try:
+                    mount.close()
+                except Exception:
+                    pass
 
         def unmount_all(self):
             for key in list(self._mounts.keys()):
                 self.unmount(key)
 
-        def register_loader(self, mount_name, strip_prefix=""):
+        def register_loader(self, mount_name, strip_prefix="", stream_threshold_bytes=None):
             """
-            Hooks Ren'Py's `renpy.loader` so standard images/audio/scripts packed inside
-            `mount_name` resolve transparently without extracting files to disk.
+            Hooks Ren'Py's `renpy.loader` (`load_core`, `loadable`, and `listdirfiles`)
+            so images/audio/movies/scripts inside `mount_name` work transparently with
+            Ren'Py auto-discovery (`images/`, `renpy.list_files()`) and zero-disk streaming.
+            Gracefully returns False if `mount_name` is not active (fallback mode).
             """
-            import io
-            try:
-                import renpy.loader as rloader
-            except Exception:
+            if mount_name not in self._mounts:
                 return False
 
-            if getattr(self, "_loader_installed", False):
-                self._loader_mounts.append((mount_name, strip_prefix.strip("/")))
+            if stream_threshold_bytes is not None:
+                self._stream_threshold = max(0, int(stream_threshold_bytes))
+
+            try:
+                import renpy.loader as rloader
+            except Exception as exc:
+                self._record_fallback("renpy.loader import failed", exc)
+                return False
+
+            norm_prefix = strip_prefix.replace("\\", "/").strip("/")
+            # Replace existing registration for same mount_name if re-mounted
+            self._loader_mounts = [
+                (m, p) for (m, p) in self._loader_mounts if m != mount_name
+            ]
+            self._loader_mounts.append((mount_name, norm_prefix))
+            self._mount_file_index[mount_name] = _nyzro_collect_mount_files(
+                self._mounts[mount_name], norm_prefix
+            )
+
+            if self._loader_installed:
                 return True
 
-            self._loader_mounts = [(mount_name, strip_prefix.strip("/"))]
             orig_load_core = rloader.load_core
             orig_loadable = rloader.loadable
+            orig_listdirfiles = getattr(rloader, "listdirfiles", None)
             mgr = self
 
             def _resolve_mount_path(rel_name):
@@ -165,10 +309,24 @@ init -50 python:
                         pass
                 return None, None
 
+            def _open_vfs_handle(mount, cand):
+                sz = 0
+                try:
+                    sz = int(mount.entry_size(cand))
+                except Exception:
+                    sz = 0
+                if sz >= mgr._stream_threshold and hasattr(mount, "open_stream"):
+                    raw_stream = mount.open_stream(cand)
+                    return io.BufferedReader(raw_stream, buffer_size=262144)
+                return io.BytesIO(mount.read(cand))
+
             def _nyzro_load_core(name, *args, **kwargs):
                 m, cand = _resolve_mount_path(name)
                 if m is not None:
-                    return io.BytesIO(m.read(cand))
+                    try:
+                        return _open_vfs_handle(m, cand)
+                    except Exception as exc:
+                        mgr._record_fallback("VFS read fallback for '%s'" % (name,), exc)
                 return orig_load_core(name, *args, **kwargs)
 
             def _nyzro_loadable(name, **kwargs):
@@ -177,8 +335,31 @@ init -50 python:
                     return True
                 return orig_loadable(name, **kwargs)
 
+            def _nyzro_listdirfiles(common=True):
+                base_list = list(orig_listdirfiles(common=common)) if orig_listdirfiles else []
+                seen = set()
+                for entry in base_list:
+                    try:
+                        seen.add(entry[1].replace("\\", "/").lstrip("/"))
+                    except Exception:
+                        pass
+                for mname, pref in mgr._loader_mounts:
+                    if mname not in mgr._mounts:
+                        continue
+                    files = mgr._mount_file_index.get(mname)
+                    if files is None:
+                        files = _nyzro_collect_mount_files(mgr._mounts[mname], pref)
+                        mgr._mount_file_index[mname] = files
+                    for rel in files:
+                        if rel not in seen:
+                            seen.add(rel)
+                            base_list.append((None, rel))
+                return base_list
+
             rloader.load_core = _nyzro_load_core
             rloader.loadable = _nyzro_loadable
+            if orig_listdirfiles is not None:
+                rloader.listdirfiles = _nyzro_listdirfiles
             self._loader_installed = True
             return True
 
@@ -201,7 +382,8 @@ init -50 python:
                 on_progress=on_progress,
             )
             if remount_key:
-                self.mount(remount_key, target_archive, password=password)
+                self.mount(remount_key, target_archive, password=password, safe=True)
+                self.register_loader(remount_key)
             return rep
 
         def apply_update_safe(self, manifest_source, current_version, target_archive, public_key_b64=None, password=None, remount_key=None, on_progress=None):
@@ -239,24 +421,49 @@ init -50 python:
                 password=password,
             )
             if remount_key:
-                self.mount(remount_key, target_archive, password=password)
+                self.mount(remount_key, target_archive, password=password, safe=True)
+                self.register_loader(remount_key)
             return rep
 
     nyzro_vfs = NyzroRenpyManager()
 
     def _nyzro_run_screen_update(manifest_url, current_version, target_archive, public_key_b64="", remount_key="main"):
-        nyzro_vfs.last_status = "Checking & updating..."
-        nyzro_vfs.apply_update_safe(
-            manifest_url,
-            current_version,
-            target_archive,
-            public_key_b64=public_key_b64 or None,
-            remount_key=remount_key,
-        )
-        try:
-            renpy.restart_interaction()
-        except Exception:
-            pass
+        if nyzro_vfs.is_updating:
+            return
+        nyzro_vfs.is_updating = True
+        nyzro_vfs.progress_percent = 0
+        nyzro_vfs.last_status = "Checking for updates..."
+
+        def _worker():
+            def _on_prog(ev):
+                try:
+                    pct = int(ev.get("percent", 0)) if isinstance(ev, dict) else 0
+                    nyzro_vfs.progress_percent = max(0, min(100, pct))
+                    stage = ev.get("stage", "updating") if isinstance(ev, dict) else "updating"
+                    nyzro_vfs.last_status = "Updating (%s): %d%%" % (stage, nyzro_vfs.progress_percent)
+                    renpy.restart_interaction()
+                except Exception:
+                    pass
+
+            try:
+                nyzro_vfs.apply_update_safe(
+                    manifest_url,
+                    current_version,
+                    target_archive,
+                    public_key_b64=public_key_b64 or None,
+                    remount_key=remount_key,
+                    on_progress=_on_prog,
+                )
+                nyzro_vfs.progress_percent = 100
+            finally:
+                nyzro_vfs.is_updating = False
+                try:
+                    renpy.restart_interaction()
+                except Exception:
+                    pass
+
+        t = threading.Thread(target=_worker, name="nyzro-updater", daemon=True)
+        t.start()
 
 screen nyzro_updater(manifest_url, current_version, target_archive, public_key_b64="", remount_key="main"):
     frame:
@@ -267,8 +474,13 @@ screen nyzro_updater(manifest_url, current_version, target_archive, public_key_b
             spacing 14
             text "Game Update (.nyzd)" size 28 bold True
             text "[nyzro_vfs.last_status]" size 18
+            if nyzro_vfs.is_updating:
+                bar value nyzro_vfs.progress_percent range 100 xsize 420
             hbox:
                 spacing 12
                 textbutton "Check & Update":
+                    sensitive (not nyzro_vfs.is_updating)
                     action Function(_nyzro_run_screen_update, manifest_url, current_version, target_archive, public_key_b64, remount_key)
-                textbutton "Close" action Hide("nyzro_updater")
+                textbutton "Close":
+                    sensitive (not nyzro_vfs.is_updating)
+                    action Hide("nyzro_updater")

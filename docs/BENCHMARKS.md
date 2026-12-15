@@ -11,14 +11,14 @@
 * **Medians & Iteration Counts:** Corpora (`160–252 MiB`) reside on local NVMe under warm OS page cache across sequential iterations:
   * **`nyzro fast`, `fast --verify skip`, `optimal`, `game-vfs`, `7-Zip -mx5`, and `WinRAR -m3 / -m5 -s`** report **3-run medians** (`--runs 3`, with exact `[min..max]` pack times).
   * Heavy **`nyzro max` and `7-Zip -mx9`** were measured in **1-run concurrent** side-by-side passes (`--sevenzip-levels 9` / `--profiles max`).
-* **Concurrent vs. External Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories. `Zstd 1.6.0` and `LZ4 1.11.1` were not installed on the original reference host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`) from identical unchanged corpora (`Silesia`, `FS25`, `rust-lld.exe`) are included as deterministic size references with timings omitted (`—`) to avoid non-concurrent speed comparisons. Running `benchmark_reproduce.py` on a system with `zstd` / `lz4` installed automatically runs live concurrent timings.
+* **Concurrent vs. External Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories. `Zstd 1.6.0` and `LZ4 1.11.1` were not installed on the original reference host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`) from identical unchanged corpora (`Silesia`, DirectX 3D `.dds` corpus, `rust-lld.exe`) are included as deterministic size references with timings omitted (`—`) to avoid non-concurrent speed comparisons. Running `benchmark_reproduce.py` on a system with `zstd` / `lz4` installed automatically runs live concurrent timings.
 * **Units:** `MiB` = `1,048,576` bytes (`KiB` = `1,024` bytes); `MiB/s = raw_MiB / elapsed_s`. Commercial Oodle Kraken/Selkie libraries are not open-source redistributables and are excluded.
 
 ---
 
 ## 2. Standard & Game-Asset Corpora (All 4 Datasets)
 
-### 2.1 Game Files (Textures & 3D Assets) — *Farming Simulator 25* `.dds`/`.shapes`/`.i3d`/`.xml` (`horsch`, `260.81 MiB` / `273,475,291 B`, 173 files)
+### 2.1 DirectX 3D Simulation Game Assets (`.dds` Textures & 3D Meshes, `260.81 MiB` / `273,475,291 B`, 173 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -73,7 +73,7 @@
 | `LZ4 1.11.1 -9` *(size ref)* | ref | 60.62 MiB | 29.09% | — | — | — | deterministic size ref |
 | `LZ4 1.11.1 -1` *(size ref)* | ref | 76.00 MiB | 36.48% | — | — | — | deterministic size ref |
 
-### 2.4 Real Unity Game Slice — *FOUNDRY* `FOUNDRY_Data` (`159.55 MiB` / `167,296,763 B`, 121 files)
+### 2.4 Real Unity 3D Game Data Slice (`159.55 MiB` / `167,296,763 B`, 121 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -140,22 +140,22 @@ Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`Te
 | Workload | Raw Asset Input | Game-VFS `.nzo` Size | vs Competitors / Notes | Mount Time | Cold Decode (1 Thread) | Cached Read (8T, SHA-256 on 1st Read) |
 |---|---:|---:|---|---:|---:|---:|
 | **Unity 6 3D URP Full Game (`world_scenes.bundle`)** | 960.55 MiB | **460.43 MiB** (47.93%) | `-52.07%` incl. `30.14 MiB` cross-asset dedup | **0.73 ms** | **519.3 MiB/s** | **1,686.9 MiB/s** *(128 MiB hot set)* |
-| **Unity Build Slice (*FOUNDRY*, 121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | See footnote¹ | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
-| **Game Files (`FS25 horsch`, 173 files)** | 260.81 MiB | **156.45 MiB** (59.99%) | Faster pack & smaller than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
+| **Unity 3D Game Slice (121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | See footnote¹ | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
+| **DirectX 3D Game Assets (`.dds`/3D, 173 files)** | 260.81 MiB | **156.45 MiB** (59.99%) | Faster pack & smaller than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
 | **Mixed Files (Silesia, 12 files)** | 202.12 MiB | **50.49 MiB** (24.98%) | Beats `WinRAR -m5 -s`, `-32.1%` vs `LZ4 -9` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
 | **Native Linker Binary (`rust-lld.exe`, L19)** | 208.37 MiB | **37.78 MiB** (18.13%) | Smaller than `WinRAR -m5 -s` & `Zstd -22` | **0.40 ms** | **373.0 MiB/s** | **1,547.3 MiB/s** |
 
 > **SDK Preset Tiers & Random-Read Latency (`GameVfs`):** Choose `game-vfs-fast` (`Zstd L3`, fastest dev iteration), `game-vfs-balanced` (`Zstd L9`), or default `game-vfs` (`Zstd L19`). On 64 random `64 KiB` seeks across `Silesia` `.nzo`, measured VFS latency was **`p50 = 1.214 ms`**, **`p95 = 4.851 ms`**, **`p99 = 6.854 ms`**; cold unbuffered NVMe reads (`FILE_FLAG_NO_BUFFERING`) finished in **`0.011 s`** from `.nzo` vs **`0.060 s`** raw (`320 MiB`).
 
-¹ *`LZ4 1.11.1` size references on `FOUNDRY` were captured on the earlier 117-file (`159.11 MiB`) slice before adding 4 native `Plugins/x86_64` DLLs (`nyzro game-vfs` `22.99%` / `36.57 MiB` vs `LZ4 -9` `27.43%` / `43.64 MiB` and `LZ4 -1` `32.96%` / `52.45 MiB`).*
+¹ *`LZ4 1.11.1` size references on the Unity 3D game slice were captured on the earlier 117-file (`159.11 MiB`) slice before adding 4 native `Plugins/x86_64` DLLs (`nyzro game-vfs` `22.99%` / `36.57 MiB` vs `LZ4 -9` `27.43%` / `43.64 MiB` and `LZ4 -1` `32.96%` / `52.45 MiB`).*
 
 ### 3.3 Realistic Monolith & Multi-File `.nyzd` Delta Patches
 
 | Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff Time | Apply Time |
 |---|---:|---:|---:|---:|---:|---:|
 | **Unity 6 3D Monolith (`world_scenes.bundle`)** *(4 KiB mid-bundle mutation, single monolith)* | 960.55 MiB | 460.36 MiB | **66.3 KiB** (`0.014%`) | **99.99%** | 5.33 s | 7.52 s |
-| **Unity Slice (*FOUNDRY*, 121 files)** *(4 KiB DLL mutation + JSON + 64 KiB `.assets`)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
-| **DirectX Game Assets (*FS25*, 77 files)** *(updated `.xml` + 32 KiB `.dds` mutation)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
+| **Unity 3D Slice (121 files)** *(4 KiB DLL mutation + JSON + 64 KiB `.assets`)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
+| **DirectX 3D Game Assets (77 files)** *(updated `.xml` + 32 KiB `.dds` mutation)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
 | **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB asset update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
 | **Godot `.pck` Monolith (`3.24 GiB`, pre-compressed)** *(64 KiB mid-`.pck` mutation)* | 3,317.76 MiB | 3,140.14 MiB | **214.0 KiB** (`0.007%`) | **99.993%** | 13.97 s | — |
 
@@ -186,20 +186,20 @@ All workloads below were verified 100% SHA-256 bit-exact on the reference workst
 
 | Workload | Raw Size / Files | Profile / Tool | Output Size | Ratio / Delta | Pack / Convert | Unpack | Peak RAM (Pack / Unpack) |
 |---|---|---|---:|---:|---:|---:|---:|
-| **`Fs25_ModManager`** *(game mod tree)* | `1,433.11 MiB` (`21,032` files) | **`nyzro optimal`** | **611.59 MiB** | **42.68%** | **43.44 s** | **18.70 s** | `2,699 / 2,148 MiB` |
-| **`Fs25_ModManager`** | `1,433.11 MiB` (`21,032` files) | **`nyzro game-vfs`** | **630.77 MiB** | **44.01%** | **30.41 s** | **19.03 s** | `1,747 / 742 MiB` |
-| **`Fs25_ModManager`** | `1,433.11 MiB` (`21,032` files) | `7-Zip 26.01 -mx5` | 892.09 MiB | 62.25% | 74.68 s | 44.26 s | — |
-| **`Diminishment`** *(Godot `.pck`)* | `3,317.76 MiB` (`3` files) | **`nyzro optimal`** | **3,134.01 MiB** | **94.46%** | **24.87 s** | **4.29 s** (`772.6 MiB/s`) | `2,475 / 388 MiB` *(vs `7z` `7.2 / 6.1 GiB`)* |
-| **`Diminishment`** | `3,317.76 MiB` (`3` files) | **`nyzro game-vfs`** | **3,140.14 MiB** | **94.65%** | 38.90 s | **3.03 s** (`1,095.5 MiB/s`) | `2,020 / 391 MiB` |
-| **`NekoParadise-0.27`** *(Ren'Py)* | `9,292.47 MiB` (`8,016` files) | **`nyzro game-vfs`** | **4,885.82 MiB** | **52.58%** | **30.93 s** | **15.04 s** (`617.9 MiB/s`) | `1,745 / 263 MiB` |
-| **`NekoParadise-0.27`** | `9,292.47 MiB` (`8,016` files) | **`nyzro optimal`** | **4,968.58 MiB** | **53.47%** | **89.86 s** | **33.33 s** (`278.8 MiB/s`) | `1,871 / 2,055 MiB` *(vs `WinRAR -m5 -s` `9,149 MiB` / `278 s`)* |
+| **Small-File Mod Manager Tree** *(21k files)* | `1,433.11 MiB` (`21,032` files) | **`nyzro optimal`** | **611.59 MiB** | **42.68%** | **43.44 s** | **18.70 s** | `2,699 / 2,148 MiB` |
+| **Small-File Mod Manager Tree** | `1,433.11 MiB` (`21,032` files) | **`nyzro game-vfs`** | **630.77 MiB** | **44.01%** | **30.41 s** | **19.03 s** | `1,747 / 742 MiB` |
+| **Small-File Mod Manager Tree** | `1,433.11 MiB` (`21,032` files) | `7-Zip 26.01 -mx5` | 892.09 MiB | 62.25% | 74.68 s | 44.26 s | — |
+| **Godot 4 3D Game Build (`.pck`)** | `3,317.76 MiB` (`3` files) | **`nyzro optimal`** | **3,134.01 MiB** | **94.46%** | **24.87 s** | **4.29 s** (`772.6 MiB/s`) | `2,475 / 388 MiB` *(vs `7z` `7.2 / 6.1 GiB`)* |
+| **Godot 4 3D Game Build (`.pck`)** | `3,317.76 MiB` (`3` files) | **`nyzro game-vfs`** | **3,140.14 MiB** | **94.65%** | 38.90 s | **3.03 s** (`1,095.5 MiB/s`) | `2,020 / 391 MiB` |
+| **Ren'Py Visual Novel Build** | `9,292.47 MiB` (`8,016` files) | **`nyzro game-vfs`** | **4,885.82 MiB** | **52.58%** | **30.93 s** | **15.04 s** (`617.9 MiB/s`) | `1,745 / 263 MiB` |
+| **Ren'Py Visual Novel Build** | `9,292.47 MiB` (`8,016` files) | **`nyzro optimal`** | **4,968.58 MiB** | **53.47%** | **89.86 s** | **33.33 s** (`278.8 MiB/s`) | `1,871 / 2,055 MiB` *(vs `WinRAR -m5 -s` `9,149 MiB` / `278 s`)* |
 | **H.264 720p Video (`.mp4`)** | `1,270.90 MiB` (`1` file) | **`nyzro optimal`** | 1,270.90 MiB | 100.00% *(fast passthrough)* | **3.59 s** *(10.1x vs `7z -mx5`)* | **1.35 s** (`943.5 MiB/s`) | `1,156 / 586 MiB` |
 | **H.264 720p Video (`.mp4`)** | `1,270.90 MiB` (`1` file) | **`nyzro game-vfs`** | **1,267.69 MiB** | **99.75%** | **3.39 s** | **1.11 s** (`1,144.1 MiB/s`) | `960 / 33 MiB` |
-| **Optical Disc (`DreamWorks.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro optimal`** | **913.18 MiB** | **74.36%** | **16.10 s** *(2.1x vs WinRAR)* | **3.00 s** (`409.1 MiB/s`) | `2,420 / 871 MiB` |
-| **Optical Disc (`DreamWorks.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro fast`** | 936.71 MiB | 76.28% | **4.80 s** *(6.0x vs `-m3`)* | **2.61 s** (`470.3 MiB/s`) | `1,764 / 759 MiB` |
-| **Optical Disc (`DreamWorks.ciso`)** | `1,228.03 MiB` (`1` file) | `WinRAR 7.23 -m5 -s` | 920.27 MiB | 74.94% | 33.84 s | 3.10 s (`396.6 MiB/s`) | concurrent baseline |
-| **Convert `DreamWorks.zip -> .nzo`** | `1,030.18 MiB` `.zip` | **`nyzro convert optimal`** | **913.18 MiB** | **`-117.00 MiB`** vs `.zip` | **17.80 s** | **2.95 s** (`415.8 MiB/s`) | `2,178 / 870 MiB` |
-| **Convert `MarioParty5.7z -> .nzo`** | `583.60 MiB` `.7z` | **`nyzro convert optimal`** | **575.82 MiB** | **`-7.78 MiB`** vs `.7z` | **47.95 s** | **6.26 s** *(2.3x vs `7z`)* | `1,583 / 546 MiB` |
+| **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro optimal`** | **913.18 MiB** | **74.36%** | **16.10 s** *(2.1x vs WinRAR)* | **3.00 s** (`409.1 MiB/s`) | `2,420 / 871 MiB` |
+| **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro fast`** | 936.71 MiB | 76.28% | **4.80 s** *(6.0x vs `-m3`)* | **2.61 s** (`470.3 MiB/s`) | `1,764 / 759 MiB` |
+| **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | `WinRAR 7.23 -m5 -s` | 920.27 MiB | 74.94% | 33.84 s | 3.10 s (`396.6 MiB/s`) | concurrent baseline |
+| **Convert Optical Disc `.zip -> .nzo`** | `1,030.18 MiB` `.zip` | **`nyzro convert optimal`** | **913.18 MiB** | **`-117.00 MiB`** vs `.zip` | **17.80 s** | **2.95 s** (`415.8 MiB/s`) | `2,178 / 870 MiB` |
+| **Convert Optical Disc `.7z -> .nzo`** | `583.60 MiB` `.7z` | **`nyzro convert optimal`** | **575.82 MiB** | **`-7.78 MiB`** vs `.7z` | **47.95 s** | **6.26 s** *(2.3x vs `7z`)* | `1,583 / 546 MiB` |
 
 ---
 
@@ -230,9 +230,9 @@ Measured on `Windows 11 x64` · `i7-13700F` · `NVIDIA GeForce RTX 4060` (Vulkan
 
 ## 5. Honest Trade-Offs (Where Competitors Still Win)
 
-* **Fast Non-Texture Ratios:** On non-BCn corpora at fast presets, `WinRAR 7.23 -m3` (`51.71 MiB` Silesia, `31.40 MiB` FOUNDRY, `39.47 MiB` rust-lld) packs tighter than `nyzro fast` (`56.83` / `36.14` / `44.02 MiB`), while `nyzro fast` is **2.46x faster to pack** and **1.91x faster to unpack** (`803.0 MiB/s`) on Silesia.
-* **Heavy CPU Trade-Off on `nyzro max` / Small Archives:** On `FOUNDRY` (`121` files), `nyzro max` edges `7-Zip -mx9` by `4.1 KiB` (`4,213 bytes`) while packing `3.4x` slower (`60.17s vs 17.49s`), and on `enwik8` `7-Zip -mx9` is `0.19 MiB` smaller (`23.65 vs 23.84 MiB`) though `nyzro max` packs `3.29x` faster (`21.52s vs 70.75s`). On `linux-6.12.tar`, `nyzro optimal` finishes `5.1s` slower than `7-Zip -mx5` (`147.27 vs 143.03 MiB`) while using `1.77 GiB` less RAM and beating `WinRAR -m5 -s` (`150.99 MiB`).
-* **Profile Choice:** `nyzro max` maximizes archival density; **`nyzro optimal`** is the recommended daily default (beating `7-Zip -mx9` on *Silesia* and *FS25*), **`nyzro fast`** maximizes throughput, and **`nyzro game-vfs`** (`Dev` L3 / `Balanced` L9 / `Release` L19) targets Zero-Disk game mounts.
+* **Fast Non-Texture Ratios:** On non-BCn corpora at fast presets, `WinRAR 7.23 -m3` (`51.71 MiB` Silesia, `31.40 MiB` Unity slice, `39.47 MiB` rust-lld) packs tighter than `nyzro fast` (`56.83` / `36.14` / `44.02 MiB`), while `nyzro fast` is **2.46x faster to pack** and **1.91x faster to unpack** (`803.0 MiB/s`) on Silesia.
+* **Heavy CPU Trade-Off on `nyzro max` / Small Archives:** On the Unity 3D slice (`121` files), `nyzro max` edges `7-Zip -mx9` by `4.1 KiB` (`4,213 bytes`) while packing `3.4x` slower (`60.17s vs 17.49s`), and on `enwik8` `7-Zip -mx9` is `0.19 MiB` smaller (`23.65 vs 23.84 MiB`) though `nyzro max` packs `3.29x` faster (`21.52s vs 70.75s`). On `linux-6.12.tar`, `nyzro optimal` finishes `5.1s` slower than `7-Zip -mx5` (`147.27 vs 143.03 MiB`) while using `1.77 GiB` less RAM and beating `WinRAR -m5 -s` (`150.99 MiB`).
+* **Profile Choice:** `nyzro max` maximizes archival density; **`nyzro optimal`** is the recommended daily default (beating `7-Zip -mx9` on *Silesia* and DirectX 3D `.dds` assets), **`nyzro fast`** maximizes throughput, and **`nyzro game-vfs`** (`Dev` L3 / `Balanced` L9 / `Release` L19) targets Zero-Disk game mounts.
 
 ---
 
