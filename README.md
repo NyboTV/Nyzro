@@ -116,7 +116,7 @@ Full legal terms: [LICENSE.md](LICENSE.md) · [LICENSE_SDK_COMMERCIAL.md](LICENS
 
 ## Feedback & Contact
 
-Found a bug, have a feature idea, or tested the SDK in your game? Open a [GitHub Issue](https://github.com/NyboTV/Nyzro/issues) or join our [Discord](https://discord.gg/cNv8P6ecm2). For commercial licensing inquiries, email [info@nyeo.eu](mailto:info@nyeo.eu).
+Found a bug, have a feature idea, or tested the SDK in your game? Open a [GitHub Issue](https://github.com/NyboTV/Nyzro/issues) or join our [Discord](https://discord.gg/cNv8P6ecm2). For commercial licenses (Studio & SDK), request a key directly on our [Discord](https://discord.gg/cNv8P6ecm2) or email [info@nyeo.eu](mailto:info@nyeo.eu).
 
 ---
 

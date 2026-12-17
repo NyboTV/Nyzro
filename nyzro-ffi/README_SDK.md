@@ -2,7 +2,7 @@
 
 > **Copyright (c) 2026 Nyeo. All Rights Reserved.**  
 > **30-Day Free Local Trial:** Full hardware speed with **no license key required** for 30 days.  
-> **Commercial Licensing (`Indie` / `Studio` / `Enterprise`):** `info@nyeo.eu` · <https://nyeo.eu>  
+> **Commercial Licensing (`Indie` / `Studio` / `Enterprise`):** [Discord](https://discord.gg/cNv8P6ecm2) · `info@nyeo.eu` · <https://nyeo.eu>  
 > **License Terms:** See [`LICENSE_SDK_COMMERCIAL.md`](../LICENSE_SDK_COMMERCIAL.md).
 
 ---
@@ -249,7 +249,7 @@ auto y = model.gemv_f32("model.layers.0.self_attn.q_proj.weight", x_vec);
 
 1. **Download:** Grab the latest `Nyzro-SDK-vX.Y.Z.zip` from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) (or check *"Install Developer SDK"* in `Nyzro-Setup-X.Y.Z-x64.exe`).
 2. **30-Day Trial Without a Key:** Local evaluation runs immediately at full hardware speed with zero cloud telemetry (`stderr` and `OutputDebugStringA` log one evaluation notice; JSON reports emit `"sdk_licensed": false`).
-3. **Commercial Shipping (`info@nyeo.eu`):** Request an offline Ed25519 `NYZLIC-1` license (`Indie` / `Studio` / `Enterprise`). Optionally bind `nyzro_sdk_set_app_id("com.studio.game")` before setting the license, and activate offline via:
+3. **Commercial Shipping ([Discord](https://discord.gg/cNv8P6ecm2) / `info@nyeo.eu`):** Request an offline Ed25519 `NYZLIC-1` license (`Indie` / `Studio` / `Enterprise`) directly on our [Discord](https://discord.gg/cNv8P6ecm2) or via `info@nyeo.eu`. Optionally bind `nyzro_sdk_set_app_id("com.studio.game")` before setting the license, and activate offline via:
    - `nyzro_sdk_set_license_key("NYZLIC-1.<payload>.<sig>")`, **or**
    - `NYZRO_SDK_LICENSE_KEY` environment variable, **or**
    - `nyzro_sdk.lic` placed next to `nyzro_sdk.dll` / `libnyzro_sdk.so` / `libnyzro_sdk.dylib`.
