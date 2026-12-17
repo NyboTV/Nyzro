@@ -158,6 +158,65 @@ class NyzroMlLibrary:
         ]
         lib.nyzro_ml_decompress_bf16.restype = c.c_int32
 
+        # #8: AI/ML Delta Patching & Zero-Disk Tensor Streaming
+        lib.nyzro_ml_create_delta_patch.argtypes = [
+            c.c_char_p,
+            c.c_char_p,
+            c.c_char_p,
+            c.c_char_p,
+            c.POINTER(c.c_void_p),
+            c.POINTER(c.c_size_t),
+        ]
+        lib.nyzro_ml_create_delta_patch.restype = c.c_int32
+
+        lib.nyzro_ml_apply_delta_patch.argtypes = [
+            c.c_char_p,
+            c.c_char_p,
+            c.c_char_p,
+            c.c_char_p,
+            c.POINTER(c.c_void_p),
+            c.POINTER(c.c_size_t),
+        ]
+        lib.nyzro_ml_apply_delta_patch.restype = c.c_int32
+
+        lib.nyzro_ml_stream_open.argtypes = [
+            c.c_char_p,
+            c.c_char_p,
+            c.c_uint32,
+            c.POINTER(c.c_void_p),
+        ]
+        lib.nyzro_ml_stream_open.restype = c.c_int32
+
+        lib.nyzro_ml_stream_close.argtypes = [c.c_void_p]
+        lib.nyzro_ml_stream_close.restype = None
+
+        lib.nyzro_ml_stream_tensor_count.argtypes = [c.c_void_p]
+        lib.nyzro_ml_stream_tensor_count.restype = c.c_int64
+
+        lib.nyzro_ml_stream_manifest_json.argtypes = [
+            c.c_void_p,
+            c.POINTER(c.c_void_p),
+            c.POINTER(c.c_size_t),
+        ]
+        lib.nyzro_ml_stream_manifest_json.restype = c.c_int32
+
+        lib.nyzro_ml_stream_read_tensor_bytes.argtypes = [
+            c.c_void_p,
+            c.c_char_p,
+            c.POINTER(c.c_void_p),
+            c.POINTER(c.c_size_t),
+        ]
+        lib.nyzro_ml_stream_read_tensor_bytes.restype = c.c_int32
+
+        lib.nyzro_ml_stream_read_tensor_f32.argtypes = [
+            c.c_void_p,
+            c.c_char_p,
+            c.POINTER(c.c_float),
+            c.c_size_t,
+            c.POINTER(c.c_size_t),
+        ]
+        lib.nyzro_ml_stream_read_tensor_f32.restype = c.c_int32
+
     def _check(self, rc: int) -> None:
         if rc != 0:
             raw = self._lib.nyzro_last_error()
@@ -270,6 +329,134 @@ class NyzroMlLibrary:
         self._check(rc)
         return NyzroMlModel(self, handle)
 
+    def create_delta_patch(
+        self,
+        old_nzo: str | os.PathLike[str],
+        new_nzo: str | os.PathLike[str],
+        out_patch: str | os.PathLike[str],
+        password: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Creates a tensor-aware AI/ML delta patch (.nyzdelta) between two .nzo model archives."""
+        out_ptr = ctypes.c_void_p()
+        out_len = ctypes.c_size_t()
+        pw = password.encode("utf-8") if password else None
+        rc = self._lib.nyzro_ml_create_delta_patch(
+            str(old_nzo).encode("utf-8"),
+            str(new_nzo).encode("utf-8"),
+            str(out_patch).encode("utf-8"),
+            pw,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        self._check(rc)
+        return self._take_json(out_ptr, out_len)
+
+    def apply_delta_patch(
+        self,
+        old_nzo: str | os.PathLike[str],
+        patch_path: str | os.PathLike[str],
+        out_new_nzo: str | os.PathLike[str],
+        password: Optional[str] = None,
+    ) -> dict[str, Any]:
+        """Applies a .nyzdelta patch to old_nzo and writes the updated out_new_nzo model archive."""
+        out_ptr = ctypes.c_void_p()
+        out_len = ctypes.c_size_t()
+        pw = password.encode("utf-8") if password else None
+        rc = self._lib.nyzro_ml_apply_delta_patch(
+            str(old_nzo).encode("utf-8"),
+            str(patch_path).encode("utf-8"),
+            str(out_new_nzo).encode("utf-8"),
+            pw,
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        self._check(rc)
+        return self._take_json(out_ptr, out_len)
+
+    def open_stream(
+        self,
+        nzo_path: str | os.PathLike[str],
+        password: Optional[str] = None,
+        cache_mb: int = 64,
+    ) -> "NyzroMlStream":
+        """Opens a .nzo AI/ML archive for Zero-Disk per-tensor streaming (CPU + GPU agnostic)."""
+        handle = ctypes.c_void_p()
+        pw = password.encode("utf-8") if password else None
+        rc = self._lib.nyzro_ml_stream_open(
+            str(nzo_path).encode("utf-8"), pw, cache_mb, ctypes.byref(handle)
+        )
+        self._check(rc)
+        return NyzroMlStream(self, handle)
+
+
+class NyzroMlStream:
+    """Zero-Disk per-tensor streaming reader for .nzo AI/ML archives (no temp extraction)."""
+
+    def __init__(self, sdk: NyzroMlLibrary, handle: ctypes.c_void_p):
+        self._sdk = sdk
+        self._handle = handle
+
+    def __enter__(self) -> "NyzroMlStream":
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        if self._handle and self._handle.value:
+            self._sdk._lib.nyzro_ml_stream_close(self._handle)
+            self._handle = ctypes.c_void_p()
+
+    def __del__(self) -> None:
+        try:
+            self.close()
+        except Exception:
+            pass
+
+    def tensor_count(self) -> int:
+        rc = self._sdk._lib.nyzro_ml_stream_tensor_count(self._handle)
+        if rc < 0:
+            self._sdk._check(int(rc))
+        return int(rc)
+
+    def manifest(self) -> dict[str, Any]:
+        out_ptr = ctypes.c_void_p()
+        out_len = ctypes.c_size_t()
+        rc = self._sdk._lib.nyzro_ml_stream_manifest_json(
+            self._handle, ctypes.byref(out_ptr), ctypes.byref(out_len)
+        )
+        self._sdk._check(rc)
+        return self._sdk._take_json(out_ptr, out_len)
+
+    def read_tensor_bytes(self, tensor_name: str) -> bytes:
+        out_ptr = ctypes.c_void_p()
+        out_len = ctypes.c_size_t()
+        rc = self._sdk._lib.nyzro_ml_stream_read_tensor_bytes(
+            self._handle,
+            tensor_name.encode("utf-8"),
+            ctypes.byref(out_ptr),
+            ctypes.byref(out_len),
+        )
+        self._sdk._check(rc)
+        try:
+            return ctypes.string_at(out_ptr.value, out_len.value) if out_ptr.value else b""
+        finally:
+            if out_ptr.value:
+                self._sdk._lib.nyzro_free_buffer(out_ptr, out_len)
+
+    def read_tensor_f32(self, tensor_name: str, num_elems: int) -> list[float]:
+        buf = (ctypes.c_float * num_elems)()
+        written = ctypes.c_size_t()
+        rc = self._sdk._lib.nyzro_ml_stream_read_tensor_f32(
+            self._handle,
+            tensor_name.encode("utf-8"),
+            buf,
+            num_elems,
+            ctypes.byref(written),
+        )
+        self._sdk._check(rc)
+        return list(buf[: written.value])
+
 
 class NyzroMlModel:
     """Live compressed GPU VRAM model handle backed by Nyzro Vulkan/Metal/DX12 compute shaders."""
@@ -344,12 +531,18 @@ class NyzroMlModel:
         self._sdk._check(rc)
         return list(y_arr)
 
-    def decompress_bf16(self, tensor_name: str) -> list[int]:
+    def decompress_bf16_buffer(self, tensor_name: str) -> tuple[bytearray, int, tuple[int, int]]:
+        """Decompresses a tensor into a raw contiguous BF16 buffer (zero per-element Python ints)."""
         shape = self.tensor_shape(tensor_name)
+        rows = shape[0] if len(shape) >= 1 else 0
+        cols = shape[1] if len(shape) >= 2 else 1
         total = 1
         for d in shape:
             total *= d
-        dst = (ctypes.c_uint16 * total)()
+        buf = bytearray(total * 2)
+        if total == 0:
+            return (buf, 0, (rows, cols))
+        dst = (ctypes.c_uint16 * total).from_buffer(buf)
         written = ctypes.c_size_t()
         rc = self._sdk._lib.nyzro_ml_decompress_bf16(
             self._handle,
@@ -359,7 +552,13 @@ class NyzroMlModel:
             ctypes.byref(written),
         )
         self._sdk._check(rc)
-        return list(dst[: written.value])
+        return (buf, int(written.value), (rows, cols))
+
+    def decompress_bf16(self, tensor_name: str) -> list[int]:
+        buf, count, _ = self.decompress_bf16_buffer(tensor_name)
+        if count == 0:
+            return []
+        return memoryview(buf)[: count * 2].cast("H").tolist()
 
 
 def create_torch_linear_module(ml_model: NyzroMlModel, tensor_name: str, bias=None):
@@ -399,13 +598,15 @@ def create_torch_linear_module(ml_model: NyzroMlModel, tensor_name: str, bias=No
                 if self.bias is not None:
                     y = y + self.bias.to(dtype=y.dtype, device=y.device)
                 return y
-            bf16_u16 = ml_model.decompress_bf16(self.tensor_name)
-            w = (
-                torch.tensor(bf16_u16, dtype=torch.uint16)
-                .view(torch.bfloat16)
-                .reshape(self.out_features, self.in_features)
-                .to(dtype=x.dtype, device=x.device)
-            )
+            buf, count, (rows, cols) = ml_model.decompress_bf16_buffer(self.tensor_name)
+            if count == 0:
+                w = torch.empty((rows, cols), dtype=x.dtype, device=x.device)
+            else:
+                w = (
+                    torch.frombuffer(memoryview(buf)[: count * 2], dtype=torch.bfloat16)
+                    .reshape(rows, cols)
+                    .to(dtype=x.dtype, device=x.device)
+                )
             b = self.bias.to(dtype=x.dtype, device=x.device) if self.bias is not None else None
             return F.linear(x, w, b)
 

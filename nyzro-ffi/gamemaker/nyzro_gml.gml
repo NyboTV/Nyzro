@@ -2,11 +2,15 @@
 /// Requires Extension functions imported from nyzro_gm_bridge (.dll / .so / .dylib).
 
 function nyzro_gm_version() {
-    return external_call(global.ext_gm_nyzro_version);
+    return gm_nyzro_version();
 }
 
 function nyzro_gm_set_license(license_key) {
     return gm_nyzro_set_license_key(license_key);
+}
+
+function nyzro_gm_set_app_id(app_id) {
+    return gm_nyzro_set_app_id(app_id);
 }
 
 function nyzro_gm_mount(archive_path, cache_mb, password) {

@@ -1,12 +1,19 @@
 {
   "name": "@nyeo/nyzro-sdk",
-  "version": "0.2.5",
+  "version": "0.3.0",
   "description": "Zero-Disk Game VFS, Binary Delta Patching (.nyzd) and Signed Auto-Updater SDK for Node.js, Electron, TypeScript & RPG Maker MZ",
   "type": "module",
   "main": "./nyzro_sdk.mjs",
+  "exports": {
+    ".": {
+      "import": "./nyzro_sdk.mjs",
+      "require": "./nyzro_sdk.cjs"
+    }
+  },
   "types": "./index.d.ts",
   "files": [
     "nyzro_sdk.mjs",
+    "nyzro_sdk.cjs",
     "postinstall.mjs",
     "index.d.ts",
     "NyzroRpgMakerPlugin.js",

@@ -1,7 +1,7 @@
 # Nyzro Game VFS & Delta Patch SDK — Godot 4 Integration
 
 > Mount compressed `.nzo` asset bundles in **< 1 ms** inside **Godot 4** (either **Godot 4 .NET C#** or **GDScript via C++ GDExtension**) and ship **99%+ smaller `.nyzd` binary delta patches** with **zero custom patch server** (MEGA, itch.io, Patreon, Gofile, GitHub Releases).  
-> **Status (`v0.2.4`):** **Godot 4 .NET C# (`NyzroGodotVfs.cs`) Live-Verified** on `Godot 4.8-stable` (`0.16 ms` mount, `508.6 MiB/s` cold, `5,753.2 MiB/s` cached, `1.71 s` `.nyzd` delta patch + remount, `100%` SHA-256). *GDScript C++ GDExtension (`NyzroGodotExtension.hpp`) remains Source Preview (untested).*
+> **Status (`v0.3.0`):** **Godot 4 .NET C# (`NyzroGodotVfs.cs`) Live-Verified** on `Godot 4.8-stable` (`0.16 ms` mount, `508.6 MiB/s` cold, `5,753.2 MiB/s` cached, `1.71 s` `.nyzd` delta patch + remount, `100%` SHA-256). *GDScript C++ GDExtension (`NyzroGodotExtension.hpp`) remains Source Preview (untested).*
 
 ---
 

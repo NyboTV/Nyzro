@@ -31,24 +31,71 @@ func check_and_apply() -> void:
 		_set_status("NyzroVfs autoload node not found")
 		return
 	_set_status("Checking for updates...")
-	var plan_raw: String = vfs.CheckForUpdate(manifest_url, current_version, public_key_b64)
+	var plan_raw: String = ""
+	if vfs.has_method("CheckForUpdate"):
+		plan_raw = vfs.CheckForUpdate(manifest_url, current_version, public_key_b64)
+	elif vfs.has_method("updater_check_json"):
+		var opts: Dictionary = {
+			"manifest_source": manifest_url,
+			"current_version": current_version,
+		}
+		if not public_key_b64.is_empty():
+			opts["public_key_b64"] = public_key_b64
+		plan_raw = vfs.updater_check_json(JSON.stringify(opts))
+	else:
+		_set_status("NyzroVfs node missing update check method")
+		return
 	var plan = JSON.parse_string(plan_raw)
-	if typeof(plan) != TYPE_DICTIONARY:
-		_set_status("Invalid update manifest response")
+	if typeof(plan) != TYPE_DICTIONARY or plan.has("error"):
+		_set_status("Invalid update manifest response: " + str(plan))
 		return
 	if not bool(plan.get("update_available", false)):
 		_set_status("Already up to date (" + current_version + ")")
 		return
 	var mb: float = float(plan.get("download_bytes", 0)) / 1048576.0
 	_set_status("Downloading " + str(plan.get("strategy", "update")) + (" (%.2f MiB)..." % mb))
-	vfs.ApplyUpdateAsync(manifest_url, current_version, target_archive_path, public_key_b64, "", remount_key)
+	if vfs.has_method("ApplyUpdateAsync"):
+		vfs.ApplyUpdateAsync(manifest_url, current_version, target_archive_path, public_key_b64, "", remount_key)
+	elif vfs.has_method("updater_apply_json"):
+		var apply_opts: Dictionary = {
+			"manifest_source": manifest_url,
+			"current_version": current_version,
+			"target_archive": ProjectSettings.globalize_path(target_archive_path),
+		}
+		if not public_key_b64.is_empty():
+			apply_opts["public_key_b64"] = public_key_b64
+		if vfs.has_method("unmount_archive") and not remount_key.is_empty():
+			vfs.unmount_archive(remount_key)
+		var rep_raw: String = vfs.updater_apply_json(JSON.stringify(apply_opts))
+		if vfs.has_method("mount_archive") and not remount_key.is_empty():
+			vfs.mount_archive(remount_key, apply_opts["target_archive"])
+		var rep = JSON.parse_string(rep_raw)
+		if typeof(rep) == TYPE_DICTIONARY and rep.has("error"):
+			_on_update_failed(str(rep.get("error", "Unknown error")))
+			return
+		_on_update_completed(rep_raw)
 
 func apply_offline_patch(patch_path_or_dir: String) -> void:
 	var vfs = get_node_or_null(vfs_node_path)
 	if vfs == null:
 		return
 	_set_status("Applying local .nyzd patch...")
-	vfs.ApplyLocalPatch(target_archive_path, patch_path_or_dir, "", remount_key)
+	if vfs.has_method("ApplyLocalPatch"):
+		vfs.ApplyLocalPatch(target_archive_path, patch_path_or_dir, "", remount_key)
+	elif vfs.has_method("updater_apply_local_patch_json"):
+		var abs_target: String = ProjectSettings.globalize_path(target_archive_path)
+		if vfs.has_method("unmount_archive") and not remount_key.is_empty():
+			vfs.unmount_archive(remount_key)
+		var patch_raw: String = vfs.updater_apply_local_patch_json(JSON.stringify({
+			"target_archive": abs_target,
+			"patch_path": ProjectSettings.globalize_path(patch_path_or_dir),
+		}))
+		if vfs.has_method("mount_archive") and not remount_key.is_empty():
+			vfs.mount_archive(remount_key, abs_target)
+		var patch_rep = JSON.parse_string(patch_raw)
+		if typeof(patch_rep) == TYPE_DICTIONARY and patch_rep.has("error"):
+			_on_update_failed(str(patch_rep.get("error", "Local patch failed")))
+			return
 	_set_status("Local patch applied cleanly.")
 
 func _on_update_progress(progress_json: String) -> void:

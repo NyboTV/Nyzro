@@ -12,6 +12,10 @@ object NyzroSdk {
     external fun nativeVfsListDirJson(handle: Long, prefix: String?): String
     external fun nativeVfsReadRange(handle: Long, relPath: String, offset: Long, length: Int): ByteArray
     external fun nativeApplyDeltaPatch(oldNzo: String, patchNyzd: String, outNzo: String, optsJson: String?): String
+    external fun nativeSetLicenseKey(licenseKey: String?): Int
+    external fun nativeClearLicenseKey(): Int
+    external fun nativeSetAppId(appId: String?): Int
+    external fun nativeGetLicenseStatusJson(): String
     external fun nativeUpdaterCheckJson(optsJson: String): String
     external fun nativeUpdaterApplyJson(optsJson: String): String
     external fun nativeUpdaterApplyLocalPatchJson(optsJson: String): String

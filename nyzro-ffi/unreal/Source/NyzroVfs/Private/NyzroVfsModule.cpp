@@ -24,24 +24,37 @@ public:
         }
 
         const FString BinBase = FPaths::Combine(Plugin->GetBaseDir(), TEXT("ThirdParty/NyzroSDK/bin"));
-        FString LibPath;
+        FString LibRelPath;
+        FString LibFileName;
 #if PLATFORM_WINDOWS
-        LibPath = FPaths::Combine(BinBase, TEXT("win-x64/nyzro_sdk.dll"));
+        LibRelPath = TEXT("win-x64/nyzro_sdk.dll");
+        LibFileName = TEXT("nyzro_sdk.dll");
 #elif PLATFORM_LINUX
-        LibPath = FPaths::Combine(BinBase, TEXT("linux-x64/libnyzro_sdk.so"));
+        LibRelPath = TEXT("linux-x64/libnyzro_sdk.so");
+        LibFileName = TEXT("libnyzro_sdk.so");
 #elif PLATFORM_MAC
-        LibPath = FPaths::Combine(BinBase, TEXT("macos-arm64/libnyzro_sdk.dylib"));
+        LibRelPath = TEXT("macos-arm64/libnyzro_sdk.dylib");
+        LibFileName = TEXT("libnyzro_sdk.dylib");
 #endif
 
-        if (LibPath.IsEmpty())
+        if (LibRelPath.IsEmpty())
         {
             return;
         }
 
+        FString LibPath = FPaths::Combine(BinBase, LibRelPath);
         if (!FPaths::FileExists(LibPath))
         {
-            UE_LOG(LogTemp, Warning, TEXT("Nyzro SDK native library not found at: %s"), *LibPath);
-            return;
+            const FString PackagedFallback = FPaths::Combine(FPlatformProcess::BaseDir(), LibFileName);
+            if (FPaths::FileExists(PackagedFallback))
+            {
+                LibPath = PackagedFallback;
+            }
+            else
+            {
+                UE_LOG(LogTemp, Warning, TEXT("Nyzro SDK native library not found at: %s (or %s)"), *LibPath, *PackagedFallback);
+                return;
+            }
         }
 
         LibraryHandle = FPlatformProcess::GetDllHandle(*LibPath);

@@ -26,6 +26,30 @@ func Version() string {
 	return C.GoString(C.nyzro_sdk_version())
 }
 
+func SetLicenseKey(key string) error {
+	var ckey *C.char
+	if key != "" {
+		ckey = C.CString(key)
+		defer C.free(unsafe.Pointer(ckey))
+	}
+	if rc := C.nyzro_sdk_set_license_key(ckey); rc != C.NYZRO_OK {
+		return errors.New(LastError())
+	}
+	return nil
+}
+
+func SetAppID(appID string) error {
+	var capp *C.char
+	if appID != "" {
+		capp = C.CString(appID)
+		defer C.free(unsafe.Pointer(capp))
+	}
+	if rc := C.nyzro_sdk_set_app_id(capp); rc != C.NYZRO_OK {
+		return errors.New(LastError())
+	}
+	return nil
+}
+
 func MountArchive(path string, password string, cacheMb uint32) (*ArchiveMount, error) {
 	cp := C.CString(path)
 	defer C.free(unsafe.Pointer(cp))

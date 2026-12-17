@@ -32,6 +32,7 @@ namespace Nyeo.Nyzro.Editor
         private string _newArchivePath = "";
         private string _outDeltaPatchPath = "Builds/patch.nyzd";
         private string _appId = "com.studio.mygame";
+        private string _fromVersion = "1.0.0";
         private string _manifestVersion = "1.0.1";
         private string _manifestBaseUrl = "https://example.com/releases/";
         private string _manifestPrivateKey = "";
@@ -61,6 +62,10 @@ namespace Nyeo.Nyzro.Editor
         private void OnDisable()
         {
             EditorApplication.update -= PollBackgroundJob;
+            if (_isRunning)
+            {
+                EditorUtility.ClearProgressBar();
+            }
             CancelActiveJob();
         }
 
@@ -127,6 +132,7 @@ namespace Nyeo.Nyzro.Editor
             EditorGUILayout.Space(12);
             GUILayout.Label("3. Auto-Updater Signed Manifest Builder", EditorStyles.boldLabel);
             _appId = EditorGUILayout.TextField("App ID", _appId);
+            _fromVersion = EditorGUILayout.TextField("Base/From Version", _fromVersion);
             _manifestVersion = EditorGUILayout.TextField("Target Version", _manifestVersion);
             _manifestBaseUrl = EditorGUILayout.TextField("Base Download URL", _manifestBaseUrl);
             _manifestPrivateKey = EditorGUILayout.TextField("Ed25519 Private Key", _manifestPrivateKey);
@@ -294,13 +300,14 @@ namespace Nyeo.Nyzro.Editor
                 Directory.CreateDirectory(outDir);
             }
 
+            string chosenPassword = string.IsNullOrEmpty(_packPassword) ? null : _packPassword;
             LaunchBackgroundJob("Creating .nyzd Binary Delta Patch", false, delegate(NyzroJobControl ctrl)
             {
                 string reportJson = NyzroVfsHost.CreateDeltaPatch(
                     absOld,
                     absNew,
                     absPatch,
-                    password: null,
+                    password: chosenPassword,
                     control: ctrl,
                     onProgress: UpdateLiveProgress
                 );
@@ -343,7 +350,8 @@ namespace Nyeo.Nyzro.Editor
                 {
                     string patchFull = Path.GetFullPath(_outDeltaPatchPath);
                     deltasPart = string.Format(
-                        "[{{\"from_version\":\"1.0.0\",\"to_version\":\"{0}\",\"url\":\"{1}\",\"file_path\":\"{2}\",\"target_file_path\":\"{3}\"}}]",
+                        "[{{\"from_version\":\"{0}\",\"to_version\":\"{1}\",\"url\":\"{2}\",\"file_path\":\"{3}\",\"target_file_path\":\"{4}\"}}]",
+                        Esc(_fromVersion),
                         Esc(_manifestVersion),
                         Esc(baseUrl + Path.GetFileName(patchFull)),
                         Esc(patchFull),
@@ -429,9 +437,19 @@ namespace Nyeo.Nyzro.Editor
             int end = start;
             while (end < json.Length)
             {
-                if (json[end] == '"' && (end == start || json[end - 1] != '\\'))
+                if (json[end] == '"')
                 {
-                    break;
+                    int slashCount = 0;
+                    int p = end - 1;
+                    while (p >= start && json[p] == '\\')
+                    {
+                        slashCount++;
+                        p--;
+                    }
+                    if ((slashCount % 2) == 0)
+                    {
+                        break;
+                    }
                 }
                 end++;
             }

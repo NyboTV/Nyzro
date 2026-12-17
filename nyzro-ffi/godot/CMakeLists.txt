@@ -6,6 +6,9 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Point GODOT_CPP_DIR to your local godot-cpp checkout and NyzroSDK_DIR to Nyzro-SDK-vX.Y.Z/cmake
 set(GODOT_CPP_DIR "${CMAKE_CURRENT_SOURCE_DIR}/godot-cpp" CACHE PATH "Path to godot-cpp")
+if(DEFINED NYZRO_SDK_DIR AND NOT DEFINED NyzroSDK_DIR)
+    set(NyzroSDK_DIR "${NYZRO_SDK_DIR}/cmake")
+endif()
 
 find_package(NyzroSDK REQUIRED)
 add_subdirectory("${GODOT_CPP_DIR}" "${CMAKE_CURRENT_BINARY_DIR}/godot-cpp" EXCLUDE_FROM_ALL)

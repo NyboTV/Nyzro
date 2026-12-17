@@ -22,11 +22,22 @@ namespace NyzroUE
     {
         if (Key.IsEmpty())
         {
-            nyzro::NyzroLicense::set_license_key(nullptr);
+            nyzro::NyzroLicense::clear_license_key();
             return;
         }
         FTCHARToUTF8 Utf8(*Key);
         nyzro::NyzroLicense::set_license_key(Utf8.Get());
+    }
+
+    inline void SetAppId(const FString& AppId)
+    {
+        if (AppId.IsEmpty())
+        {
+            nyzro::NyzroLicense::clear_app_id();
+            return;
+        }
+        FTCHARToUTF8 Utf8(*AppId);
+        nyzro::NyzroLicense::set_app_id(Utf8.Get());
     }
 
     class FNyzroArchiveMount final

@@ -40,6 +40,7 @@ export class NyzroSDK {
       version: this._lib.func('const char* nyzro_sdk_version()'),
       lastError: this._lib.func('const char* nyzro_last_error()'),
       setLicense: this._lib.func('int32 nyzro_sdk_set_license_key(const char*)'),
+      setAppId: this._lib.func('int32 nyzro_sdk_set_app_id(const char*)'),
       setDebug: this._lib.func('int32 nyzro_sdk_set_debug(uint32, const char*)'),
       allocStats: this._lib.func('int32 nyzro_allocator_stats_json(_Out_ uint8*, size_t)'),
       freeBuf: this._lib.func('void nyzro_free_buffer(void*, size_t)'),
@@ -79,6 +80,10 @@ export class NyzroSDK {
   setLicenseKey(key) {
     const rc = this._fn.setLicense(key || null);
     if (rc !== 0) this._throwErr(rc, 'nyzro_sdk_set_license_key');
+  }
+  setAppId(appId) {
+    const rc = this._fn.setAppId(appId || null);
+    if (rc !== 0) this._throwErr(rc, 'nyzro_sdk_set_app_id');
   }
   setDebug(enabled, logFilePath = null) {
     const rc = this._fn.setDebug(enabled ? 1 : 0, logFilePath || null);

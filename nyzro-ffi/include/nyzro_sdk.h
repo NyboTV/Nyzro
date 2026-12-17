@@ -527,6 +527,14 @@ int32_t nyzro_stack_add_mount(
     uint32_t cache_mb
 );
 
+/** Mounts a local filesystem directory (`dir_path`, e.g. `mods/` or `override/`) as a priority layer in `stack` (strict traversal/symlink-escape blocking). */
+int32_t nyzro_stack_add_directory(
+    NyzroMountStackHandle* stack,
+    const char* mount_key,
+    const char* dir_path,
+    int32_t priority
+);
+
 /** Unmounts and removes `mount_key` from `stack` (-24 / ENTRY_NOT_FOUND if absent). */
 int32_t nyzro_stack_remove_mount(
     NyzroMountStackHandle* stack,
@@ -659,6 +667,117 @@ int32_t nyzro_ml_decompress_bf16(
     const NyzroMlModelHandle* handle,
     const char* tensor_name,
     uint16_t* dst_bf16,
+    size_t dst_elems,
+    size_t* out_written
+);
+
+/* --- Load-Order Asset Profiling (#2), Remote HTTP-Range VFS (#9) & Async NVMe Streaming (#10) --- */
+
+typedef struct NyzroVfsAsyncReadHandle NyzroVfsAsyncReadHandle;
+
+typedef void (*NyzroVfsAsyncCallback)(int32_t status, size_t bytes_read, void* user_data);
+
+int32_t nyzro_vfs_start_load_order_recording(const NyzroArchiveHandle* handle);
+int32_t nyzro_vfs_stop_load_order_recording(const NyzroArchiveHandle* handle);
+int32_t nyzro_vfs_export_load_order_file(
+    const NyzroArchiveHandle* handle,
+    const char* dst_path,
+    size_t* out_count
+);
+
+int32_t nyzro_mount_archive_url(
+    const char* url,
+    const char* password,
+    uint32_t cache_mb,
+    NyzroArchiveHandle** out_handle
+);
+
+int32_t nyzro_mount_archive_async_nvme(
+    const char* archive_nzo,
+    const char* password,
+    uint32_t use_gpu,
+    uint32_t cache_mb,
+    NyzroArchiveHandle** out_handle
+);
+
+int32_t nyzro_vfs_read_range_async(
+    const NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint64_t offset,
+    size_t len,
+    NyzroVfsAsyncCallback on_complete,
+    void* user_data,
+    NyzroVfsAsyncReadHandle** out_async_handle
+);
+
+int32_t nyzro_vfs_read_entry_async(
+    const NyzroArchiveHandle* handle,
+    const char* rel_path,
+    NyzroVfsAsyncCallback on_complete,
+    void* user_data,
+    NyzroVfsAsyncReadHandle** out_async_handle
+);
+
+/* Poll state: 0=Pending, 1=Completed, 2=Failed, 3=Cancelled, <0=Error */
+int32_t nyzro_vfs_async_poll(const NyzroVfsAsyncReadHandle* async_handle);
+int32_t nyzro_vfs_async_wait(
+    const NyzroVfsAsyncReadHandle* async_handle,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+int32_t nyzro_vfs_async_cancel(const NyzroVfsAsyncReadHandle* async_handle);
+void nyzro_vfs_async_free(NyzroVfsAsyncReadHandle* async_handle);
+
+/* --- AI/ML Model Delta Patching & Zero-Disk Tensor Streaming (#8) --- */
+
+typedef struct NyzroMlStreamHandle NyzroMlStreamHandle;
+
+int32_t nyzro_ml_create_delta_patch(
+    const char* old_nzo,
+    const char* new_nzo,
+    const char* out_patch,
+    const char* password,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_ml_apply_delta_patch(
+    const char* old_nzo,
+    const char* patch_path,
+    const char* out_new_nzo,
+    const char* password,
+    uint8_t** out_report_json_ptr,
+    size_t* out_report_json_len
+);
+
+int32_t nyzro_ml_stream_open(
+    const char* nzo_path,
+    const char* password,
+    uint32_t cache_mb,
+    NyzroMlStreamHandle** out_handle
+);
+
+void nyzro_ml_stream_close(NyzroMlStreamHandle* handle);
+
+int64_t nyzro_ml_stream_tensor_count(const NyzroMlStreamHandle* handle);
+
+int32_t nyzro_ml_stream_manifest_json(
+    const NyzroMlStreamHandle* handle,
+    uint8_t** out_json_ptr,
+    size_t* out_json_len
+);
+
+int32_t nyzro_ml_stream_read_tensor_bytes(
+    const NyzroMlStreamHandle* handle,
+    const char* tensor_name,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+int32_t nyzro_ml_stream_read_tensor_f32(
+    const NyzroMlStreamHandle* handle,
+    const char* tensor_name,
+    float* dst_f32,
     size_t dst_elems,
     size_t* out_written
 );

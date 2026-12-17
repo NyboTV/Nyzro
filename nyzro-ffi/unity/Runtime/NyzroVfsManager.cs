@@ -152,6 +152,43 @@ namespace Nyeo.Nyzro
             return GetMount(mountKey).Read(relPath);
         }
 
+        /// <summary>
+        /// Hybrid Mod/DLC-friendly read: when `fallbackMode` is true and `overrideDirectory` contains
+        /// `relPath` (with strict traversal protection), loads the loose filesystem file first and
+        /// falls back to the mounted `.nzo` archive otherwise.
+        /// </summary>
+        public byte[] ReadAllBytesWithFallback(
+            string mountKey,
+            string relPath,
+            string overrideDirectory = null,
+            bool fallbackMode = false
+        )
+        {
+            if (fallbackMode && !string.IsNullOrEmpty(overrideDirectory))
+            {
+                string safe = TryResolveSafeOverridePath(overrideDirectory, relPath);
+                if (safe != null && File.Exists(safe))
+                {
+                    return File.ReadAllBytes(safe);
+                }
+            }
+            return GetMount(mountKey).Read(relPath);
+        }
+
+        private static string TryResolveSafeOverridePath(string rootDir, string relPath)
+        {
+            if (string.IsNullOrEmpty(relPath) || relPath.IndexOf('\0') >= 0) return null;
+            string norm = relPath.Replace('\\', '/').TrimStart('/');
+            if (norm.Length == 0 || norm.Contains("..") || norm.Contains(":")) return null;
+            string rootFull = Path.GetFullPath(rootDir);
+            if (!rootFull.EndsWith(Path.DirectorySeparatorChar.ToString()))
+            {
+                rootFull += Path.DirectorySeparatorChar;
+            }
+            string cand = Path.GetFullPath(Path.Combine(rootFull, norm));
+            return cand.StartsWith(rootFull, StringComparison.OrdinalIgnoreCase) ? cand : null;
+        }
+
         public string ListDirectoryJson(string mountKey, string dirPrefix = null)
         {
             return GetMount(mountKey).ListDirJson(dirPrefix);

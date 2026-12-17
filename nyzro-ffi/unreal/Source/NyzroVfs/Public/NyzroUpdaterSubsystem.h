@@ -44,7 +44,27 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Nyzro|Licensing")
     void SetLicenseKey(const FString& Key)
     {
-        NyzroUE::SetLicenseKey(Key);
+        try
+        {
+            NyzroUE::SetLicenseKey(Key);
+        }
+        catch (const std::exception& Ex)
+        {
+            UE_LOG(LogTemp, Error, TEXT("Nyzro SetLicenseKey failed: %s"), UTF8_TO_TCHAR(Ex.what()));
+        }
+    }
+
+    UFUNCTION(BlueprintCallable, Category = "Nyzro|Licensing")
+    void SetAppId(const FString& AppId)
+    {
+        try
+        {
+            NyzroUE::SetAppId(AppId);
+        }
+        catch (const std::exception& Ex)
+        {
+            UE_LOG(LogTemp, Error, TEXT("Nyzro SetAppId failed: %s"), UTF8_TO_TCHAR(Ex.what()));
+        }
     }
 
     UFUNCTION(BlueprintCallable, Category = "Nyzro|VFS")
@@ -77,25 +97,39 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Nyzro|VFS")
     void SetGameplaySafeBudget(const FString& MountKey, int32 MaxWorkers = 2, int32 MaxThroughputMbS = 200)
     {
-        if (TSharedPtr<NyzroUE::FNyzroArchiveMount>* Found = Mounts.Find(MountKey))
+        try
         {
-            if (Found->IsValid())
+            if (TSharedPtr<NyzroUE::FNyzroArchiveMount>* Found = Mounts.Find(MountKey))
             {
-                (*Found)->SetBudget(
-                    static_cast<uint32>(FMath::Max(0, MaxWorkers)),
-                    static_cast<uint32>(FMath::Max(0, MaxThroughputMbS)),
-                    false
-                );
+                if (Found->IsValid())
+                {
+                    (*Found)->SetBudget(
+                        static_cast<uint32>(FMath::Max(0, MaxWorkers)),
+                        static_cast<uint32>(FMath::Max(0, MaxThroughputMbS)),
+                        false
+                    );
+                }
             }
+        }
+        catch (const std::exception& Ex)
+        {
+            UE_LOG(LogTemp, Error, TEXT("Nyzro SetGameplaySafeBudget failed: %s"), UTF8_TO_TCHAR(Ex.what()));
         }
     }
 
     UFUNCTION(BlueprintCallable, Category = "Nyzro|VFS")
     bool ContainsEntry(const FString& MountKey, const FString& RelPath) const
     {
-        if (const TSharedPtr<NyzroUE::FNyzroArchiveMount>* Found = Mounts.Find(MountKey))
+        try
         {
-            return Found->IsValid() && (*Found)->Contains(RelPath);
+            if (const TSharedPtr<NyzroUE::FNyzroArchiveMount>* Found = Mounts.Find(MountKey))
+            {
+                return Found->IsValid() && (*Found)->Contains(RelPath);
+            }
+        }
+        catch (const std::exception& Ex)
+        {
+            UE_LOG(LogTemp, Error, TEXT("Nyzro ContainsEntry failed: %s"), UTF8_TO_TCHAR(Ex.what()));
         }
         return false;
     }
@@ -103,12 +137,19 @@ public:
     UFUNCTION(BlueprintCallable, Category = "Nyzro|VFS")
     TArray<uint8> ReadEntryBytes(const FString& MountKey, const FString& RelPath) const
     {
-        if (const TSharedPtr<NyzroUE::FNyzroArchiveMount>* Found = Mounts.Find(MountKey))
+        try
         {
-            if (Found->IsValid())
+            if (const TSharedPtr<NyzroUE::FNyzroArchiveMount>* Found = Mounts.Find(MountKey))
             {
-                return (*Found)->ReadEntry(RelPath);
+                if (Found->IsValid())
+                {
+                    return (*Found)->ReadEntry(RelPath);
+                }
             }
+        }
+        catch (const std::exception& Ex)
+        {
+            UE_LOG(LogTemp, Error, TEXT("Nyzro ReadEntryBytes failed: %s"), UTF8_TO_TCHAR(Ex.what()));
         }
         return TArray<uint8>();
     }
@@ -133,7 +174,8 @@ public:
         }
         catch (const std::exception& Ex)
         {
-            return FString::Printf(TEXT("{\"error\":\"%s\"}"), UTF8_TO_TCHAR(Ex.what()));
+            const std::string Esc = EscapeJson(Ex.what());
+            return FString::Printf(TEXT("{\"error\":\"%s\"}"), UTF8_TO_TCHAR(Esc.c_str()));
         }
     }
 
@@ -151,7 +193,15 @@ public:
         {
             UnmountPack(RemountKey);
         }
-        ActiveControl = MakeShared<nyzro::NyzroJobControl>();
+        try
+        {
+            ActiveControl = MakeShared<nyzro::NyzroJobControl>();
+        }
+        catch (const std::exception& Ex)
+        {
+            OnUpdateFailed.Broadcast(UTF8_TO_TCHAR(Ex.what()));
+            return;
+        }
         TSharedPtr<nyzro::NyzroJobControl> CtrlCopy = ActiveControl;
         TWeakObjectPtr<UNyzroUpdaterSubsystem> WeakSelf(this);
 
@@ -221,7 +271,8 @@ public:
         }
         catch (const std::exception& Ex)
         {
-            return FString::Printf(TEXT("{\"error\":\"%s\"}"), UTF8_TO_TCHAR(Ex.what()));
+            const std::string Esc = EscapeJson(Ex.what());
+            return FString::Printf(TEXT("{\"error\":\"%s\"}"), UTF8_TO_TCHAR(Esc.c_str()));
         }
     }
 

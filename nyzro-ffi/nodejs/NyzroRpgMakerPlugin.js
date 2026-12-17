@@ -11,9 +11,26 @@
 
     window.NyzroRpgMaker = {
         _mount: null,
-        init(archiveRelPath = 'data/game_assets.nzo', licenseKey = '') {
-            const mod = require('./nyzro_sdk.mjs');
+        init(archiveRelPath = 'data/game_assets.nzo', licenseKey = '', appId = '') {
+            const cjsCandidates = [
+                './nyzro_sdk.cjs',
+                path.join(process.cwd(), 'js', 'plugins', 'nyzro_sdk.cjs'),
+                '@nyeo/nyzro-sdk',
+            ];
+            let mod = null;
+            for (const cand of cjsCandidates) {
+                try {
+                    mod = require(cand);
+                    if (mod && mod.NyzroSDK) break;
+                } catch (_) {
+                    // try next candidate
+                }
+            }
+            if (!mod || !mod.NyzroSDK) {
+                throw new Error('Could not load CommonJS Nyzro SDK wrapper (nyzro_sdk.cjs / @nyeo/nyzro-sdk)');
+            }
             this._sdk = new mod.NyzroSDK();
+            if (appId) this._sdk.setAppId(appId);
             if (licenseKey) this._sdk.setLicenseKey(licenseKey);
             const full = path.join(process.cwd(), archiveRelPath);
             if (fs.existsSync(full)) {

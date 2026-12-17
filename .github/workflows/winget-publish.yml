@@ -31,11 +31,22 @@ jobs:
             "configured=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           }
 
+      - name: Resolve release version
+        id: resolve_ver
+        shell: pwsh
+        run: |
+          $raw = "${{ inputs.version || github.event.release.tag_name }}"
+          $ver = $raw.Trim().TrimStart('v', 'V')
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            throw "Could not resolve non-empty release version from inputs.version or github.event.release.tag_name"
+          }
+          "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
+
       - name: Submit WinGet update PR
         if: steps.check_token.outputs.configured == 'true'
         uses: vedantmgoyal9/winget-releaser@main
         with:
           identifier: Nyeo.Nyzro
-          version: ${{ inputs.version }}
+          version: ${{ steps.resolve_ver.outputs.version }}
           installers-regex: 'Nyzro-Setup-.*-x64\.exe$'
           token: ${{ secrets.WINGET_TOKEN }}

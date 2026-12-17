@@ -2,6 +2,7 @@ export interface UpdateCheckOptions {
   manifest_source: string;
   current_version: string;
   public_key_b64?: string;
+  allow_unsigned_dev?: boolean;
 }
 
 export interface UpdateApplyOptions extends UpdateCheckOptions {
@@ -33,6 +34,7 @@ export class NyzroSDK {
   version(): string;
   lastError(): string;
   setLicenseKey(key?: string | null): void;
+  setAppId(appId?: string | null): void;
   setDebug(enabled: boolean, logFilePath?: string | null): void;
   allocatorStats(): Record<string, unknown>;
   mount(archivePath: string, opts?: { password?: string; useGpu?: boolean; cacheMb?: number }): NyzroVfsMount;

@@ -123,6 +123,15 @@
             <desktop4:ItemType Type=".bz2">
               <desktop4:Verb Id="NyzroMenuBz2" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
             </desktop4:ItemType>
+            <desktop4:ItemType Type=".tzst">
+              <desktop4:Verb Id="NyzroMenuTzst" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".txz">
+              <desktop4:Verb Id="NyzroMenuTxz" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
+            <desktop4:ItemType Type=".tbz2">
+              <desktop4:Verb Id="NyzroMenuTbz2" Clsid="8A3F2B10-6C4E-4D9A-9E12-7E5A1B904E01" />
+            </desktop4:ItemType>
           </desktop4:FileExplorerContextMenus>
         </desktop4:Extension>
       </Extensions>

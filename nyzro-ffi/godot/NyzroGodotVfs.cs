@@ -26,6 +26,9 @@ namespace Nyeo.Nyzro.Godot
         public string CommercialLicenseKey = string.Empty;
 
         [Export]
+        public string AppId = string.Empty;
+
+        [Export]
         public uint DefaultCacheMb = 128;
 
         [Export]
@@ -37,14 +40,26 @@ namespace Nyeo.Nyzro.Godot
         [Export]
         public bool AllowGpu = false;
 
+        /// <summary>
+        /// When true, ReadEntryBytesWithFallback checks Godot's native res:// / user:// files
+        /// (including external .pck / mod overrides) before falling back to mounted .nzo packs.
+        /// </summary>
+        [Export]
+        public bool FallbackMode = false;
+
         public override void _EnterTree()
         {
+            if (!string.IsNullOrWhiteSpace(AppId))
+            {
+                NyzroLicense.SetAppId(AppId.Trim());
+            }
             if (!string.IsNullOrWhiteSpace(CommercialLicenseKey))
             {
                 NyzroLicense.SetLicenseKey(CommercialLicenseKey.Trim());
             }
         }
 
+        public static void SetAppId(string appId) => NyzroLicense.SetAppId(appId);
         public static string SdkVersion() => NyzroLicense.SdkVersion();
 
         public NyzroArchiveMount MountPack(
@@ -104,6 +119,27 @@ namespace Nyeo.Nyzro.Godot
 
         public byte[] ReadEntryBytes(string mountKey, string relPath) =>
             GetMount(mountKey).Read(relPath);
+
+        public byte[] ReadEntryBytesWithFallback(
+            string mountKey,
+            string relPath,
+            string nativeGodotPath = null,
+            bool? fallbackModeOverride = null
+        )
+        {
+            bool useFallback = fallbackModeOverride ?? FallbackMode;
+            if (useFallback)
+            {
+                string probePath = string.IsNullOrEmpty(nativeGodotPath)
+                    ? "res://" + relPath.Replace('\\', '/').TrimStart('/')
+                    : nativeGodotPath;
+                if (global::Godot.FileAccess.FileExists(probePath))
+                {
+                    return global::Godot.FileAccess.GetFileAsBytes(probePath);
+                }
+            }
+            return GetMount(mountKey).Read(relPath);
+        }
 
         public byte[] ReadEntryRange(string mountKey, string relPath, ulong offset, int length) =>
             GetMount(mountKey).ReadRange(relPath, offset, length);
@@ -189,9 +225,15 @@ namespace Nyeo.Nyzro.Godot
 
         public string CheckForUpdate(string manifestUrlOrPath, string currentVersion, string publicKeyB64 = null)
         {
+            string resolvedSource = !string.IsNullOrEmpty(manifestUrlOrPath)
+                && (manifestUrlOrPath.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                    || manifestUrlOrPath.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                    || manifestUrlOrPath.TrimStart().StartsWith("{"))
+                ? manifestUrlOrPath
+                : ProjectSettings.GlobalizePath(manifestUrlOrPath);
             string opts = System.Text.Json.JsonSerializer.Serialize(new
             {
-                manifest_source = ProjectSettings.GlobalizePath(manifestUrlOrPath),
+                manifest_source = resolvedSource,
                 current_version = currentVersion,
                 public_key_b64 = string.IsNullOrWhiteSpace(publicKeyB64) ? null : publicKeyB64,
             });

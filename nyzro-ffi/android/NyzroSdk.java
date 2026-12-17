@@ -14,6 +14,10 @@ public final class NyzroSdk {
     public static native String nativeVfsListDirJson(long handle, String prefix);
     public static native byte[] nativeVfsReadRange(long handle, String relPath, long offset, int length);
     public static native String nativeApplyDeltaPatch(String oldNzo, String patchNyzd, String outNzo, String optsJson);
+    public static native int nativeSetLicenseKey(String licenseKey);
+    public static native int nativeClearLicenseKey();
+    public static native int nativeSetAppId(String appId);
+    public static native String nativeGetLicenseStatusJson();
     public static native String nativeUpdaterCheckJson(String optsJson);
     public static native String nativeUpdaterApplyJson(String optsJson);
     public static native String nativeUpdaterApplyLocalPatchJson(String optsJson);

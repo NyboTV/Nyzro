@@ -1,6 +1,6 @@
 # Third-Party Notices & Open-Source Attributions
 
-> **Product:** Nyzro Studio / Nyzro Archiver (v0.2.5)
+> **Product:** Nyzro Studio / Nyzro Archiver (v0.3.0)
 > **Copyright (c) 2026 NYEO Digital - Inh. Nico Eichhorn. All Rights Reserved.**
 > **Audit Result (Cargo.lock / cargo metadata):** 0 GPL, 0 LGPL, and 0 AGPL crates on the Windows target (all permissive / RARLAB reader-permitted terms).
 
@@ -51,6 +51,10 @@ is not available, and in source code comments of resulting package.
 ### FFmpeg Standalone CLI Tool (LGPL-3.0-or-later, `tools/ffmpeg.exe`)
 - **Upstream:** https://ffmpeg.org (built via https://github.com/BtbN/FFmpeg-Builds `win64-lgpl`, version `n8.1.4-18-g22b33bc196-20261211`, commit `22b33bc196`)
 - **Notice:** Optional standalone LGPL-3.0 executable (`tools/ffmpeg.exe`, zero `--enable-gpl`, zero `--enable-nonfree`, `--disable-libx264`, `--disable-libx265`) invoked strictly as a separate OS subprocess (`CreateProcess`) exclusively when the user explicitly enables Smart Media Optimize. Nyzro links no LGPL/GPL libraries into its core binaries or SDK, and the commercial SDK bundle ships zero FFmpeg binaries. Complete license texts and the written corresponding-source offer are installed alongside the binary in `tools/FFMPEG_LGPL_3.0.txt`, `tools/FFMPEG_GPL_3.0.txt`, and `tools/FFMPEG_SOURCE_OFFER.txt`.
+
+### Dokany 2 Optional User-Mode Filesystem Driver (`dokan2.dll`, LGPL-3.0-or-later / MIT)
+- **Upstream:** https://github.com/dokan-dev/dokany
+- **Notice:** Optional Windows user-mode filesystem driver dynamically loaded at runtime (`LoadLibraryW("dokan2.dll")`) exclusively when the user invokes Virtual Drive mounting (`nyzro mount` or Studio Virtual Drive). Nyzro does not statically link Dokany into any core binary or SDK; users remain free to install, upgrade, or replace `dokan2.dll` independently under Dokany's LGPL-3.0 / MIT license terms.
 
 ---
 

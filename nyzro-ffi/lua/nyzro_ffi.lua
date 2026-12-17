@@ -7,6 +7,7 @@ ffi.cdef[[
 const char* nyzro_sdk_version(void);
 const char* nyzro_last_error(void);
 int32_t nyzro_sdk_set_license_key(const char* key);
+int32_t nyzro_sdk_set_app_id(const char* app_id);
 void nyzro_free_buffer(uint8_t* ptr, size_t len);
 int32_t nyzro_mount_archive(const char* archive_nzo, const char* password, uint32_t use_gpu, uint32_t cache_mb, void** out_handle);
 int32_t nyzro_unmount_archive_ex(void* handle, uint32_t timeout_ms);
@@ -42,19 +43,32 @@ local function lib()
 end
 
 local function consume_str(out_ptr, out_len)
-  local s = ffi.string(out_ptr[0], tonumber(out_len[0]))
+  if out_ptr[0] == nil then return "" end
+  local len = tonumber(out_len[0])
+  local s = len > 0 and ffi.string(out_ptr[0], len) or ""
   lib().nyzro_free_buffer(out_ptr[0], out_len[0])
   return s
 end
 
 function M.version() return ffi.string(lib().nyzro_sdk_version()) end
 function M.last_error() return ffi.string(lib().nyzro_last_error()) end
+function M.set_license_key(key)
+  local rc = lib().nyzro_sdk_set_license_key((key and key ~= "") and key or nil)
+  if rc ~= 0 then error("nyzro_sdk_set_license_key failed: " .. M.last_error()) end
+end
+function M.set_app_id(app_id)
+  local rc = lib().nyzro_sdk_set_app_id((app_id and app_id ~= "") and app_id or nil)
+  if rc ~= 0 then error("nyzro_sdk_set_app_id failed: " .. M.last_error()) end
+end
 
 function M.mount(archive_path, cache_mb, password)
   local h = ffi.new("void*[1]")
   local rc = lib().nyzro_mount_archive(archive_path, password, 0, cache_mb or 128, h)
   if rc ~= 0 then error("nyzro_mount_archive failed: " .. M.last_error()) end
-  local obj = { _h = h[0] }
+  local gc_handle = ffi.gc(h[0], function(ptr)
+    if ptr ~= nil then lib().nyzro_unmount_archive_ex(ptr, 2000) end
+  end)
+  local obj = { _h = gc_handle }
   function obj:list_dir(prefix)
     local p = ffi.new("uint8_t*[1]"); local l = ffi.new("size_t[1]")
     if lib().nyzro_vfs_list_dir_json(self._h, prefix, p, l) ~= 0 then error(M.last_error()) end
@@ -70,7 +84,12 @@ function M.mount(archive_path, cache_mb, password)
     return ffi.string(buf, tonumber(wr[0]))
   end
   function obj:close()
-    if self._h ~= nil then lib().nyzro_unmount_archive_ex(self._h, 2000); self._h = nil end
+    if self._h ~= nil then
+      local h = self._h
+      self._h = nil
+      ffi.gc(h, nil)
+      lib().nyzro_unmount_archive_ex(h, 2000)
+    end
   end
   return obj
 end

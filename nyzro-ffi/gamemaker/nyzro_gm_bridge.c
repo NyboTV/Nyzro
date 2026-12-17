@@ -14,15 +14,40 @@
 #define GM_EXPORT __attribute__((visibility("default")))
 #endif
 
-static char g_gm_tls_buf[65536];
+#if defined(_MSC_VER)
+#define GM_TLS __declspec(thread)
+#elif defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L
+#define GM_TLS _Thread_local
+#elif defined(__GNUC__) || defined(__clang__)
+#define GM_TLS __thread
+#else
+#define GM_TLS
+#endif
+
+static GM_TLS char* g_gm_tls_buf = NULL;
+static GM_TLS size_t g_gm_tls_cap = 0;
 
 static const char* gm_copy_owned(uint8_t* ptr, size_t len) {
     if (!ptr) return "";
-    size_t n = len < sizeof(g_gm_tls_buf) - 1 ? len : sizeof(g_gm_tls_buf) - 1;
-    memcpy(g_gm_tls_buf, ptr, n);
-    g_gm_tls_buf[n] = '\0';
+    size_t need = len + 1;
+    if (need > g_gm_tls_cap) {
+        size_t new_cap = g_gm_tls_cap ? g_gm_tls_cap : 65536;
+        while (new_cap < need) new_cap *= 2;
+        char* grown = (char*)realloc(g_gm_tls_buf, new_cap);
+        if (grown) {
+            g_gm_tls_buf = grown;
+            g_gm_tls_cap = new_cap;
+        }
+    }
+    if (g_gm_tls_buf && g_gm_tls_cap > 0) {
+        size_t n = len < g_gm_tls_cap - 1 ? len : g_gm_tls_cap - 1;
+        memcpy(g_gm_tls_buf, ptr, n);
+        g_gm_tls_buf[n] = '\0';
+        nyzro_free_buffer(ptr, len);
+        return g_gm_tls_buf;
+    }
     nyzro_free_buffer(ptr, len);
-    return g_gm_tls_buf;
+    return "";
 }
 
 GM_EXPORT const char* gm_nyzro_version(void) {
@@ -35,6 +60,10 @@ GM_EXPORT const char* gm_nyzro_last_error(void) {
 
 GM_EXPORT double gm_nyzro_set_license_key(const char* key) {
     return (double)nyzro_sdk_set_license_key((key && key[0]) ? key : NULL);
+}
+
+GM_EXPORT double gm_nyzro_set_app_id(const char* app_id) {
+    return (double)nyzro_sdk_set_app_id((app_id && app_id[0]) ? app_id : NULL);
 }
 
 GM_EXPORT double gm_nyzro_mount_archive(const char* path, const char* password, double cache_mb) {

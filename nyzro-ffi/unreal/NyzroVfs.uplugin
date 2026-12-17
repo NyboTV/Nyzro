@@ -1,7 +1,7 @@
 {
   "FileVersion": 3,
   "Version": 1,
-  "VersionName": "0.2.5",
+  "VersionName": "0.3.0",
   "FriendlyName": "Nyzro Zero-Disk Game VFS & Delta Patch SDK",
   "Description": "Mount compressed .nzo asset packs in ~1 ms, stream byte ranges into Unreal Engine 5 memory without disk extraction, and apply compact .nyzd binary delta patches.",
   "Category": "Compression",

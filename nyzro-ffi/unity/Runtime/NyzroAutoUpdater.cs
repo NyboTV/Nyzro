@@ -27,6 +27,8 @@ namespace Nyeo.Nyzro
         public string currentVersion = "1.0.0";
         public string ed25519PublicKeyBase64 = "";
         public string targetArchivePath = "";
+        public string defaultSeedRelativePath = "game_assets.nzo";
+        public string vfsMountKey = NyzroVfsManager.DefaultMountKey;
         public string archivePassword = "";
 
         [Header("Lifecycle Events (Dispatched on Main Thread)")]
@@ -109,8 +111,17 @@ namespace Nyeo.Nyzro
             string src = manifestUrl;
             string ver = currentVersion;
             string target = ResolveTargetArchivePath();
+            EnsureSeedArchiveCopied(target);
             string pk = ed25519PublicKeyBase64;
             string pwd = archivePassword;
+            string mountKey = vfsMountKey;
+            NyzroVfsManager mgr = NyzroVfsManager.Instance;
+            int cacheMb = mgr != null ? Mathf.Max(8, mgr.streamCacheMb) : 128;
+            bool wasMounted = false;
+            if (mgr != null && mgr.Host != null && !string.IsNullOrEmpty(mountKey))
+            {
+                wasMounted = mgr.Host.Unmount(mountKey);
+            }
             var ctrl = new NyzroJobControl();
             _activeControl = ctrl;
 
@@ -126,6 +137,7 @@ namespace Nyeo.Nyzro
                     );
                     _mainQueue.Enqueue(() =>
                     {
+                        RemountIfNeeded(mgr, wasMounted, mountKey, target, pwd, cacheMb);
                         CleanupControl(ctrl);
                         _isBusy = false;
                         onUpdateCompleted.Invoke(reportJson);
@@ -136,6 +148,7 @@ namespace Nyeo.Nyzro
                     string err = ex.Message;
                     _mainQueue.Enqueue(() =>
                     {
+                        RemountIfNeeded(mgr, wasMounted, mountKey, target, pwd, cacheMb);
                         CleanupControl(ctrl);
                         _isBusy = false;
                         onUpdateFailed.Invoke(err);
@@ -149,7 +162,16 @@ namespace Nyeo.Nyzro
             if (_isBusy) return;
             _isBusy = true;
             string target = ResolveTargetArchivePath();
+            EnsureSeedArchiveCopied(target);
             string pwd = archivePassword;
+            string mountKey = vfsMountKey;
+            NyzroVfsManager mgr = NyzroVfsManager.Instance;
+            int cacheMb = mgr != null ? Mathf.Max(8, mgr.streamCacheMb) : 128;
+            bool wasMounted = false;
+            if (mgr != null && mgr.Host != null && !string.IsNullOrEmpty(mountKey))
+            {
+                wasMounted = mgr.Host.Unmount(mountKey);
+            }
             var ctrl = new NyzroJobControl();
             _activeControl = ctrl;
 
@@ -161,6 +183,7 @@ namespace Nyeo.Nyzro
                     string reportJson = NyzroUpdater.ApplyLocalPatch(opts, ctrl);
                     _mainQueue.Enqueue(() =>
                     {
+                        RemountIfNeeded(mgr, wasMounted, mountKey, target, pwd, cacheMb);
                         CleanupControl(ctrl);
                         _isBusy = false;
                         onUpdateCompleted.Invoke(reportJson);
@@ -171,6 +194,7 @@ namespace Nyeo.Nyzro
                     string err = ex.Message;
                     _mainQueue.Enqueue(() =>
                     {
+                        RemountIfNeeded(mgr, wasMounted, mountKey, target, pwd, cacheMb);
                         CleanupControl(ctrl);
                         _isBusy = false;
                         onUpdateFailed.Invoke(err);
@@ -185,7 +209,65 @@ namespace Nyeo.Nyzro
             {
                 return targetArchivePath;
             }
-            return System.IO.Path.Combine(Application.streamingAssetsPath, "game_assets.nzo");
+            string rel = string.IsNullOrWhiteSpace(defaultSeedRelativePath)
+                ? "game_assets.nzo"
+                : defaultSeedRelativePath;
+            return System.IO.Path.Combine(Application.persistentDataPath, rel);
+        }
+
+        private void EnsureSeedArchiveCopied(string persistentTarget)
+        {
+            if (System.IO.File.Exists(persistentTarget))
+            {
+                return;
+            }
+            string rel = string.IsNullOrWhiteSpace(defaultSeedRelativePath)
+                ? "game_assets.nzo"
+                : defaultSeedRelativePath;
+            string seedPath = System.IO.Path.Combine(Application.streamingAssetsPath, rel);
+            if (!System.IO.File.Exists(seedPath))
+            {
+                return;
+            }
+            string parent = System.IO.Path.GetDirectoryName(persistentTarget);
+            if (!string.IsNullOrEmpty(parent))
+            {
+                System.IO.Directory.CreateDirectory(parent);
+            }
+            System.IO.File.Copy(seedPath, persistentTarget, overwrite: false);
+        }
+
+        private static void RemountIfNeeded(
+            NyzroVfsManager mgr,
+            bool wasMounted,
+            string mountKey,
+            string target,
+            string pwd,
+            int cacheMb
+        )
+        {
+            if (!wasMounted || mgr == null || mgr.Host == null || string.IsNullOrEmpty(mountKey))
+            {
+                return;
+            }
+            if (!System.IO.File.Exists(target))
+            {
+                return;
+            }
+            try
+            {
+                mgr.Host.MountArchive(
+                    mountKey,
+                    target,
+                    string.IsNullOrEmpty(pwd) ? null : pwd,
+                    useGpu: false,
+                    cacheMb: (uint)cacheMb
+                );
+            }
+            catch (Exception ex)
+            {
+                Debug.LogError("[Nyzro] Failed to remount updated archive: " + ex.Message);
+            }
         }
 
         private void CleanupControl(NyzroJobControl ctrl)

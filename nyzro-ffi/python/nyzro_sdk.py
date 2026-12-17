@@ -654,6 +654,14 @@ class NyzroSDK:
         ]
         self._lib.nyzro_stack_add_mount.restype = ctypes.c_int32
 
+        self._lib.nyzro_stack_add_directory.argtypes = [
+            ctypes.c_void_p,
+            ctypes.c_char_p,
+            ctypes.c_char_p,
+            ctypes.c_int32,
+        ]
+        self._lib.nyzro_stack_add_directory.restype = ctypes.c_int32
+
         self._lib.nyzro_stack_remove_mount.argtypes = [ctypes.c_void_p, ctypes.c_char_p]
         self._lib.nyzro_stack_remove_mount.restype = ctypes.c_int32
 
@@ -1936,6 +1944,23 @@ class NyzroMountStack:
         )
         if rc != 0:
             self._sdk._raise_error(rc, "nyzro_stack_add_mount failed")
+
+    def add_directory(
+        self,
+        mount_key: str,
+        dir_path: Union[str, os.PathLike[str]],
+        *,
+        priority: int = 100,
+    ) -> None:
+        self._ensure_open()
+        rc = self._sdk._lib.nyzro_stack_add_directory(
+            self._handle,
+            mount_key.encode("utf-8"),
+            os.fspath(dir_path).encode("utf-8"),
+            int(priority),
+        )
+        if rc != 0:
+            self._sdk._raise_error(rc, "nyzro_stack_add_directory failed")
 
     def remove_mount(self, mount_key: str) -> bool:
         self._ensure_open()

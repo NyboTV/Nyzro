@@ -57,20 +57,44 @@ jobs:
         run: |
           $ver = "${{ inputs.version }}"
           if ([string]::IsNullOrWhiteSpace($ver)) {
-            $u = Get-Content update.json -Raw | ConvertFrom-Json
-            $ver = $u.version
+            $ver = "${{ github.event.release.tag_name }}"
+          }
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            if (Test-Path "Cargo.toml") {
+              $cargoText = Get-Content Cargo.toml -Raw
+              if ($cargoText -match '(?m)^version\s*=\s*"([^"]+)"') {
+                $ver = $Matches[1]
+              }
+            } elseif (Test-Path "update.json") {
+              $upd = Get-Content update.json -Raw | ConvertFrom-Json
+              if ($upd.version) {
+                $ver = [string]$upd.version
+              }
+            }
+          }
+          if ([string]::IsNullOrWhiteSpace($ver)) {
+            throw "Could not determine version from inputs.version, release tag, Cargo.toml, or update.json"
           }
           $ver = $ver.Trim().TrimStart('v', 'V')
           "version=$ver" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           $tag = "updater-win-x64-v$ver"
+          $mainTag = "v$ver"
           $binDir = Join-Path $env:RUNNER_TEMP "nyzro_msix_bins"
           New-Item -ItemType Directory -Force -Path $binDir | Out-Null
           "bin_dir=$binDir" | Out-File -FilePath $env:GITHUB_OUTPUT -Append
           foreach ($f in @("NyzroStudio.exe", "nyzro.exe", "nyzro_shell_ext.dll")) {
-            $url = "https://github.com/NyboTV/Nyzro/releases/download/$tag/$f"
-            Write-Host "Downloading $url ..."
-            curl.exe -fSL $url -o (Join-Path $binDir $f)
-            if ($LASTEXITCODE -ne 0) { throw "Failed to download $url" }
+            $dst = Join-Path $binDir $f
+            $primaryUrl = "https://github.com/NyboTV/Nyzro/releases/download/$tag/$f"
+            $fallbackUrl = "https://github.com/NyboTV/Nyzro/releases/download/$mainTag/$f"
+            Write-Host "Downloading $primaryUrl ..."
+            curl.exe -fSL $primaryUrl -o $dst
+            if ($LASTEXITCODE -ne 0) {
+              Write-Warning "Primary updater asset not found ($primaryUrl); falling back to $fallbackUrl ..."
+              curl.exe -fSL $fallbackUrl -o $dst
+              if ($LASTEXITCODE -ne 0) {
+                throw "Failed to download $f from both $tag and $mainTag"
+              }
+            }
           }
 
       - name: Pack MSIX with Microsoft Windows SDK makeappx.exe

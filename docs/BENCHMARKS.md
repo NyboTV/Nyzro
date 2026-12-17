@@ -1,25 +1,67 @@
 # Verified Benchmarks & Methodology
 
-> Reproducible side-by-side compression, decompression, Zero-Disk Game-VFS, live Unity 6 3D full-game builds, and `.nyzd` binary delta benchmarks for **Nyzro**.
+> Reproducible side-by-side compression, decompression, Zero-Disk Game-VFS, live Unity 6 3D full-game builds, 220 GiB workspace stress tests, AI model streaming, and `.nyzd` binary delta benchmarks for **Nyzro**.
+
+## Contents
+
+1. [Test Hardware, Versions & Methodology](#1-test-hardware-versions--methodology)
+2. [`v0.3.0` Highlights: 220 GiB Workspace, 50 GiB UE `.pak` & Plugins](#2-v030-highlights-220-gib-workspace-50-gib-ue-pak--plugins)
+3. [Standard & Game-Asset Corpora (All 6 Datasets — `v0.2.4`)](#3-standard--game-asset-corpora-all-6-datasets--v024)
+4. [Zero-Disk Game-VFS & `.nyzd` Delta Patching (`v0.2.4`)](#4-zero-disk-game-vfs--nyzd-delta-patching-v024)
+5. [Large Real-World Workloads, Conversion, AI/ML & `v0.2.5` Regression](#5-large-real-world-workloads-conversion-aiml--v025-regression)
+6. [Honest Trade-Offs (Where Competitors Still Win)](#6-honest-trade-offs-where-competitors-still-win)
+7. [Reproduce Locally & Community Benchmarks](#7-reproduce-locally--community-benchmarks)
 
 ---
 
-## 1. Test Hardware & Methodology Disclosures
+## 1. Test Hardware, Versions & Methodology
 
-* **Reference Workstation:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060** · 31.8 GiB RAM · Local NVMe SSD.
-* **Tested Versions (Explicit Version Transparency):** Every benchmark section below explicitly states the exact Nyzro version it was measured on (`v0.2.4` for the full cross-tool baseline matrices; `v0.2.5` for all newly changed/added `v0.2.5` paths in Section 4.6) so results are never mixed or ambiguous.
-* **Run Settings:** [`scripts/benchmark_reproduce.py`](../scripts/benchmark_reproduce.py) invokes `nyzro.exe` with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` tested on `fast`).
-* **Medians & Iteration Counts:** Corpora (`160–252 MiB`) reside on local NVMe under warm OS page cache across sequential iterations:
-  * **`nyzro fast`, `fast --verify skip`, `optimal`, `game-vfs`, `7-Zip -mx5`, and `WinRAR -m3 / -m5 -s`** report **3-run medians** (`--runs 3`, with exact `[min..max]` pack times).
-  * Heavy **`nyzro max` and `7-Zip -mx9`** were measured in **1-run concurrent** side-by-side passes (`--sevenzip-levels 9` / `--profiles max`).
-* **Concurrent vs. External Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories. `Zstd 1.6.0` and `LZ4 1.11.1` were not installed on the original reference host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`) from identical unchanged corpora (`Silesia`, DirectX 3D `.dds` corpus, `rust-lld.exe`) are included as deterministic size references with timings omitted (`—`) to avoid non-concurrent speed comparisons. Running `benchmark_reproduce.py` on a system with `zstd` / `lz4` installed automatically runs live concurrent timings.
-* **Units:** `MiB` = `1,048,576` bytes (`KiB` = `1,024` bytes); `MiB/s = raw_MiB / elapsed_s`. Commercial Oodle Kraken/Selkie libraries are not open-source redistributables and are excluded.
+- **Reference Workstation:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060** · 31.8 GiB RAM · Local NVMe SSD.
+- **Explicit Version Transparency:** Every section below states the exact Nyzro release version measured (`v0.3.0` for Section 2; `v0.2.4` for Sections 3, 4, and 5.1–5.2; `v0.2.5` for Section 5.3) so numbers from different releases are never mixed.
+- **Run Settings:** [`scripts/benchmark_reproduce.py`](../scripts/benchmark_reproduce.py) invokes `nyzro.exe` with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` tested on `fast`).
+- **Medians & Iteration Counts:** Standard corpora (`160–261 MiB`) reside on local NVMe under warm OS page cache:
+  - **`nyzro fast`, `fast --verify skip`, `optimal`, `game-vfs`, `7-Zip -mx5`, and `WinRAR -m3 / -m5 -s`** report **3-run medians** (`--runs 3`, with exact `[min..max]` pack times).
+  - Heavy **`nyzro max` and `7-Zip -mx9`** were measured in **1-run concurrent** side-by-side passes (`--sevenzip-levels 9` / `--profiles max`).
+- **Concurrent vs. External Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories. `Zstd 1.6.0` and `LZ4 1.11.1` were not installed on the original reference host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`) on identical unchanged corpora are included as size references with timings omitted (`—`). Running `benchmark_reproduce.py` on a machine with `zstd` / `lz4` installed automatically runs live concurrent timings.
+- **Units:** `MiB` = `1,048,576` bytes (`KiB` = `1,024` bytes); `MiB/s = raw_MiB / elapsed_s`. Commercial Oodle Kraken/Selkie libraries are not open-source redistributables and are excluded.
 
 ---
 
-## 2. Standard & Game-Asset Corpora (All 6 Datasets — Measured on `v0.2.4`)
+## 2. `v0.3.0` Highlights: 220 GiB Workspace, 50 GiB UE `.pak` & Plugins
 
-### 2.1 DirectX 3D Simulation Game Assets (`.dds` Textures & 3D Meshes, `260.81 MiB` / `273,475,291 B`, 173 files)
+### 2.1 `220.96 GiB` Mixed Dev Workspace Stress Test (`543,056` Files, `v0.3.0`)
+
+Measured side-by-side on the reference workstation (local NVMe pack → cross-drive move → NVMe unpack) using each tool's default everyday profile (`--verify full` enabled on Nyzro):
+
+| Tool / Profile (`v0.3.0` Stress Test) | Archive Size | Space Saved | Pack Time | Cross-Drive Move | Unpack Time | Unpack Peak RAM | Integrity Verification |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`nyzro optimal`** *(default + full verify)* | **`59.43 GiB`** (`26.89%`) | **`73.11%` (`161.53 GiB`)** | **`1h 23m 29s`** *(incl. 41.4s readback verify, 91.13 GB dedup)* | **`21.0 s`** | `19m 28s` (`193.66 MiB/s`) | **`~2.2 GiB`** | All `543,056` files SHA-256 + `1,000/1,000` random spot-check bit-exact |
+| `7-Zip 26.01 x64 -t7z -mx=5` *(Normal)* | `71.81 GiB` (`32.50%`) | `67.50%` (`149.15 GiB`) | `2h 12m 59s` *(+49m 30s slower)* | `25.9 s` | `17m 26s` | `6.38 GiB` *(7.77 GiB pack)* | CRC-32 |
+| `WinRAR 7.23 x64 -m3` *(Normal)* | `80.16 GiB` (`36.28%`) | `63.72%` (`140.80 GiB`) | `53m 45s` | `71.8 s` | `15m 00s` | — | CRC-32 |
+
+- **Single-Pass Stream-Order + Parallel-NYZS Unpacker (`v0.3.0`):** Decodes all `6,010/6,010` solid streams strictly `1.0x` in sequential archive-offset order across CPU cores while parallelizing `NYZS` reverse transforms on large monoliths (`> 256 MiB`).
+
+### 2.2 `50.35 GiB` Unreal Engine `.pak` Steam Game (`VEIN`, `v0.3.0` `game-vfs` SDK Test)
+
+- **Input:** `54,064,976,324 bytes` (`50.35 GiB`, `121` files — `92.8%` Unreal Engine `.pak` archives + `1.99 GB` `.pdb` symbols).
+- **Command / Profile:** `nyzro pack --profile game-vfs --full-power` (`2 MiB` VFS micro-solid random-access blocks, Vulkan RTX 4060 acceleration, `--verify full`).
+- **Measured Output:** **`38,566,494,441 bytes` (`35.92 GiB`)** — **Ratio `71.33%` (`-28.67%` / `14.43 GiB` saved)** in **`12m 50s` (`769.3 s`, `67.02 MB/s`)** including **`20.2 s` full SHA-256 readback verify**.
+- **Pipeline Breakdown:** GPU chunk deduplication eliminated **`9.55 GiB`** (`10,255,645,388 bytes` across `291,018` duplicate chunks) across already-packed Unreal `.pak` files, while `8` pre-compressed media files (`687.88 MB`) were auto-stored 1:1 with zero wasted CPU time.
+
+### 2.3 Drive Optimizer & Third-Party Unpacker Plugins (`v0.3.0`)
+
+- **NTFS Drive Optimizer (`nyzro optimize` & Studio Tab):** Live-verified on Windows 11 NTFS (`wof.sys` `XPRESS8K` / `XPRESS16K` / `LZX`):
+  - Synthetic corpus: `10.83 MiB → 4.44 MiB` (`-59.0%` `XPRESS8K`), `4.22 MiB` (`LZX`).
+  - Real Steam installation of ***Crime Simulator***: **`17 GB → 10 GB`** on `Fast` (`XPRESS8K`), **`17 GB → 8.8 GB`** on `Max` (`LZX`) vs. Windows built-in `compact` at `12.4 GB`.
+  - Verified 0-write SSD Guard skip on high-entropy packs, automatic system/anti-cheat/save/shader exclusions, and 1-click lossless rollback (`100%` SHA-256 bit-exact).
+- **7-Zip / NanaZip Plugin (`Formats/nyzro.dll`):** Live-verified against **`7-Zip 26.01 x64`** (`7z l`, `7z t`, `7z x` on plain & AES-256-GCM encrypted `.nzo`, wrong-password rejection, Unicode paths, empty directories, `100%` SHA-256 bit-exact).
+- **Total Commander Plugin (`nyzro.wcx64`):** Verified across full Unicode WCX lifecycle (`CanYouHandleThisFileW`, `OpenArchiveW`, `ReadHeaderExW`, `ProcessFileW` Skip/Test/Extract, `PkSetCryptCallbackW` encrypted prompt, `100%` SHA-256 bit-exact).
+
+---
+
+## 3. Standard & Game-Asset Corpora (All 6 Datasets — `v0.2.4`)
+
+### 3.1 DirectX 3D Simulation Game Assets (`.dds` Textures & 3D Meshes, `260.81 MiB` / `273,475,291 B`, 173 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -33,10 +75,10 @@
 | `WinRAR 7.23 -m5 -s` | 3 | 158.69 MiB | 60.85% | 6.96 s `[6.82..7.04]` | 0.79 s | 331.4 MiB/s | — |
 | `WinRAR 7.23 -m3` | 3 | 158.72 MiB | 60.86% | 3.59 s `[3.52..3.74]` | 0.65 s | 401.5 MiB/s | — |
 
-### 2.2 Mixed Files: Docs, Code & Binaries — Silesia (`202.12 MiB` / `211,938,580 B`, 12 files)
+### 3.2 Mixed Files: Docs, Code & Binaries — Silesia (`202.12 MiB` / `211,938,580 B`, 12 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Peak RAM / Notes |
-|---|---:|---:|---:|---:|---:|---:|---:|
+|---|---:|---:|---:|---:|---:|---:|---|
 | **`nyzro max`** | 1 | **42.01 MiB** | **20.78%** | **37.58 s** | 3.83 s | 52.8 MiB/s | `3,149 / 692 MiB` (`-4.42 MiB` & faster vs `7z -mx9`) |
 | **`nyzro optimal`** | 1 | **43.29 MiB** | **21.42%** | **10.81 s** | 2.38 s | 84.8 MiB/s | `758 / 505 MiB` (`4.02x` faster & `-3.14 MiB` vs `7z -mx9`) |
 | `7-Zip 26.01 -mx9` | 1 | 46.43 MiB | 22.97% | 43.48 s | 1.42 s | 142.2 MiB/s | concurrent baseline |
@@ -56,10 +98,10 @@
 
 *(Single-tarball `silesia.tar` (`202.14 MiB`): `nyzro max` packs to **44.76 MiB** (`22.14%`, `46.92 s`) vs `7-Zip -mx9` `46.43 MiB`; `nyzro optimal` packs to **48.79 MiB** (`24.14%`, `18.24 s`, `361.1 MiB/s` unpack) vs `WinRAR -m5 -s` `50.69 MiB`.)*
 
-### 2.3 Large Native Linker Binary — `rust-lld.exe` (`208.37 MiB` / `218,487,717 B`)
+### 3.3 Large Native Linker Binary — `rust-lld.exe` (`208.37 MiB` / `218,487,717 B`)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Peak RAM / Notes |
-|---|---:|---:|---:|---:|---:|---:|---:|
+|---|---:|---:|---:|---:|---:|---:|---|
 | **`nyzro max`** | 1 | **31.14 MiB** | **14.95%** | **64.35 s** | 1.70 s | 122.7 MiB/s | `2,697 / 748 MiB` (`-26.5 s` faster vs v0.2.0) |
 | `7-Zip 26.01 -mx9` | 1 | 31.38 MiB | 15.06% | 50.18 s | 1.35 s | 154.0 MiB/s | concurrent baseline |
 | **`nyzro optimal`** | 1 | **32.53 MiB** | **15.61%** | **15.61 s** | **0.87 s** | **240.8 MiB/s** | `1,484 / 749 MiB` (`2.27x` faster & `-2.36 MiB` vs `7z -mx5`) |
@@ -74,7 +116,7 @@
 | `LZ4 1.11.1 -9` *(size ref)* | ref | 60.62 MiB | 29.09% | — | — | — | deterministic size ref |
 | `LZ4 1.11.1 -1` *(size ref)* | ref | 76.00 MiB | 36.48% | — | — | — | deterministic size ref |
 
-### 2.4 Real Unity 3D Game Data Slice (`159.55 MiB` / `167,296,763 B`, 121 files)
+### 3.4 Real Unity 3D Game Data Slice (`159.55 MiB` / `167,296,763 B`, 121 files)
 
 | Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
 |---|---:|---:|---:|---:|---:|---:|---:|
@@ -88,9 +130,9 @@
 | `nyzro fast --verify skip` | 3 | 36.14 MiB | 22.65% | **1.67 s** `[1.67..1.79]` | 0.42 s | 376.9 MiB/s | 589.1 MiB/s |
 | **`nyzro game-vfs`** | 3 | 36.68 MiB | 22.99% | **1.86 s** `[1.86..1.91]` | **0.40 s** | **398.7 MiB/s** | **881.9 MiB/s** |
 
-### 2.5 Standard Text/XML Corpus — `enwik8` (LTCB `100,000,000 B` / `95.37 MiB`)
+### 3.5 Standard Text/XML Corpus — `enwik8` (LTCB `100,000,000 B` / `95.37 MiB`)
 
-Concurrent 1-run pass on the same workstation (`--no-calibration --deterministic --verify full`):
+Concurrent 1-run pass on the reference workstation (`--no-calibration --deterministic --verify full`):
 
 | Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Speed | Peak RAM |
 |---|---:|---:|---:|---:|---:|
@@ -104,9 +146,9 @@ Concurrent 1-run pass on the same workstation (`--no-calibration --deterministic
 | **`nyzro fast`** *(full verify)* | 31.41 MiB (`32,935,398 B`) | 32.94% | **0.77 s** | 413.1 MiB/s | 276.4 MiB |
 | **`nyzro game-vfs-fast`** *(Dev L3)* | 34.08 MiB (`35,733,928 B`) | 35.73% | **0.47 s** | **861.2 MiB/s** | **199.2 MiB** |
 
-### 2.6 Linux Kernel Source Tarball — `linux-6.12.tar` (`1,474.48 MiB` / `1,546,106,880 B`)
+### 3.6 Linux Kernel Source Tarball — `linux-6.12.tar` (`1,474.48 MiB` / `1,546,106,880 B`)
 
-Concurrent 1-run pass on the same workstation (`--no-calibration --deterministic --verify full`):
+Concurrent 1-run pass on the reference workstation (`--no-calibration --deterministic --verify full`):
 
 | Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Speed | Peak RAM |
 |---|---:|---:|---:|---:|---:|
@@ -123,11 +165,11 @@ Concurrent 1-run pass on the same workstation (`--no-calibration --deterministic
 
 ---
 
-## 3. Zero-Disk Game-VFS & Mutated Binary Delta (`.nyzd`) Benchmarks (`v0.2.4`)
+## 4. Zero-Disk Game-VFS & `.nyzd` Delta Patching (`v0.2.4`)
 
-### 3.1 Live Unity 6 3D URP Full-Game Build (Standard Export vs. Nyzro `GAME_VFS` SDK)
+### 4.1 Live Unity 6 3D URP Full-Game Build (Standard Export vs. Nyzro `GAME_VFS`)
 
-Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`TerminalScene` + 3 full 3D worlds `OasisScene`, `GardenScene`, `CockpitScene` exported via `Tools -> Nyzro -> Game VFS Packer` using uncompressed `AssetBundle` streaming and `NyzroVfsHost` + `NyzroAssetBundleLoader`):
+Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`TerminalScene` + 3 full 3D worlds `OasisScene`, `GardenScene`, `CockpitScene` exported via `Tools → Nyzro → Game VFS Packer` using uncompressed `AssetBundle` streaming and `NyzroVfsHost` + `NyzroAssetBundleLoader`):
 
 | Metric | Standard Unity Export | Nyzro `GAME_VFS` Export | Gain |
 |---|---:|---:|---|
@@ -136,9 +178,9 @@ Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`Te
 | **Live In-Game Player Mount + Bundle Load** | — | **`16 ms`** end-to-end (`2.50 MiB` initial read) | **0 temp files on SSD** |
 | **Verified Runtime Streaming** | Standard disk load | All 3 3D scenes (`Garden`, `Oasis`, `Cockpit`) streamed live | **0 errors / clean Player.log** |
 
-### 3.2 Game-VFS Streaming Throughput (`256 MiB` LRU Cache, 8 Reader Threads)
+### 4.2 Game-VFS Streaming Throughput (`256 MiB` LRU Cache, 8 Reader Threads)
 
-| Workload | Raw Asset Input | Game-VFS `.nzo` Size | vs Competitors / Notes | Mount Time | Cold Decode (1 Thread) | Cached Read (8T, SHA-256 on 1st Read) |
+| Workload | Raw Asset Input | Game-VFS `.nzo` Size | vs Competitors / Notes | Mount Time | Cold Decode (1T) | Cached Read (8T, SHA-256 on 1st Read) |
 |---|---:|---:|---|---:|---:|---:|
 | **Unity 6 3D URP Full Game (`world_scenes.bundle`)** | 960.55 MiB | **460.43 MiB** (47.93%) | `-52.07%` incl. `30.14 MiB` cross-asset dedup | **0.73 ms** | **519.3 MiB/s** | **1,686.9 MiB/s** *(128 MiB hot set)* |
 | **Unity 3D Game Slice (121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | See footnote¹ | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
@@ -146,21 +188,11 @@ Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`Te
 | **Mixed Files (Silesia, 12 files)** | 202.12 MiB | **50.49 MiB** (24.98%) | Beats `WinRAR -m5 -s`, `-32.1%` vs `LZ4 -9` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
 | **Native Linker Binary (`rust-lld.exe`, L19)** | 208.37 MiB | **37.78 MiB** (18.13%) | Smaller than `WinRAR -m5 -s` & `Zstd -22` | **0.40 ms** | **373.0 MiB/s** | **1,547.3 MiB/s** |
 
-> **SDK Preset Tiers & Random-Read Latency (`GameVfs`):** Choose `game-vfs-fast` (`Zstd L3`, fastest dev iteration), `game-vfs-balanced` (`Zstd L9`), or default `game-vfs` (`Zstd L19`). On 64 random `64 KiB` seeks across `Silesia` `.nzo`, measured VFS latency was **`p50 = 1.214 ms`**, **`p95 = 4.851 ms`**, **`p99 = 6.854 ms`**; cold unbuffered NVMe reads (`FILE_FLAG_NO_BUFFERING`) finished in **`0.011 s`** from `.nzo` vs **`0.060 s`** raw (`320 MiB`).
+> **Random-Read Latency:** On 64 random `64 KiB` seeks across `Silesia` `.nzo`, measured VFS latency was **`p50 = 1.214 ms`**, **`p95 = 4.851 ms`**, **`p99 = 6.854 ms`**; cold unbuffered NVMe reads (`FILE_FLAG_NO_BUFFERING`) finished in **`0.011 s`** from `.nzo` vs **`0.060 s`** raw (`320 MiB`).
 
 ¹ *`LZ4 1.11.1` size references on the Unity 3D game slice were captured on the earlier 117-file (`159.11 MiB`) slice before adding 4 native `Plugins/x86_64` DLLs (`nyzro game-vfs` `22.99%` / `36.57 MiB` vs `LZ4 -9` `27.43%` / `43.64 MiB` and `LZ4 -1` `32.96%` / `52.45 MiB`).*
 
-### 3.3 Realistic Monolith & Multi-File `.nyzd` Delta Patches
-
-| Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff Time | Apply Time |
-|---|---:|---:|---:|---:|---:|---:|
-| **Unity 6 3D Monolith (`world_scenes.bundle`)** *(4 KiB mid-bundle mutation, single monolith)* | 960.55 MiB | 460.36 MiB | **66.3 KiB** (`0.014%`) | **99.99%** | 5.33 s | 7.52 s |
-| **Unity 3D Slice (121 files)** *(4 KiB DLL mutation + JSON + 64 KiB `.assets`)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
-| **DirectX 3D Game Assets (77 files)** *(updated `.xml` + 32 KiB `.dds` mutation)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
-| **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB asset update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
-| **Godot `.pck` Monolith (`3.24 GiB`, pre-compressed)** *(64 KiB mid-`.pck` mutation)* | 3,317.76 MiB | 3,140.14 MiB | **214.0 KiB** (`0.007%`) | **99.993%** | 13.97 s | — |
-
-### 3.4 Standard Game Export vs. Nyzro `game-vfs` SDK Across 4 Game Sizes (`v0.2.4`)
+### 4.3 Standard Game Export vs. Nyzro `game-vfs` Across 4 Game Sizes (`v0.2.4`)
 
 Direct side-by-side comparison measured through `nyzro_sdk.dll` (`i7-13700F`, NVMe SSD):
 
@@ -171,17 +203,29 @@ Direct side-by-side comparison measured through `nyzro_sdk.dll` (`i7-13700F`, NV
 | **Large (`3,317.76 MiB`, Godot `.pck`)** | `3,317.76 MiB` | `3,187.83 MiB` (`74.71 s`) | **`3,140.14 MiB`** (`-5.35%`, `39.61 s`) | **0.92 ms** | `608.0` / **`1,462.8 MiB/s`** | `1.86` / `3.86 ms` | **1.9x** faster than ZIP + **`214 KiB` `.nyzd`** (`-99.993%`) |
 | **Very Large (`9,292.47 MiB`, Ren'Py)** | `9,292.47 MiB` (`.rpa`) | `9,201.10 MiB` (`252.92 s`, `-0.98%`) | **`4,884.99 MiB`** (`-47.43%`, `32.22 s`) | **10.96 ms** | `488.4` / **`1,667.8 MiB/s`** | `1.80` / `5.48 ms` | **`-4.30 GiB` smaller**, **7.85x** faster than ZIP, 200f 8T in `0.64 s` |
 
-* **AES-256-GCM Encrypted VFS vs. Plain (`202 MiB`):** Payload-only `29.44 ms` mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached; Payload + Encrypted Filenames `65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached (`0%` cached overhead).
-* **`NyzroMountStack` (`Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg priority lookup + read, verified live unmount fallback.
-* **`set_budget_ex` Gameplay Throttle (`200 MiB/s` cap on `3.24 GiB` `.pck`):** Measured **`194.7–198.1 MiB/s`** steady throughput.
-* **Live 120-FPS GPU Frame-Time Jitter (`RTX 4060`, concurrent streaming from `3.24 GiB` `.nzo`, `useGpu = false`):**
-  * **Native Vulkan (`wgpu 31`, 1080p shader, `480` frames @ 120 FPS):** Gameplay-Budget `p99 = 3.92 ms` (`0` dropped); Unthrottled `4T` at **`977.5 MiB/s`** (`3.82 GiB` in `4 s`) -> `p99 = 7.05 ms`, `max = 7.94 ms` (**`0` dropped 120-FPS frames**).
-  * **Godot `4.8-stable` (Vulkan 3D, 64 PBR meshes, `360` frames):** Baseline `p99 = 0.37 ms` -> Gameplay-Budget (`198.1 MiB/s`) **`p99 = 0.41 ms`** (`+0.04 ms`, `0` dropped) -> Unthrottled `4T` (**`1,077.5 MiB/s`**) **`p99 = 0.50 ms`** (`+0.12 ms`, **`0` dropped**).
-  * **LÖVE `11.5` (OpenGL 3.3 + LuaJIT FFI, `360` frames):** Baseline `p99 = 2.88 ms` -> Gameplay-Budget **`p99 = 2.98 ms`** (`+0.10 ms`, `0` dropped 60-FPS) -> Unthrottled (`288.1 MiB/s`) **`p99 = 3.00 ms`** (`+0.12 ms`, `0` dropped 60-FPS).
+- **AES-256-GCM Encrypted VFS vs. Plain (`202 MiB`):** Payload-only `29.44 ms` mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached; Payload + Encrypted Filenames `65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached (`0%` cached overhead).
+- **`NyzroMountStack` (`Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg priority lookup + read, verified live unmount fallback.
+- **`set_budget_ex` Gameplay Throttle (`200 MiB/s` cap on `3.24 GiB` `.pck`):** Measured **`194.7–198.1 MiB/s`** steady throughput.
+- **Live 120-FPS GPU Frame-Time Jitter (`RTX 4060`, concurrent streaming from `3.24 GiB` `.nzo`, `useGpu = false`):**
+  - **Native Vulkan (`wgpu 31`, 1080p shader, `480` frames @ 120 FPS):** Gameplay-Budget `p99 = 3.92 ms` (`0` dropped); Unthrottled `4T` at **`977.5 MiB/s`** (`3.82 GiB` in `4 s`) → `p99 = 7.05 ms`, `max = 7.94 ms` (**`0` dropped 120-FPS frames**).
+  - **Godot `4.8-stable` (Vulkan 3D, 64 PBR meshes, `360` frames):** Baseline `p99 = 0.37 ms` → Gameplay-Budget (`198.1 MiB/s`) **`p99 = 0.41 ms`** (`+0.04 ms`, `0` dropped) → Unthrottled `4T` (**`1,077.5 MiB/s`**) **`p99 = 0.50 ms`** (`+0.12 ms`, **`0` dropped**).
+  - **LÖVE `11.5` (OpenGL 3.3 + LuaJIT FFI, `360` frames):** Baseline `p99 = 2.88 ms` → Gameplay-Budget **`p99 = 2.98 ms`** (`+0.10 ms`, `0` dropped 60-FPS) → Unthrottled (`288.1 MiB/s`) **`p99 = 3.00 ms`** (`+0.12 ms`, `0` dropped 60-FPS).
+
+### 4.4 Realistic Monolith & Multi-File `.nyzd` Delta Patches
+
+| Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff Time | Apply Time |
+|---|---:|---:|---:|---:|---:|---:|
+| **Unity 6 3D Monolith (`world_scenes.bundle`)** *(4 KiB mid-bundle mutation)* | 960.55 MiB | 460.36 MiB | **66.3 KiB** (`0.014%`) | **99.99%** | 5.33 s | 7.52 s |
+| **Unity 3D Slice (121 files)** *(4 KiB DLL + JSON + 64 KiB `.assets` edits)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
+| **DirectX 3D Game Assets (77 files)** *(updated `.xml` + 32 KiB `.dds` edit)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
+| **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
+| **Godot `.pck` Monolith (`3.24 GiB`, pre-compressed)** *(64 KiB mid-`.pck` edit)* | 3,317.76 MiB | 3,140.14 MiB | **214.0 KiB** (`0.007%`) | **99.993%** | 13.97 s | — |
 
 ---
 
-## 4. Large Real-World Workloads, Archive Conversion & Optical Disc Images (`v0.2.4`)
+## 5. Large Real-World Workloads, Conversion, AI/ML & `v0.2.5` Regression
+
+### 5.1 Large Real-World Workloads, Archive Conversion & Optical Disc Images (`v0.2.4`)
 
 All workloads below were verified 100% SHA-256 bit-exact on the reference workstation (`--no-calibration --verify full`):
 
@@ -199,12 +243,10 @@ All workloads below were verified 100% SHA-256 bit-exact on the reference workst
 | **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro optimal`** | **913.18 MiB** | **74.36%** | **16.10 s** *(2.1x vs WinRAR)* | **3.00 s** (`409.1 MiB/s`) | `2,420 / 871 MiB` |
 | **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro fast`** | 936.71 MiB | 76.28% | **4.80 s** *(6.0x vs `-m3`)* | **2.61 s** (`470.3 MiB/s`) | `1,764 / 759 MiB` |
 | **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | `WinRAR 7.23 -m5 -s` | 920.27 MiB | 74.94% | 33.84 s | 3.10 s (`396.6 MiB/s`) | concurrent baseline |
-| **Convert Optical Disc `.zip -> .nzo`** | `1,030.18 MiB` `.zip` | **`nyzro convert optimal`** | **913.18 MiB** | **`-117.00 MiB`** vs `.zip` | **17.80 s** | **2.95 s** (`415.8 MiB/s`) | `2,178 / 870 MiB` |
-| **Convert Optical Disc `.7z -> .nzo`** | `583.60 MiB` `.7z` | **`nyzro convert optimal`** | **575.82 MiB** | **`-7.78 MiB`** vs `.7z` | **47.95 s** | **6.26 s** *(2.3x vs `7z`)* | `1,583 / 546 MiB` |
+| **Convert Optical Disc `.zip → .nzo`** | `1,030.18 MiB` `.zip` | **`nyzro convert optimal`** | **913.18 MiB** | **`-117.00 MiB`** vs `.zip` | **17.80 s** | **2.95 s** (`415.8 MiB/s`) | `2,178 / 870 MiB` |
+| **Convert Optical Disc `.7z → .nzo`** | `583.60 MiB` `.7z` | **`nyzro convert optimal`** | **575.82 MiB** | **`-7.78 MiB`** vs `.7z` | **47.95 s** | **6.26 s** *(2.3x vs `7z`)* | `1,583 / 546 MiB` |
 
----
-
-## 4.5 AI Model Shrinker (`nyzro-ml` on RTX 4060 Vulkan), GUI Defaults & Standalone Unpacker (`v0.2.4`)
+### 5.2 AI Model Shrinker (`nyzro-ml` on RTX 4060 Vulkan), GUI Defaults & Unpacker (`v0.2.4`)
 
 Measured on `Windows 11 x64` · `i7-13700F` · `NVIDIA GeForce RTX 4060` (Vulkan Subgroups enabled) with `v0.2.4` release binaries (`--recovery-percent 3`, `15` GEMV reps):
 
@@ -220,14 +262,14 @@ Measured on `Windows 11 x64` · `i7-13700F` · `NVIDIA GeForce RTX 4060` (Vulkan
 | **`Whisper-Small`** | `lossless` | `922.20 MiB` | **329.42 MiB** | **-64.28%** | **322.15 MiB** | **-65.06%** | `4.00 s` | — | container lossless |
 | **`SmolLM2-135M Q4_K_M` (`.gguf`)** | `lossless` | `100.57 MiB` | `98.87 MiB` | `0.00%` *(pre-quantized)* | `99.80 MiB` | `-0.94%` *(+3% FEC)* | `1.30 s` | — | Universal Loader pass |
 
-* **GUI Defaults (`-p optimal --window-mb 32 --recovery-percent 3 --verify full`) & Studio QA:**
-  * `NyzroStudio.exe` (`27.09 MiB`): `29/29` Rust release unit tests passed (`2.07 s`), `0` leaked local paths, clean live startup & shutdown.
-  * `silesia` GUI default (`46.28 MiB` in `9.76 s`): **`64 KiB` mid-archive byte wipe** auto-healed **100% SHA-256 bit-exact** via `nyzro-unpack verify --repair` in **`1.79 s`** (`fec_repaired_shards=2`).
-  * `Game_Test_1` (`3,317.76 MiB` Godot `.pck`, GUI default `3%` FEC): packed to `3,229.87 MiB` in `31.07 s`, unpacked via `nyzro-unpack.exe` in **`4.42 s` (`751.5 MiB/s`)**.
-* **Free Standalone Unpacker (`nyzro-unpack.exe` / `nyzro_unpack.dll`):** Unpacks `silesia` (`fast`) in **`0.233 s` (`867.5 MiB/s`)**, `game-vfs` in **`0.425 s` (`475.6 MiB/s`)**, and `rust-lld.exe` (`game-vfs`) in **`0.484 s` (`430.5 MiB/s`)**.
-* **Multi-Engine & Language SDK Verification Matrix:** See the live-verified 10-target matrix (Unity 6, Godot 4.8 .NET, Ren'Py 8.3.7, LÖVE2D 11.5, C++17, C# .NET 8/10, Python 3.12, Node.js v23, Safe Rust, Go 1.27.5, plus GameMaker C-Bridge & untested targets) at the top of **[`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md)** and **[`docs/SDK_AND_VFS.md`](SDK_AND_VFS.md)**.
+- **GUI Defaults (`-p optimal --window-mb 32 --recovery-percent 3 --verify full`) & Studio QA:**
+  - `NyzroStudio.exe` (`27.09 MiB`): `29/29` Rust release unit tests passed (`2.07 s`), `0` leaked local paths, clean live startup & shutdown.
+  - `silesia` GUI default (`46.28 MiB` in `9.76 s`): **`64 KiB` mid-archive byte wipe** auto-healed **100% SHA-256 bit-exact** via `nyzro-unpack verify --repair` in **`1.79 s`** (`fec_repaired_shards=2`).
+  - `Game_Test_1` (`3,317.76 MiB` Godot `.pck`, GUI default `3%` FEC): packed to `3,229.87 MiB` in `31.07 s`, unpacked via `nyzro-unpack.exe` in **`4.42 s` (`751.5 MiB/s`)**.
+- **Free Standalone Unpacker (`nyzro-unpack.exe` / `nyzro_unpack.dll`):** Unpacks `silesia` (`fast`) in **`0.233 s` (`867.5 MiB/s`)**, `game-vfs` in **`0.425 s` (`475.6 MiB/s`)**, and `rust-lld.exe` (`game-vfs`) in **`0.484 s` (`430.5 MiB/s`)**.
+- **Multi-Engine & Language SDK Verification Matrix:** See the complete live-verified matrix in **[`docs/SDK_AND_VFS.md`](SDK_AND_VFS.md#2-engine--language-support-matrix)** and **[`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md)**.
 
-### 4.6 `v0.2.5` Release Verification & Regression Benchmarks (`Nyzro v0.2.5`)
+### 5.3 `v0.2.5` Release Verification & Regression Benchmarks (`Nyzro v0.2.5`)
 
 Measured on `Windows 11 x64` · `i7-13700F` · `RTX 4060` with `v0.2.5` release binaries (`nyzro.exe`, `nyzro_sdk.dll`, `nyzro-unpack.exe`):
 
@@ -237,36 +279,36 @@ Measured on `Windows 11 x64` · `i7-13700F` · `RTX 4060` with `v0.2.5` release 
 | **Silesia (`game-vfs`, `--verify full`)** | `202.12 MiB` (`12` files) | **`50.49 MiB`** (`24.98%`) · `8.90 s` pack · `0.48 s` unpack · `0.87 ms` mount | 100% parity with `v0.2.4` |
 | **Custom Engine Allocator (`nyzro_set_allocator`)** | `21,034`-file VFS mount + read | `custom_active=true` · **`126,844`** custom allocs · `0` leaks | Zero overhead when unset |
 | **SDK Debug Mode (`nyzro_sdk_set_debug`)** | Live `nyzro_sdk.dll` log | Structured file log written · **`0`** leaked `NYZLIC-*` secrets | Auto-redacts keys & user home paths |
-| **Folder-to-Folder Diff (`nyzro diff <dirA> <dirB>`)** | `40` -> `41` files (2 updated) | **`5,336 B`** `.nyzd` patch in **`0.34 s`** | 100% SHA-256 bit-exact after `nyzro patch` |
+| **Folder-to-Folder Diff (`nyzro diff <dirA> <dirB>`)** | `40 → 41` files (2 updated) | **`5,336 B`** `.nyzd` patch in **`0.34 s`** | 100% SHA-256 bit-exact after `nyzro patch` |
 | **Long-Term Recovery (`nyzro-unpack rescue`)** | Corrupted `3%` FEC `.nzo` | `NYZ2` detected · `1` shard healed · **`40/40`** files in **`19.0 ms`** | 100% SHA-256 bit-exact recovery |
 
 ---
 
-## 5. Honest Trade-Offs (Where Competitors Still Win)
+## 6. Honest Trade-Offs (Where Competitors Still Win)
 
-* **Fast Non-Texture Ratios:** On non-BCn corpora at fast presets, `WinRAR 7.23 -m3` (`51.71 MiB` Silesia, `31.40 MiB` Unity slice, `39.47 MiB` rust-lld) packs tighter than `nyzro fast` (`56.83` / `36.14` / `44.02 MiB`), while `nyzro fast` is **2.46x faster to pack** and **1.91x faster to unpack** (`803.0 MiB/s`) on Silesia.
-* **Heavy CPU Trade-Off on `nyzro max` / Small Archives:** On the Unity 3D slice (`121` files), `nyzro max` edges `7-Zip -mx9` by `4.1 KiB` (`4,213 bytes`) while packing `3.4x` slower (`60.17s vs 17.49s`), and on `enwik8` `7-Zip -mx9` is `0.19 MiB` smaller (`23.65 vs 23.84 MiB`) though `nyzro max` packs `3.29x` faster (`21.52s vs 70.75s`). On `linux-6.12.tar`, `nyzro optimal` finishes `5.1s` slower than `7-Zip -mx5` (`147.27 vs 143.03 MiB`) while using `1.77 GiB` less RAM and beating `WinRAR -m5 -s` (`150.99 MiB`).
-* **Profile Choice:** `nyzro max` maximizes archival density; **`nyzro optimal`** is the recommended daily default (beating `7-Zip -mx9` on *Silesia* and DirectX 3D `.dds` assets), **`nyzro fast`** maximizes throughput, and **`nyzro game-vfs`** (`Dev` L3 / `Balanced` L9 / `Release` L19) targets Zero-Disk game mounts.
+- **Fast Non-Texture Ratios:** On non-BCn corpora at fast presets, `WinRAR 7.23 -m3` (`51.71 MiB` Silesia, `31.40 MiB` Unity slice, `39.47 MiB` rust-lld) packs tighter than `nyzro fast` (`56.83` / `36.14` / `44.02 MiB`), while `nyzro fast` is **2.46x faster to pack** and **1.91x faster to unpack** (`803.0 MiB/s`) on Silesia.
+- **Heavy CPU Trade-Off on `nyzro max` / Small Archives:** On the Unity 3D slice (`121` files), `nyzro max` edges `7-Zip -mx9` by `4.1 KiB` (`4,213 bytes`) while packing `3.4x` slower (`60.17s vs 17.49s`), and on `enwik8` `7-Zip -mx9` is `0.19 MiB` smaller (`23.65 vs 23.84 MiB`) though `nyzro max` packs `3.29x` faster (`21.52s vs 70.75s`). On `linux-6.12.tar`, `nyzro optimal` finishes `5.1s` slower than `7-Zip -mx5` (`147.27 vs 143.03 MiB`) while using `1.77 GiB` less RAM and beating `WinRAR -m5 -s` (`150.99 MiB`).
+- **Choosing a Profile:** `nyzro max` maximizes archival density; **`nyzro optimal`** is the recommended daily default (beating `7-Zip -mx9` on *Silesia* and DirectX 3D `.dds` assets); **`nyzro fast`** maximizes throughput; and **`nyzro game-vfs`** (`Dev` L3 / `Balanced` L9 / `Release` L19) targets Zero-Disk game mounts.
 
 ---
 
-## 6. Reproduce Locally in 1 Command
+## 7. Reproduce Locally & Community Benchmarks
+
+### Reproduce in 1 Command
 
 ```powershell
 # Compares selected nyzro profiles + nyzro_sdk.dll Game-VFS directly against installed 7z (-mx=5/-mx=9), zstd, lz4, and WinRAR
 python scripts/benchmark_reproduce.py --corpus C:\Path\To\YourCorpus --sdk-dll .\nyzro_sdk.dll --include-fast-skip --runs 3 --json-out bench.json
 ```
 
----
+### Submit Community SDK Benchmarks
 
-## 7. Community SDK Benchmarks (Help Us Test Real Game Builds!)
+We continuously test `nyzro_sdk.dll`, C-ABI, Python SDK, and engine bridges, but we cannot run multi-hour full game builds on every engine version locally. If you test **Nyzro Game-VFS** or **`.nyzd` Delta Patching** on a real Unity, Unreal, Godot, or Ren'Py project, we would love to feature your results here:
 
-We verify `nyzro-ffi` (`nyzro_sdk.dll`), C-ABI, Python SDK, and Unity/Unreal/Godot bridge tests continuously, but cannot run multi-hour full game builds on every engine version locally. If you test **Nyzro Game-VFS** or **`.nyzd` Delta Patching** on a real Unity, Unreal, Godot, or Ren'Py project, we would love to feature your results here and in [`README.md`](../README.md)!
-
-* **How to submit:** Open a **GitHub Issue / Pull Request** on [NyboTV/Nyzro](https://github.com/NyboTV/Nyzro) or share your output in our community Discord.
-* **What we credit:** Your chosen **username**, **UTC date/timestamp**, **Nyzro version**, **engine & build version**, profile used, and public aggregate metrics (raw size, `.nzo`/`.nyzd` size, mount/load timing, basic CPU/SSD tier).
-* **Privacy guarantee:** Never include private source files, studio secrets, file paths, or unreleased game identifiers — only public aggregate numbers are published.
+- **How to submit:** Open a **GitHub Issue / Pull Request** on [NyboTV/Nyzro](https://github.com/NyboTV/Nyzro) or share your output on our [Discord](https://discord.gg/cNv8P6ecm2).
+- **What we credit:** Your chosen **username**, **UTC date/timestamp**, **Nyzro version**, **engine & build version**, profile used, and public aggregate metrics (raw size, `.nzo`/`.nyzd` size, mount/load timing, basic CPU/SSD tier).
+- **Privacy guarantee:** Never include private source files, studio secrets, local paths, or unreleased game identifiers — only public aggregate metrics are published.
 
 ---
 
-[Back to README](../README.md) · [Serverless `.nyzd` Delta Patching](DELTA_PATCHING.md) · [Game VFS & SDK Guide](SDK_AND_VFS.md) · [Desktop Studio & CLI Reference](DESKTOP_AND_CLI.md)
+[Back to README](../README.md) · [Desktop Studio & CLI Reference](DESKTOP_AND_CLI.md) · [Game VFS & SDK Guide](SDK_AND_VFS.md) · [Serverless `.nyzd` Delta Patching](DELTA_PATCHING.md)

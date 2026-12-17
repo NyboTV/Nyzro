@@ -67,16 +67,24 @@ def generate_store_logos(ico_path: Path, assets_dir: Path) -> None:
 
     assets_dir.mkdir(parents=True, exist_ok=True)
     with Image.open(ico_path) as raw:
-        # Pick largest embedded frame for crisp downscaling
-        best = raw.convert("RGBA")
-        if hasattr(raw, "info") and isinstance(raw.info.get("sizes"), set):
+        # Pick largest embedded frame (e.g. 256x256) BEFORE converting to RGBA for crisp downscaling
+        best = None
+        if hasattr(raw, "info") and isinstance(raw.info.get("sizes"), set) and raw.info["sizes"]:
             largest = max(raw.info["sizes"], key=lambda s: s[0] * s[1])
-            try:
-                raw.size  # ensure loaded
-                best = raw.convert("RGBA")
-            except Exception:
-                pass
-            _ = largest
+            ico_reader = getattr(raw, "ico", None)
+            if ico_reader is not None:
+                try:
+                    best = ico_reader.getimage(largest).convert("RGBA")
+                except Exception:
+                    best = None
+            if best is None:
+                try:
+                    raw.size = largest
+                    best = raw.convert("RGBA")
+                except Exception:
+                    best = None
+        if best is None:
+            best = raw.convert("RGBA")
 
         def render_square(size: int, dest: Path) -> None:
             resized = best.resize((size, size), Image.Resampling.LANCZOS)

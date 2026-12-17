@@ -128,6 +128,7 @@ init -50 python:
             self._mount_file_index = {}
             self._loader_mounts = []
             self._loader_installed = False
+            self._fallback_mode = False
             self._stream_threshold = self.DEFAULT_STREAM_THRESHOLD_BYTES
             self._update_lock = threading.Lock()
             self.available = True
@@ -145,7 +146,20 @@ init -50 python:
                 pass
             return None
 
-        def sdk(self, license_key=None, safe=False):
+        def set_app_id(self, app_id=None, safe=False):
+            try:
+                sdk = self.sdk(safe=safe)
+                if sdk is None:
+                    return False
+                sdk.set_app_id(app_id)
+                return True
+            except Exception as exc:
+                if safe:
+                    self._record_fallback("App ID binding failed", exc)
+                    return False
+                raise
+
+        def sdk(self, license_key=None, app_id=None, safe=False):
             if self._sdk is None:
                 try:
                     py_dir = _nyzro_find_sdk_python_dir()
@@ -154,6 +168,8 @@ init -50 python:
                     import nyzro_sdk
                     lib_path = _nyzro_find_native_lib()
                     self._sdk = nyzro_sdk.NyzroSDK(dll_path=lib_path)
+                    if app_id is not None:
+                        self._sdk.set_app_id(app_id)
                     if license_key:
                         self._sdk.set_license_key(license_key)
                     self.available = True
@@ -162,9 +178,12 @@ init -50 python:
                     if safe:
                         return self._record_fallback("SDK load failed", exc)
                     raise
-            elif license_key:
+            else:
                 try:
-                    self._sdk.set_license_key(license_key)
+                    if app_id is not None:
+                        self._sdk.set_app_id(app_id)
+                    if license_key:
+                        self._sdk.set_license_key(license_key)
                 except Exception as exc:
                     if safe:
                         return self._record_fallback("License activation failed", exc)
@@ -272,18 +291,29 @@ init -50 python:
             for key in list(self._mounts.keys()):
                 self.unmount(key)
 
-        def register_loader(self, mount_name, strip_prefix="", stream_threshold_bytes=None):
+        def register_loader(
+            self,
+            mount_name,
+            strip_prefix="",
+            stream_threshold_bytes=None,
+            fallback_mode=False,
+        ):
             """
             Hooks Ren'Py's `renpy.loader` (`load_core`, `loadable`, and `listdirfiles`)
             so images/audio/movies/scripts inside `mount_name` work transparently with
             Ren'Py auto-discovery (`images/`, `renpy.list_files()`) and zero-disk streaming.
-            Gracefully returns False if `mount_name` is not active (fallback mode).
+
+            When `fallback_mode=True`, Ren'Py's native files and external `.rpa`/DLC/mod
+            archives are checked FIRST and override identical paths inside `.nzo` packs;
+            `.nzo` serves everything not overridden. Default is `False` (backwards-compatible).
+            Gracefully returns False if `mount_name` is not active.
             """
             if mount_name not in self._mounts:
                 return False
 
             if stream_threshold_bytes is not None:
                 self._stream_threshold = max(0, int(stream_threshold_bytes))
+            self._fallback_mode = bool(fallback_mode)
 
             try:
                 import renpy.loader as rloader
@@ -333,6 +363,12 @@ init -50 python:
                 return io.BytesIO(mount.read(cand))
 
             def _nyzro_load_core(name, *args, **kwargs):
+                if mgr._fallback_mode:
+                    try:
+                        if orig_loadable(name):
+                            return orig_load_core(name, *args, **kwargs)
+                    except Exception:
+                        pass
                 m, cand = _resolve_mount_path(name)
                 if m is not None:
                     try:
@@ -342,6 +378,11 @@ init -50 python:
                 return orig_load_core(name, *args, **kwargs)
 
             def _nyzro_loadable(name, **kwargs):
+                if mgr._fallback_mode:
+                    if orig_loadable(name, **kwargs):
+                        return True
+                    m, _ = _resolve_mount_path(name)
+                    return m is not None
                 m, _ = _resolve_mount_path(name)
                 if m is not None:
                     return True
@@ -449,10 +490,19 @@ init -50 python:
         def _worker():
             def _on_prog(ev):
                 try:
-                    pct = int(ev.get("percent", 0)) if isinstance(ev, dict) else 0
+                    if isinstance(ev, dict):
+                        total = float(ev.get("bytes_total") or 0)
+                        done = float(ev.get("bytes_done") or 0)
+                        if total > 0:
+                            pct = int((done / total) * 100.0)
+                        else:
+                            pct = int(ev.get("percent", 0))
+                        phase = str(ev.get("phase") or ev.get("stage") or "updating")
+                    else:
+                        pct = 0
+                        phase = "updating"
                     nyzro_vfs.progress_percent = max(0, min(100, pct))
-                    stage = ev.get("stage", "updating") if isinstance(ev, dict) else "updating"
-                    nyzro_vfs.last_status = "Updating (%s): %d%%" % (stage, nyzro_vfs.progress_percent)
+                    nyzro_vfs.last_status = "Updating (%s): %d%%" % (phase, nyzro_vfs.progress_percent)
                     renpy.restart_interaction()
                 except Exception:
                     pass

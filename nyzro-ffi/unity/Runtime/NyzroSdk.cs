@@ -336,6 +336,79 @@ namespace Nyeo.Nyzro
         );
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_mount_archive_url(
+            byte[] urlUtf8,
+            byte[] passwordUtf8,
+            uint cacheMb,
+            out NyzroArchiveSafeHandle outHandle
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_mount_archive_async_nvme(
+            byte[] archiveNyzUtf8,
+            byte[] passwordUtf8,
+            uint useGpu,
+            uint cacheMb,
+            out NyzroArchiveSafeHandle outHandle
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_start_load_order_recording(
+            NyzroArchiveSafeHandle handle
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_stop_load_order_recording(
+            NyzroArchiveSafeHandle handle
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_export_load_order_file(
+            NyzroArchiveSafeHandle handle,
+            byte[] dstPathUtf8,
+            out UIntPtr outCount
+        );
+
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        internal delegate void NativeAsyncReadCallback(int status, UIntPtr bytesRead, IntPtr userData);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_read_range_async(
+            NyzroArchiveSafeHandle handle,
+            byte[] relPathUtf8,
+            ulong offset,
+            UIntPtr length,
+            NativeAsyncReadCallback onComplete,
+            IntPtr userData,
+            out IntPtr outAsyncHandle
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_read_entry_async(
+            NyzroArchiveSafeHandle handle,
+            byte[] relPathUtf8,
+            NativeAsyncReadCallback onComplete,
+            IntPtr userData,
+            out IntPtr outAsyncHandle
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_async_poll(IntPtr asyncHandle);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_async_wait(
+            IntPtr asyncHandle,
+            out IntPtr outPtr,
+            out UIntPtr outLen
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_vfs_async_cancel(IntPtr asyncHandle);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void nyzro_vfs_async_free(IntPtr asyncHandle);
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void nyzro_unmount_archive(IntPtr handle);
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -545,6 +618,14 @@ namespace Nyeo.Nyzro
             int priority,
             uint useGpu,
             uint cacheMb
+        );
+
+        [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern int nyzro_stack_add_directory(
+            NyzroMountStackSafeHandle stack,
+            byte[] mountKeyUtf8,
+            byte[] dirPathUtf8,
+            int priority
         );
 
         [DllImport(DllName, CallingConvention = CallingConvention.Cdecl)]
@@ -1113,16 +1194,24 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_pack_controlled(
-                    Utf8Native.ToNullTerminatedUtf8(inputsJsonArray),
-                    Utf8Native.ToNullTerminatedUtf8(outputNzo),
-                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_pack_controlled(
+                        Utf8Native.ToNullTerminatedUtf8(inputsJsonArray),
+                        Utf8Native.ToNullTerminatedUtf8(outputNzo),
+                        string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1148,16 +1237,24 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_unpack_controlled(
-                    Utf8Native.ToNullTerminatedUtf8(archiveNzo),
-                    Utf8Native.ToNullTerminatedUtf8(outputDir),
-                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_unpack_controlled(
+                        Utf8Native.ToNullTerminatedUtf8(archiveNzo),
+                        Utf8Native.ToNullTerminatedUtf8(outputDir),
+                        string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1184,17 +1281,25 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_verify_controlled(
-                    Utf8Native.ToNullTerminatedUtf8(archiveNzo),
-                    repair ? 1u : 0u,
-                    string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
-                    useGpu ? 1u : 0u,
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_verify_controlled(
+                        Utf8Native.ToNullTerminatedUtf8(archiveNzo),
+                        repair ? 1u : 0u,
+                        string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
+                        useGpu ? 1u : 0u,
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1242,16 +1347,24 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_convert_controlled(
-                    Utf8Native.ToNullTerminatedUtf8(sourceArchive),
-                    Utf8Native.ToNullTerminatedUtf8(outputNzo),
-                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_convert_controlled(
+                        Utf8Native.ToNullTerminatedUtf8(sourceArchive),
+                        Utf8Native.ToNullTerminatedUtf8(outputNzo),
+                        string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1290,17 +1403,25 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_create_delta_patch_controlled(
-                    Utf8Native.ToNullTerminatedUtf8(oldNzo),
-                    Utf8Native.ToNullTerminatedUtf8(newNzo),
-                    Utf8Native.ToNullTerminatedUtf8(patchOutNyzd),
-                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_create_delta_patch_controlled(
+                        Utf8Native.ToNullTerminatedUtf8(oldNzo),
+                        Utf8Native.ToNullTerminatedUtf8(newNzo),
+                        Utf8Native.ToNullTerminatedUtf8(patchOutNyzd),
+                        string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1327,17 +1448,25 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_apply_delta_patch_controlled(
-                    Utf8Native.ToNullTerminatedUtf8(oldNzo),
-                    Utf8Native.ToNullTerminatedUtf8(patchNyzd),
-                    Utf8Native.ToNullTerminatedUtf8(outputNewNzo),
-                    string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_apply_delta_patch_controlled(
+                        Utf8Native.ToNullTerminatedUtf8(oldNzo),
+                        Utf8Native.ToNullTerminatedUtf8(patchNyzd),
+                        Utf8Native.ToNullTerminatedUtf8(outputNewNzo),
+                        string.IsNullOrEmpty(optionsJson) ? null : Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1424,14 +1553,22 @@ namespace Nyeo.Nyzro
             {
                 IntPtr outPtr;
                 UIntPtr outLen;
-                int rc = NativeMethods.nyzro_updater_apply(
-                    Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                    progress.Callback,
-                    progress.UserData,
-                    out outPtr,
-                    out outLen
-                );
+                int rc;
+                try
+                {
+                    rc = NativeMethods.nyzro_updater_apply(
+                        Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                        control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                        progress.Callback,
+                        progress.UserData,
+                        out outPtr,
+                        out outLen
+                    );
+                }
+                finally
+                {
+                    if (control != null) GC.KeepAlive(control);
+                }
                 if (rc != 0)
                 {
                     if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1449,12 +1586,20 @@ namespace Nyeo.Nyzro
             }
             IntPtr outPtr;
             UIntPtr outLen;
-            int rc = NativeMethods.nyzro_updater_apply_local_patch(
-                Utf8Native.ToNullTerminatedUtf8(optionsJson),
-                control == null ? IntPtr.Zero : control.DangerousHandlePtr,
-                out outPtr,
-                out outLen
-            );
+            int rc;
+            try
+            {
+                rc = NativeMethods.nyzro_updater_apply_local_patch(
+                    Utf8Native.ToNullTerminatedUtf8(optionsJson),
+                    control == null ? IntPtr.Zero : control.DangerousHandlePtr,
+                    out outPtr,
+                    out outLen
+                );
+            }
+            finally
+            {
+                if (control != null) GC.KeepAlive(control);
+            }
             if (rc != 0)
             {
                 if (outPtr != IntPtr.Zero) NativeMethods.nyzro_free_buffer(outPtr, outLen);
@@ -1672,6 +1817,127 @@ namespace Nyeo.Nyzro
                 throw Utf8Native.BuildException(rc, "nyzro_mount_archive failed");
             }
             return new NyzroArchiveMount(handle);
+        }
+
+        public static NyzroArchiveMount MountUrl(
+            string url,
+            string password = null,
+            uint cacheMb = 64
+        )
+        {
+            if (string.IsNullOrEmpty(url))
+            {
+                throw new ArgumentException("url must not be null or empty", "url");
+            }
+            NyzroArchiveSafeHandle handle;
+            int rc = NativeMethods.nyzro_mount_archive_url(
+                Utf8Native.ToNullTerminatedUtf8(url),
+                string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
+                cacheMb,
+                out handle
+            );
+            if (rc != 0 || handle == null || handle.IsInvalid)
+            {
+                if (handle != null) handle.Dispose();
+                throw Utf8Native.BuildException(rc, "nyzro_mount_archive_url failed");
+            }
+            return new NyzroArchiveMount(handle);
+        }
+
+        public static NyzroArchiveMount MountAsyncNvme(
+            string archiveNzo,
+            string password = null,
+            bool useGpu = false,
+            uint cacheMb = 64
+        )
+        {
+            if (string.IsNullOrEmpty(archiveNzo))
+            {
+                throw new ArgumentException("archiveNzo must not be null or empty", "archiveNzo");
+            }
+            NyzroArchiveSafeHandle handle;
+            int rc = NativeMethods.nyzro_mount_archive_async_nvme(
+                Utf8Native.ToNullTerminatedUtf8(archiveNzo),
+                string.IsNullOrEmpty(password) ? null : Utf8Native.ToNullTerminatedUtf8(password),
+                useGpu ? 1u : 0u,
+                cacheMb,
+                out handle
+            );
+            if (rc != 0 || handle == null || handle.IsInvalid)
+            {
+                if (handle != null) handle.Dispose();
+                throw Utf8Native.BuildException(rc, "nyzro_mount_archive_async_nvme failed");
+            }
+            return new NyzroArchiveMount(handle);
+        }
+
+        public void StartLoadOrderRecording()
+        {
+            EnsureOpen();
+            int rc = NativeMethods.nyzro_vfs_start_load_order_recording(_handle);
+            if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_vfs_start_load_order_recording failed");
+        }
+
+        public void StopLoadOrderRecording()
+        {
+            EnsureOpen();
+            int rc = NativeMethods.nyzro_vfs_stop_load_order_recording(_handle);
+            if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_vfs_stop_load_order_recording failed");
+        }
+
+        public ulong ExportLoadOrderFile(string dstPath)
+        {
+            EnsureOpen();
+            if (string.IsNullOrEmpty(dstPath))
+            {
+                throw new ArgumentException("dstPath must not be null or empty", "dstPath");
+            }
+            UIntPtr count;
+            int rc = NativeMethods.nyzro_vfs_export_load_order_file(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(dstPath),
+                out count
+            );
+            if (rc != 0) throw Utf8Native.BuildException(rc, "nyzro_vfs_export_load_order_file failed");
+            return count.ToUInt64();
+        }
+
+        public NyzroAsyncReadHandle ReadRangeAsync(string relPath, ulong offset, ulong length)
+        {
+            EnsureOpen();
+            IntPtr asyncHandle;
+            int rc = NativeMethods.nyzro_vfs_read_range_async(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(relPath),
+                offset,
+                new UIntPtr(length),
+                null,
+                IntPtr.Zero,
+                out asyncHandle
+            );
+            if (rc != 0 || asyncHandle == IntPtr.Zero)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_read_range_async failed");
+            }
+            return new NyzroAsyncReadHandle(asyncHandle);
+        }
+
+        public NyzroAsyncReadHandle ReadEntryAsync(string relPath)
+        {
+            EnsureOpen();
+            IntPtr asyncHandle;
+            int rc = NativeMethods.nyzro_vfs_read_entry_async(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(relPath),
+                null,
+                IntPtr.Zero,
+                out asyncHandle
+            );
+            if (rc != 0 || asyncHandle == IntPtr.Zero)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_read_entry_async failed");
+            }
+            return new NyzroAsyncReadHandle(asyncHandle);
         }
 
         public ulong EntryCount
@@ -2230,6 +2496,27 @@ namespace Nyeo.Nyzro
             }
         }
 
+        public void AddDirectory(
+            string mountKey,
+            string directoryPath,
+            int priority = 100
+        )
+        {
+            EnsureOpen();
+            if (string.IsNullOrEmpty(mountKey)) throw new ArgumentException("mountKey must not be empty", "mountKey");
+            if (string.IsNullOrEmpty(directoryPath)) throw new ArgumentException("directoryPath must not be empty", "directoryPath");
+            int rc = NativeMethods.nyzro_stack_add_directory(
+                _handle,
+                Utf8Native.ToNullTerminatedUtf8(mountKey),
+                Utf8Native.ToNullTerminatedUtf8(directoryPath),
+                priority
+            );
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_stack_add_directory failed");
+            }
+        }
+
         public bool RemoveMount(string mountKey)
         {
             EnsureOpen();
@@ -2380,6 +2667,71 @@ namespace Nyeo.Nyzro
                 if (_handle != null && !_handle.IsInvalid)
                 {
                     _handle.Dispose();
+                }
+            }
+        }
+    }
+
+    public sealed class NyzroAsyncReadHandle : IDisposable
+    {
+        private IntPtr _handle;
+        private bool _disposed;
+
+        internal NyzroAsyncReadHandle(IntPtr handle)
+        {
+            _handle = handle;
+        }
+
+        public int Poll()
+        {
+            if (_disposed || _handle == IntPtr.Zero) return -2;
+            return NativeMethods.nyzro_vfs_async_poll(_handle);
+        }
+
+        public void Cancel()
+        {
+            if (!_disposed && _handle != IntPtr.Zero)
+            {
+                NativeMethods.nyzro_vfs_async_cancel(_handle);
+            }
+        }
+
+        public byte[] Wait()
+        {
+            if (_disposed || _handle == IntPtr.Zero)
+            {
+                throw new ObjectDisposedException("NyzroAsyncReadHandle");
+            }
+            IntPtr outPtr;
+            UIntPtr outLen;
+            int rc = NativeMethods.nyzro_vfs_async_wait(_handle, out outPtr, out outLen);
+            if (rc != 0)
+            {
+                throw Utf8Native.BuildException(rc, "nyzro_vfs_async_wait failed");
+            }
+            if (outPtr == IntPtr.Zero) return new byte[0];
+            try
+            {
+                int len = checked((int)outLen.ToUInt64());
+                byte[] res = new byte[len];
+                if (len > 0) Marshal.Copy(outPtr, res, 0, len);
+                return res;
+            }
+            finally
+            {
+                NativeMethods.nyzro_free_buffer(outPtr, outLen);
+            }
+        }
+
+        public void Dispose()
+        {
+            if (!_disposed)
+            {
+                _disposed = true;
+                if (_handle != IntPtr.Zero)
+                {
+                    NativeMethods.nyzro_vfs_async_free(_handle);
+                    _handle = IntPtr.Zero;
                 }
             }
         }

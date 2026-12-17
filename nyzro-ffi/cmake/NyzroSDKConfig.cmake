@@ -1,4 +1,4 @@
-# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.2.5)
+# Nyzro Developer & Game Engine SDK — CMake Package Configuration (v0.3.0)
 # Copyright (c) 2026 Nyeo. All Rights Reserved.
 # Usage:
 #   list(APPEND CMAKE_PREFIX_PATH "${CMAKE_CURRENT_SOURCE_DIR}/third_party/nyzro-sdk/cmake")
@@ -12,15 +12,27 @@ endif()
 get_filename_component(_NYZRO_CMAKE_DIR "${CMAKE_CURRENT_LIST_FILE}" DIRECTORY)
 get_filename_component(NyzroSDK_ROOT_DIR "${_NYZRO_CMAKE_DIR}/.." ABSOLUTE)
 
-set(NyzroSDK_VERSION "0.2.5")
+set(NyzroSDK_VERSION "0.3.0")
 set(NyzroSDK_INCLUDE_DIRS
     "${NyzroSDK_ROOT_DIR}/include"
     "${NyzroSDK_ROOT_DIR}/cpp"
 )
+if(EXISTS "${NyzroSDK_ROOT_DIR}/nyzro_sdk.h")
+    list(APPEND NyzroSDK_INCLUDE_DIRS "${NyzroSDK_ROOT_DIR}")
+endif()
 
 if(WIN32)
     set(_NYZRO_DLL "${NyzroSDK_ROOT_DIR}/bin/win-x64/nyzro_sdk.dll")
     set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/lib/win-x64/nyzro_sdk.lib")
+    if(NOT EXISTS "${_NYZRO_DLL}" AND EXISTS "${NyzroSDK_ROOT_DIR}/nyzro_sdk.dll")
+        set(_NYZRO_DLL "${NyzroSDK_ROOT_DIR}/nyzro_sdk.dll")
+    endif()
+    if(NOT EXISTS "${_NYZRO_LIB}" AND EXISTS "${NyzroSDK_ROOT_DIR}/nyzro_sdk.lib")
+        set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/nyzro_sdk.lib")
+    endif()
+    if(NOT EXISTS "${_NYZRO_LIB}" AND EXISTS "${NyzroSDK_ROOT_DIR}/nyzro_sdk.dll.lib")
+        set(_NYZRO_LIB "${NyzroSDK_ROOT_DIR}/nyzro_sdk.dll.lib")
+    endif()
     if(NOT EXISTS "${_NYZRO_DLL}")
         set(_NYZRO_DLL "${NyzroSDK_ROOT_DIR}/../target/release/nyzro_sdk.dll")
     endif()
@@ -63,6 +75,9 @@ elseif(APPLE)
     if(NOT EXISTS "${_NYZRO_DYLIB}")
         set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/target/release/libnyzro_sdk.dylib")
     endif()
+    if(NOT EXISTS "${_NYZRO_DYLIB}")
+        set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/../target/release/libnyzro_sdk.dylib")
+    endif()
     add_library(Nyzro::SDK SHARED IMPORTED)
     set_target_properties(Nyzro::SDK PROPERTIES
         IMPORTED_LOCATION "${_NYZRO_DYLIB}"
@@ -80,6 +95,9 @@ else()
     endif()
     if(NOT EXISTS "${_NYZRO_SO}")
         set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/target/release/libnyzro_sdk.so")
+    endif()
+    if(NOT EXISTS "${_NYZRO_SO}")
+        set(_NYZRO_SO "${NyzroSDK_ROOT_DIR}/../target/release/libnyzro_sdk.so")
     endif()
     add_library(Nyzro::SDK SHARED IMPORTED)
     set_target_properties(Nyzro::SDK PROPERTIES

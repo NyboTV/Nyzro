@@ -137,9 +137,25 @@ async function main() {
       execFileSync('tar', ['-xzf', archivePath, '-C', extractDir], { stdio: 'ignore' });
     }
 
-    const extractedLib = path.join(extractDir, spec.archiveSubpath);
+    let extractedLib = path.join(extractDir, spec.archiveSubpath);
     if (!fs.existsSync(extractedLib)) {
-      throw new Error(`Expected library ${spec.archiveSubpath} missing in ${spec.archive}`);
+      const flatCandidate = path.join(extractDir, spec.libName);
+      if (fs.existsSync(flatCandidate)) {
+        extractedLib = flatCandidate;
+      } else {
+        for (const ent of fs.readdirSync(extractDir, { withFileTypes: true })) {
+          if (ent.isDirectory()) {
+            const cand = path.join(extractDir, ent.name, spec.libName);
+            if (fs.existsSync(cand)) {
+              extractedLib = cand;
+              break;
+            }
+          }
+        }
+      }
+    }
+    if (!fs.existsSync(extractedLib)) {
+      throw new Error(`Expected library ${spec.archiveSubpath} (or flat ${spec.libName}) missing in ${spec.archive}`);
     }
     fs.mkdirSync(targetDir, { recursive: true });
     fs.copyFileSync(extractedLib, targetLib);

@@ -29,6 +29,7 @@ protected:
     static void _bind_methods() {
         ClassDB::bind_method(D_METHOD("sdk_version"), &NyzroVfsClient::sdk_version);
         ClassDB::bind_method(D_METHOD("set_license_key", "key"), &NyzroVfsClient::set_license_key);
+        ClassDB::bind_method(D_METHOD("set_app_id", "app_id"), &NyzroVfsClient::set_app_id);
         ClassDB::bind_method(
             D_METHOD("mount_archive", "mount_key", "archive_path", "password", "cache_mb", "use_gpu"),
             &NyzroVfsClient::mount_archive,
@@ -59,6 +60,31 @@ protected:
             &NyzroVfsClient::apply_delta_patch,
             DEFVAL(String())
         );
+        ClassDB::bind_static_method(
+            "NyzroVfsClient",
+            D_METHOD("updater_keygen_json"),
+            &NyzroVfsClient::updater_keygen_json
+        );
+        ClassDB::bind_static_method(
+            "NyzroVfsClient",
+            D_METHOD("updater_build_manifest_json", "request_json"),
+            &NyzroVfsClient::updater_build_manifest_json
+        );
+        ClassDB::bind_static_method(
+            "NyzroVfsClient",
+            D_METHOD("updater_check_json", "options_json"),
+            &NyzroVfsClient::updater_check_json
+        );
+        ClassDB::bind_static_method(
+            "NyzroVfsClient",
+            D_METHOD("updater_apply_json", "options_json"),
+            &NyzroVfsClient::updater_apply_json
+        );
+        ClassDB::bind_static_method(
+            "NyzroVfsClient",
+            D_METHOD("updater_apply_local_patch_json", "options_json"),
+            &NyzroVfsClient::updater_apply_local_patch_json
+        );
     }
 
 public:
@@ -67,10 +93,24 @@ public:
     }
 
     void set_license_key(const String& key) {
-        if (key.is_empty()) {
-            nyzro::NyzroLicense::set_license_key(nullptr);
-        } else {
-            nyzro::NyzroLicense::set_license_key(key.utf8().get_data());
+        try {
+            if (key.is_empty()) {
+                nyzro::NyzroLicense::clear_license_key();
+            } else {
+                nyzro::NyzroLicense::set_license_key(key.utf8().get_data());
+            }
+        } catch (const std::exception&) {
+        }
+    }
+
+    void set_app_id(const String& app_id) {
+        try {
+            if (app_id.is_empty()) {
+                nyzro::NyzroLicense::clear_app_id();
+            } else {
+                nyzro::NyzroLicense::set_app_id(app_id.utf8().get_data());
+            }
+        } catch (const std::exception&) {
         }
     }
 
@@ -81,42 +121,57 @@ public:
         int64_t cache_mb = 128,
         bool use_gpu = false
     ) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        const std::string key = mount_key.utf8().get_data();
-        const std::string path = archive_path.utf8().get_data();
-        const std::string pw = password.utf8().get_data();
-        auto mount = nyzro::NyzroArchiveMount::mount(
-            path,
-            pw,
-            use_gpu,
-            static_cast<uint32_t>(cache_mb > 0 ? cache_mb : 128)
-        );
-        mount.set_gameplay_safe_budget();
-        mounts_[key] = std::move(mount);
-        return true;
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            const std::string key = mount_key.utf8().get_data();
+            const std::string path = archive_path.utf8().get_data();
+            const std::string pw = password.utf8().get_data();
+            auto mount = nyzro::NyzroArchiveMount::mount(
+                path,
+                pw,
+                use_gpu,
+                static_cast<uint32_t>(cache_mb > 0 ? cache_mb : 128)
+            );
+            mount.set_gameplay_safe_budget();
+            mounts_[key] = std::move(mount);
+            return true;
+        } catch (const std::exception&) {
+            return false;
+        }
     }
 
     void unmount_archive(const String& mount_key) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        mounts_.erase(mount_key.utf8().get_data());
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            mounts_.erase(mount_key.utf8().get_data());
+        } catch (const std::exception&) {
+        }
     }
 
     bool contains_entry(const String& mount_key, const String& rel_path) const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = mounts_.find(mount_key.utf8().get_data());
-        if (it == mounts_.end()) return false;
-        return it->second.contains(rel_path.utf8().get_data());
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            auto it = mounts_.find(mount_key.utf8().get_data());
+            if (it == mounts_.end()) return false;
+            return it->second.contains(rel_path.utf8().get_data());
+        } catch (const std::exception&) {
+            return false;
+        }
     }
 
     PackedByteArray read_entry(const String& mount_key, const String& rel_path) const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = mounts_.find(mount_key.utf8().get_data());
         PackedByteArray out;
-        if (it == mounts_.end()) return out;
-        const auto bytes = it->second.read(rel_path.utf8().get_data());
-        out.resize(static_cast<int64_t>(bytes.size()));
-        if (!bytes.empty()) {
-            std::memcpy(out.ptrw(), bytes.data(), bytes.size());
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            auto it = mounts_.find(mount_key.utf8().get_data());
+            if (it == mounts_.end()) return out;
+            const auto bytes = it->second.read(rel_path.utf8().get_data());
+            out.resize(static_cast<int64_t>(bytes.size()));
+            if (!bytes.empty()) {
+                std::memcpy(out.ptrw(), bytes.data(), bytes.size());
+            }
+        } catch (const std::exception&) {
+            return PackedByteArray();
         }
         return out;
     }
@@ -127,28 +182,36 @@ public:
         uint64_t offset,
         int64_t length
     ) const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = mounts_.find(mount_key.utf8().get_data());
         PackedByteArray out;
-        if (it == mounts_.end() || length <= 0) return out;
-        const auto bytes = it->second.read_range(
-            rel_path.utf8().get_data(),
-            offset,
-            static_cast<size_t>(length)
-        );
-        out.resize(static_cast<int64_t>(bytes.size()));
-        if (!bytes.empty()) {
-            std::memcpy(out.ptrw(), bytes.data(), bytes.size());
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            auto it = mounts_.find(mount_key.utf8().get_data());
+            if (it == mounts_.end() || length <= 0) return out;
+            const auto bytes = it->second.read_range(
+                rel_path.utf8().get_data(),
+                offset,
+                static_cast<size_t>(length)
+            );
+            out.resize(static_cast<int64_t>(bytes.size()));
+            if (!bytes.empty()) {
+                std::memcpy(out.ptrw(), bytes.data(), bytes.size());
+            }
+        } catch (const std::exception&) {
+            return PackedByteArray();
         }
         return out;
     }
 
     String list_dir_json(const String& mount_key, const String& dir_prefix = String()) const {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = mounts_.find(mount_key.utf8().get_data());
-        if (it == mounts_.end()) return String("[]");
-        const std::string json = it->second.list_dir(dir_prefix.utf8().get_data());
-        return String::utf8(json.c_str());
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            auto it = mounts_.find(mount_key.utf8().get_data());
+            if (it == mounts_.end()) return String("[]");
+            const std::string json = it->second.list_dir(dir_prefix.utf8().get_data());
+            return String::utf8(json.c_str());
+        } catch (const std::exception&) {
+            return String("[]");
+        }
     }
 
     void set_budget(
@@ -157,15 +220,18 @@ public:
         int64_t max_throughput_mb_s,
         bool allow_gpu = false
     ) {
-        std::lock_guard<std::mutex> lock(mutex_);
-        auto it = mounts_.find(mount_key.utf8().get_data());
-        if (it == mounts_.end()) return;
-        it->second.set_budget(
-            static_cast<uint32_t>(max_concurrent_decodes > 0 ? max_concurrent_decodes : 0),
-            static_cast<uint32_t>(max_throughput_mb_s > 0 ? max_throughput_mb_s : 0),
-            allow_gpu,
-            false
-        );
+        try {
+            std::lock_guard<std::mutex> lock(mutex_);
+            auto it = mounts_.find(mount_key.utf8().get_data());
+            if (it == mounts_.end()) return;
+            it->second.set_budget(
+                static_cast<uint32_t>(max_concurrent_decodes > 0 ? max_concurrent_decodes : 0),
+                static_cast<uint32_t>(max_throughput_mb_s > 0 ? max_throughput_mb_s : 0),
+                allow_gpu,
+                false
+            );
+        } catch (const std::exception&) {
+        }
     }
 
     static String apply_delta_patch(
@@ -174,36 +240,74 @@ public:
         const String& output_new_nzo,
         const String& options_json = String()
     ) {
-        const std::string report = nyzro::NyzroArchiver::apply_delta_patch(
-            old_nzo.utf8().get_data(),
-            patch_nyzd.utf8().get_data(),
-            output_new_nzo.utf8().get_data(),
-            options_json.utf8().get_data()
-        );
-        return String::utf8(report.c_str());
+        try {
+            const std::string report = nyzro::NyzroArchiver::apply_delta_patch(
+                old_nzo.utf8().get_data(),
+                patch_nyzd.utf8().get_data(),
+                output_new_nzo.utf8().get_data(),
+                options_json.utf8().get_data()
+            );
+            return String::utf8(report.c_str());
+        } catch (const std::exception& e) {
+            return error_json_string(e.what());
+        }
     }
 
     static String updater_keygen_json() {
-        return String::utf8(nyzro::NyzroAutoUpdater::keygen_json().c_str());
+        try {
+            return String::utf8(nyzro::NyzroAutoUpdater::keygen_json().c_str());
+        } catch (const std::exception& e) {
+            return error_json_string(e.what());
+        }
     }
 
     static String updater_build_manifest_json(const String& request_json) {
-        return String::utf8(nyzro::NyzroAutoUpdater::build_manifest_json(request_json.utf8().get_data()).c_str());
+        try {
+            return String::utf8(nyzro::NyzroAutoUpdater::build_manifest_json(request_json.utf8().get_data()).c_str());
+        } catch (const std::exception& e) {
+            return error_json_string(e.what());
+        }
     }
 
     static String updater_check_json(const String& options_json) {
-        return String::utf8(nyzro::NyzroAutoUpdater::check_json(options_json.utf8().get_data()).c_str());
+        try {
+            return String::utf8(nyzro::NyzroAutoUpdater::check_json(options_json.utf8().get_data()).c_str());
+        } catch (const std::exception& e) {
+            return error_json_string(e.what());
+        }
     }
 
     static String updater_apply_json(const String& options_json) {
-        return String::utf8(nyzro::NyzroAutoUpdater::apply(options_json.utf8().get_data()).c_str());
+        try {
+            return String::utf8(nyzro::NyzroAutoUpdater::apply(options_json.utf8().get_data()).c_str());
+        } catch (const std::exception& e) {
+            return error_json_string(e.what());
+        }
     }
 
     static String updater_apply_local_patch_json(const String& options_json) {
-        return String::utf8(nyzro::NyzroAutoUpdater::apply_local_patch(options_json.utf8().get_data()).c_str());
+        try {
+            return String::utf8(nyzro::NyzroAutoUpdater::apply_local_patch(options_json.utf8().get_data()).c_str());
+        } catch (const std::exception& e) {
+            return error_json_string(e.what());
+        }
     }
 
 private:
+    static String error_json_string(const char* msg) {
+        std::string out = "{\"error\":\"";
+        if (msg) {
+            for (const char* p = msg; *p; ++p) {
+                if (*p == '\\') out += "\\\\";
+                else if (*p == '"') out += "\\\"";
+                else if (*p == '\n') out += "\\n";
+                else if (*p == '\r') out += "\\r";
+                else out += *p;
+            }
+        }
+        out += "\"}";
+        return String::utf8(out.c_str());
+    }
     mutable std::mutex mutex_;
     std::unordered_map<std::string, nyzro::NyzroArchiveMount> mounts_;
 };

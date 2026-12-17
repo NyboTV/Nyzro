@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <functional>
 #include <limits>
+#include <mutex>
 #include <stdexcept>
 #include <string>
 #include <utility>
@@ -164,7 +165,9 @@ public:
     }
 
     static void set_log_callback(LogCallback cb) {
+        static std::mutex s_cb_mutex;
         static LogCallback s_cb;
+        std::lock_guard<std::mutex> lock(s_cb_mutex);
         s_cb = std::move(cb);
         const int32_t rc = s_cb
             ? ::nyzro_set_log_callback(&detail::log_trampoline, &s_cb)
@@ -185,6 +188,17 @@ public:
         }
     }
 
+    static void set_license_key(const char* key) {
+        if (!key || !*key) {
+            clear_license_key();
+            return;
+        }
+        const int32_t rc = ::nyzro_sdk_set_license_key(key);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_sdk_set_license_key failed");
+        }
+    }
+
     static void clear_license_key() {
         const int32_t rc = ::nyzro_sdk_set_license_key(nullptr);
         if (rc != NYZRO_OK) {
@@ -194,6 +208,17 @@ public:
 
     static void set_app_id(const std::string& app_id) {
         const int32_t rc = ::nyzro_sdk_set_app_id(app_id.empty() ? nullptr : app_id.c_str());
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_sdk_set_app_id failed");
+        }
+    }
+
+    static void set_app_id(const char* app_id) {
+        if (!app_id || !*app_id) {
+            clear_app_id();
+            return;
+        }
+        const int32_t rc = ::nyzro_sdk_set_app_id(app_id);
         if (rc != NYZRO_OK) {
             detail::throw_nyzro_error(rc, "nyzro_sdk_set_app_id failed");
         }
@@ -679,6 +704,163 @@ public:
         return NyzroArchiveMount(h);
     }
 
+    static NyzroArchiveMount mount_url(
+        const std::string& url,
+        const std::string& password = std::string(),
+        uint32_t cache_mb = 64
+    ) {
+        NyzroArchiveHandle* h = nullptr;
+        const char* pw = password.empty() ? nullptr : password.c_str();
+        const int32_t rc = ::nyzro_mount_archive_url(url.c_str(), pw, cache_mb, &h);
+        if (rc != NYZRO_OK || h == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_mount_archive_url failed");
+        }
+        return NyzroArchiveMount(h);
+    }
+
+    static NyzroArchiveMount mount_async_nvme(
+        const std::string& archive_nzo,
+        const std::string& password = std::string(),
+        bool use_gpu = false,
+        uint32_t cache_mb = 64
+    ) {
+        NyzroArchiveHandle* h = nullptr;
+        const char* pw = password.empty() ? nullptr : password.c_str();
+        const int32_t rc = ::nyzro_mount_archive_async_nvme(
+            archive_nzo.c_str(),
+            pw,
+            use_gpu ? 1u : 0u,
+            cache_mb,
+            &h
+        );
+        if (rc != NYZRO_OK || h == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_mount_archive_async_nvme failed");
+        }
+        return NyzroArchiveMount(h);
+    }
+
+    void start_load_order_recording() const {
+        ensure_open();
+        const int32_t rc = ::nyzro_vfs_start_load_order_recording(handle_);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_start_load_order_recording failed");
+        }
+    }
+
+    void stop_load_order_recording() const {
+        ensure_open();
+        const int32_t rc = ::nyzro_vfs_stop_load_order_recording(handle_);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_stop_load_order_recording failed");
+        }
+    }
+
+    size_t export_load_order_file(const std::string& dst_path) const {
+        ensure_open();
+        size_t count = 0;
+        const int32_t rc = ::nyzro_vfs_export_load_order_file(handle_, dst_path.c_str(), &count);
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_export_load_order_file failed");
+        }
+        return count;
+    }
+
+    class AsyncRead final {
+    public:
+        AsyncRead() noexcept = default;
+        ~AsyncRead() noexcept { reset(); }
+        AsyncRead(const AsyncRead&) = delete;
+        AsyncRead& operator=(const AsyncRead&) = delete;
+        AsyncRead(AsyncRead&& other) noexcept
+            : handle_(std::exchange(other.handle_, nullptr)) {}
+        AsyncRead& operator=(AsyncRead&& other) noexcept {
+            if (this != &other) {
+                reset();
+                handle_ = std::exchange(other.handle_, nullptr);
+            }
+            return *this;
+        }
+
+        void reset() noexcept {
+            if (handle_ != nullptr) {
+                ::nyzro_vfs_async_free(handle_);
+                handle_ = nullptr;
+            }
+        }
+
+        int32_t poll() const {
+            if (handle_ == nullptr) return -2;
+            return ::nyzro_vfs_async_poll(handle_);
+        }
+
+        void cancel() const {
+            if (handle_ != nullptr) {
+                ::nyzro_vfs_async_cancel(handle_);
+            }
+        }
+
+        std::vector<uint8_t> wait() const {
+            if (handle_ == nullptr) {
+                throw NyzroException(NYZRO_ERR_INVALID_ARG, std::string(), "AsyncRead handle is null");
+            }
+            detail::FfiBufferGuard guard;
+            const int32_t rc = ::nyzro_vfs_async_wait(handle_, guard.ptr_addr(), guard.len_addr());
+            if (rc != NYZRO_OK) {
+                detail::throw_nyzro_error(rc, "nyzro_vfs_async_wait failed");
+            }
+            return guard.to_vector();
+        }
+
+    private:
+        friend class NyzroArchiveMount;
+        explicit AsyncRead(NyzroVfsAsyncReadHandle* h) noexcept : handle_(h) {}
+        NyzroVfsAsyncReadHandle* handle_ = nullptr;
+    };
+
+    AsyncRead read_range_async(
+        const std::string& rel_path,
+        uint64_t offset,
+        size_t length,
+        NyzroVfsAsyncCallback on_complete = nullptr,
+        void* user_data = nullptr
+    ) const {
+        ensure_open();
+        NyzroVfsAsyncReadHandle* h = nullptr;
+        const int32_t rc = ::nyzro_vfs_read_range_async(
+            handle_,
+            rel_path.c_str(),
+            offset,
+            length,
+            on_complete,
+            user_data,
+            &h
+        );
+        if (rc != NYZRO_OK || h == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_read_range_async failed");
+        }
+        return AsyncRead(h);
+    }
+
+    AsyncRead read_entry_async(
+        const std::string& rel_path,
+        NyzroVfsAsyncCallback on_complete = nullptr,
+        void* user_data = nullptr
+    ) const {
+        ensure_open();
+        NyzroVfsAsyncReadHandle* h = nullptr;
+        const int32_t rc = ::nyzro_vfs_read_entry_async(
+            handle_,
+            rel_path.c_str(),
+            on_complete,
+            user_data,
+            &h
+        );
+        if (rc != NYZRO_OK || h == nullptr) {
+            detail::throw_nyzro_error(rc, "nyzro_vfs_read_entry_async failed");
+        }
+        return AsyncRead(h);
+    }
+
     void reset() noexcept {
         if (handle_ != nullptr) {
             ::nyzro_unmount_archive(handle_);
@@ -1114,6 +1296,23 @@ public:
         );
         if (rc != NYZRO_OK) {
             detail::throw_nyzro_error(rc, "nyzro_stack_add_mount failed");
+        }
+    }
+
+    void add_directory(
+        const std::string& mount_key,
+        const std::string& dir_path,
+        int32_t priority = 0
+    ) {
+        ensure_open();
+        const int32_t rc = ::nyzro_stack_add_directory(
+            handle_,
+            mount_key.c_str(),
+            dir_path.c_str(),
+            priority
+        );
+        if (rc != NYZRO_OK) {
+            detail::throw_nyzro_error(rc, "nyzro_stack_add_directory failed");
         }
     }
 

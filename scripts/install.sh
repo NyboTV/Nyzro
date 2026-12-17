@@ -117,16 +117,24 @@ echo "SHA-256 verified (${ACTUAL_HASH})."
 mkdir -p "${TMP_DIR}/extract" "${PREFIX}/bin" "${PREFIX}/lib" "${PREFIX}/share/nyzro"
 tar -xzf "${TMP_DIR}/${ARCHIVE}" -C "${TMP_DIR}/extract"
 
-PKG_DIR="${TMP_DIR}/extract/Nyzro-${VER_NO_V}"
-if [ ! -d "${PKG_DIR}" ]; then
-  PKG_DIR="$(find "${TMP_DIR}/extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+if [ -f "${TMP_DIR}/extract/nyzro" ]; then
+  PKG_DIR="${TMP_DIR}/extract"
+else
+  PKG_DIR="${TMP_DIR}/extract/Nyzro-${VER_NO_V}"
+  if [ ! -d "${PKG_DIR}" ]; then
+    PKG_DIR="$(find "${TMP_DIR}/extract" -mindepth 1 -maxdepth 1 -type d | head -n 1)"
+  fi
 fi
 
 install -m 755 "${PKG_DIR}/nyzro" "${PREFIX}/bin/nyzro"
 install -m 755 "${PKG_DIR}/NyzroStudio" "${PREFIX}/bin/NyzroStudio"
 install -m 755 "${PKG_DIR}/${LIB_NAME}" "${PREFIX}/lib/${LIB_NAME}"
-install -m 644 "${PKG_DIR}/LICENSE.md" "${PREFIX}/share/nyzro/LICENSE.md"
-install -m 644 "${PKG_DIR}/THIRD_PARTY_NOTICES.md" "${PREFIX}/share/nyzro/THIRD_PARTY_NOTICES.md"
+if [ -f "${PKG_DIR}/LICENSE.md" ]; then
+  install -m 644 "${PKG_DIR}/LICENSE.md" "${PREFIX}/share/nyzro/LICENSE.md"
+fi
+if [ -f "${PKG_DIR}/THIRD_PARTY_NOTICES.md" ]; then
+  install -m 644 "${PKG_DIR}/THIRD_PARTY_NOTICES.md" "${PREFIX}/share/nyzro/THIRD_PARTY_NOTICES.md"
+fi
 
 echo "Installed Nyzro (${TAG}) to ${PREFIX}/bin:"
 "${PREFIX}/bin/nyzro" --version || true
