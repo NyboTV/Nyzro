@@ -1,0 +1,173 @@
+name: Publish Nyzro Addon to Godot Asset Library & Store
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to update.json)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  resolve:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.meta.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: meta
+        run: |
+          VER="${{ inputs.version || github.event.release.tag_name }}"
+          if [ -z "$VER" ] && [ -f "update.json" ]; then
+            VER="$(python3 -c 'import json; print(json.load(open("update.json"))["version"])')"
+          fi
+          VER="${VER#v}"
+          VER="${VER#V}"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+  build-gdext-windows:
+    needs: resolve
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download & verify Windows SDK release zip
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.resolve.outputs.version }}"
+          $base = "https://github.com/${{ github.repository }}/releases/download/v$ver"
+          curl.exe -fSL "$base/SHA256SUMS.txt" -o SHA256SUMS.txt
+          curl.exe -fSL "$base/Nyzro-SDK-v$ver.zip" -o sdk.zip
+          $expected = (Select-String -Path SHA256SUMS.txt -Pattern "Nyzro-SDK-v$ver\.zip$").Line.Split()[0].ToLower()
+          $actual = (Get-FileHash -Algorithm SHA256 sdk.zip).Hash.ToLower()
+          if ($actual -ne $expected) { throw "SHA-256 mismatch for Nyzro-SDK-v$ver.zip" }
+          Expand-Archive -Path sdk.zip -DestinationPath sdk_out -Force
+      - name: Clone godot-cpp 4.2 & build nyzro_godot_vfs.dll
+        shell: pwsh
+        run: |
+          $ver = "${{ needs.resolve.outputs.version }}"
+          git clone --branch 4.2 --depth 1 https://github.com/godotengine/godot-cpp.git godot-cpp
+          cmake -S nyzro-ffi/godot -B build-gdext `
+            -DGODOT_CPP_DIR="$PWD/godot-cpp" `
+            -DNyzroSDK_DIR="$PWD/sdk_out/Nyzro-SDK-v$ver/cmake"
+          cmake --build build-gdext --config Release --parallel
+          New-Item -ItemType Directory -Force -Path dist-gdext-win | Out-Null
+          Copy-Item build-gdext/Release/nyzro_godot_vfs.dll dist-gdext-win/nyzro_godot_vfs.dll
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyzro-godot-gdext-win
+          path: dist-gdext-win/nyzro_godot_vfs.dll
+          retention-days: 7
+
+  build-gdext-linux:
+    needs: resolve
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download & verify Linux SDK tarball
+        run: |
+          VER="${{ needs.resolve.outputs.version }}"
+          BASE="https://github.com/${{ github.repository }}/releases/download/v${VER}"
+          curl -fSL "$BASE/SHA256SUMS.txt" -o SHA256SUMS.txt
+          curl -fSL "$BASE/Nyzro-${VER}-Linux-x64.tar.gz" -o linux.tar.gz
+          EXPECTED="$(grep "Nyzro-${VER}-Linux-x64.tar.gz$" SHA256SUMS.txt | awk '{print tolower($1)}')"
+          ACTUAL="$(sha256sum linux.tar.gz | awk '{print tolower($1)}')"
+          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "SHA-256 mismatch"; exit 1; fi
+          mkdir -p sdk-stage/bin/linux-x64
+          tar -xzf linux.tar.gz -C sdk-stage
+          find sdk-stage -name "libnyzro_sdk.so" -exec cp {} sdk-stage/bin/linux-x64/libnyzro_sdk.so \;
+          cp -r nyzro-ffi/include nyzro-ffi/cpp nyzro-ffi/cmake sdk-stage/
+      - name: Clone godot-cpp 4.2 & build libnyzro_godot_vfs.so
+        run: |
+          git clone --branch 4.2 --depth 1 https://github.com/godotengine/godot-cpp.git godot-cpp
+          cmake -S nyzro-ffi/godot -B build-gdext \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DGODOT_CPP_DIR="$PWD/godot-cpp" \
+            -DNyzroSDK_DIR="$PWD/sdk-stage/cmake"
+          cmake --build build-gdext --parallel
+          mkdir -p dist-gdext-linux
+          cp build-gdext/libnyzro_godot_vfs.so dist-gdext-linux/libnyzro_godot_vfs.so
+      - uses: actions/upload-artifact@v4
+        with:
+          name: nyzro-godot-gdext-linux
+          path: dist-gdext-linux/libnyzro_godot_vfs.so
+          retention-days: 7
+
+  publish-godot:
+    needs: [resolve, build-gdext-windows, build-gdext-linux]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/download-artifact@v4
+        with:
+          name: nyzro-godot-gdext-win
+          path: gdext-win
+      - uses: actions/download-artifact@v4
+        with:
+          name: nyzro-godot-gdext-linux
+          path: gdext-linux
+
+      - name: Package Godot 4 Addon ZIP
+        run: |
+          VER="${{ needs.resolve.outputs.version }}"
+          python3 scripts/package_godot_addon.py \
+            --version "$VER" \
+            --from-release \
+            --repo "${{ github.repository }}" \
+            --win-gdext gdext-win/nyzro_godot_vfs.dll \
+            --linux-gdext gdext-linux/libnyzro_godot_vfs.so \
+            --out "dist-godot/Nyzro-Godot4-Addon-v${VER}.zip"
+
+      - name: Upload Godot 4 Addon ZIP to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VER="${{ needs.resolve.outputs.version }}"
+          gh release upload "v${VER}" "dist-godot/Nyzro-Godot4-Addon-v${VER}.zip" --repo "${{ github.repository }}" --clobber
+
+      - name: Submit version update to Godot Asset Library REST API
+        env:
+          GODOT_USERNAME: ${{ secrets.GODOT_USERNAME }}
+          GODOT_PASSWORD: ${{ secrets.GODOT_PASSWORD }}
+          GODOT_ASSET_ID: ${{ vars.GODOT_ASSET_ID }}
+          VER: ${{ needs.resolve.outputs.version }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$GODOT_USERNAME" ] || [ -z "$GODOT_PASSWORD" ] || [ -z "$GODOT_ASSET_ID" ]; then
+            echo "::warning::GODOT_USERNAME / GODOT_PASSWORD / GODOT_ASSET_ID not configured yet. Addon ZIP is uploaded to GitHub Release; skipping AssetLib API call."
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          api = "https://godotengine.org/asset-library/api"
+          login_payload = json.dumps({
+              "username": os.environ["GODOT_USERNAME"],
+              "password": os.environ["GODOT_PASSWORD"],
+          }).encode("utf-8")
+          req = urllib.request.Request(f"{api}/login", data=login_payload, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              token = json.loads(resp.read().decode("utf-8"))["token"]
+
+          ver = os.environ["VER"]
+          repo = os.environ["REPO"]
+          asset_id = os.environ["GODOT_ASSET_ID"]
+          zip_url = f"https://github.com/{repo}/releases/download/v{ver}/Nyzro-Godot4-Addon-v{ver}.zip"
+          update_payload = json.dumps({
+              "token": token,
+              "version_string": ver,
+              "godot_version": "4.2",
+              "download_provider": "Custom",
+              "download_commit": zip_url,
+          }).encode("utf-8")
+          req2 = urllib.request.Request(f"{api}/asset/{asset_id}", data=update_payload, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req2, timeout=30) as resp2:
+              print("Godot AssetLib API response:", resp2.status, resp2.read().decode("utf-8"))
+          PY

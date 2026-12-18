@@ -19,8 +19,8 @@ function getPlatformSpec(ver) {
       platDir: 'win32-x64',
       bundlePlat: 'win-x64',
       libName: 'nyzro_sdk.dll',
-      archive: `Nyzro-${ver}-Windows-x64-Portable.zip`,
-      archiveSubpath: 'nyzro_sdk.dll',
+      archive: `Nyzro-SDK-v${ver}.zip`,
+      archiveSubpath: `Nyzro-SDK-v${ver}/bin/win-x64/nyzro_sdk.dll`,
     };
   }
   if (process.platform === 'linux' && process.arch === 'x64') {
@@ -145,9 +145,14 @@ async function main() {
       } else {
         for (const ent of fs.readdirSync(extractDir, { withFileTypes: true })) {
           if (ent.isDirectory()) {
-            const cand = path.join(extractDir, ent.name, spec.libName);
-            if (fs.existsSync(cand)) {
-              extractedLib = cand;
+            const directCand = path.join(extractDir, ent.name, spec.libName);
+            if (fs.existsSync(directCand)) {
+              extractedLib = directCand;
+              break;
+            }
+            const binCand = path.join(extractDir, ent.name, 'bin', spec.bundlePlat, spec.libName);
+            if (fs.existsSync(binCand)) {
+              extractedLib = binCand;
               break;
             }
           }

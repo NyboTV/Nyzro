@@ -115,10 +115,15 @@ def _resolve_library_path(dll_path: Optional[Union[str, os.PathLike[str]]]) -> s
             raise FileNotFoundError(f"Could not find Nyzro SDK library at {p}")
         return p
 
+    env_p = os.environ.get("NYZRO_SDK_LIB")
+    if env_p and os.path.exists(env_p):
+        return env_p
+
     here = Path(__file__).resolve().parent
     names = _default_lib_names()
     search_dirs = [
         here,
+        here / "nyzro_sdk_native",
         here.parent / "bin" / "win-x64",
         here.parent / "bin" / "linux-x64",
         here.parent / "bin" / "linux-arm64",

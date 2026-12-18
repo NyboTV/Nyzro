@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFrameworks>netstandard2.0;net8.0</TargetFrameworks>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>Nyeo.Nyzro.Sdk</AssemblyName>
+    <RootNamespace>Nyeo.Nyzro</RootNamespace>
+    <PackageId>Nyeo.Nyzro.Sdk</PackageId>
+    <Version>0.3.0</Version>
+    <Authors>Nyeo (Nico Eichhorn)</Authors>
+    <Company>NYEO Digital</Company>
+    <Copyright>Copyright (c) 2026 NYEO Digital. All Rights Reserved.</Copyright>
+    <Description>Zero-Disk Game VFS (.nzo), Binary Delta Patching (.nyzd), Async NVMe and HTTP-Range Streaming SDK for .NET, MonoGame, Stride, FNA, Godot 4 C# and Custom Game Launchers.</Description>
+    <PackageProjectUrl>https://nyeo.eu/nyzro</PackageProjectUrl>
+    <RepositoryUrl>https://github.com/NyboTV/Nyzro</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageTags>nyzro;compression;vfs;delta-patch;gamedev;monogame;stride;fna;godot;launcher</PackageTags>
+    <PackageLicenseFile>LICENSE_SDK_COMMERCIAL.md</PackageLicenseFile>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="NyzroSdk.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="README.md" Pack="true" PackagePath="" />
+    <None Include="..\..\LICENSE_SDK_COMMERCIAL.md" Pack="true" PackagePath="" />
+    <None Include="..\..\THIRD_PARTY_NOTICES.md" Pack="true" PackagePath="" />
+    <None Include="runtimes\**\*" Pack="true" PackagePath="runtimes" Condition="Exists('runtimes')" />
+  </ItemGroup>
+</Project>

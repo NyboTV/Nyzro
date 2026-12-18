@@ -55,4 +55,4 @@ var data: PackedByteArray = vfs.read_entry("dlc", "scenes/intro_data.bin")
 ## Commercial Licensing & 30-Day Evaluation
 
 * **30-Day Free Local Evaluation:** Zero key required during local development and testing.
-* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([Nyeo](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).
+* **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Instant offline Ed25519 `NYZLIC-2` keys at **[https://nyeo.eu/nyzro](https://nyeo.eu/nyzro)** or via **`info@nyeo.eu`**. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <defs>
+    <linearGradient id="nyzroGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#2563EB"/>
+    </linearGradient>
+  </defs>
+  <rect x="6" y="6" width="116" height="116" rx="24" fill="#0B1220" stroke="#1E293B" stroke-width="4"/>
+  <path d="M34 94V34h14l32 42V34h14v60H80L48 52v42H34z" fill="url(#nyzroGrad)"/>
+  <circle cx="96" cy="34" r="7" fill="#22D3EE"/>
+</svg>

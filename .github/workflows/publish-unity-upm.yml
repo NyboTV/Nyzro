@@ -1,0 +1,73 @@
+name: Publish Unity UPM Git-Feed (#upm)
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to update.json)"
+        required: false
+        type: string
+      force_update:
+        description: "Overwrite existing upm-vX.Y.Z tag if it already exists"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  publish-unity-upm:
+    name: Update Unity Package Manager #upm Branch & Tag
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          VER="${{ inputs.version || github.event.release.tag_name }}"
+          if [ -z "$VER" ] && [ -f "update.json" ]; then
+            VER="$(python3 -c 'import json; print(json.load(open("update.json"))["version"])')"
+          fi
+          VER="${VER#v}"
+          VER="${VER#V}"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Stage Unity UPM package tree with verified native plugins
+        run: |
+          python3 scripts/stage_unity_upm.py \
+            --version "${{ steps.meta.outputs.version }}" \
+            --from-release \
+            --repo "${{ github.repository }}" \
+            --out /tmp/nyzro-upm
+
+      - name: Push clean UPM root to branch upm and tag upm-vX.Y.Z
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.meta.outputs.version }}
+          FORCE_UPDATE: ${{ inputs.force_update }}
+        run: |
+          cd /tmp/nyzro-upm
+          git init -b upm
+          git config user.name "NYEO Release Bot"
+          git config user.email "info@nyeo.eu"
+          git add -A
+          git commit -m "chore(unity-upm): publish com.nyeo.nyzro.vfs v${VER}"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin upm --force
+          if [ "$FORCE_UPDATE" = "true" ]; then
+            git tag -f "upm-v${VER}"
+            git push origin "refs/tags/upm-v${VER}" --force
+          else
+            git tag "upm-v${VER}"
+            git push origin "refs/tags/upm-v${VER}" || echo "Tag upm-v${VER} already exists."
+          fi

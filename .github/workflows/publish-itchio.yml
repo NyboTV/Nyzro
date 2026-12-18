@@ -1,0 +1,95 @@
+name: Publish Multi-Engine Channels to itch.io
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to update.json)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  publish-itchio:
+    name: Stage & Push Multi-Engine Bundles to xnybo/nyzro via butler
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          VER="${{ inputs.version || github.event.release.tag_name }}"
+          if [ -z "$VER" ] && [ -f "update.json" ]; then
+            VER="$(python3 -c 'import json; print(json.load(open("update.json"))["version"])')"
+          fi
+          VER="${VER#v}"
+          VER="${VER#V}"
+          if [ -z "$VER" ]; then
+            echo "Could not resolve version" >&2
+            exit 1
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Stage & SHA-256 verify itch.io multi-engine channels
+        run: |
+          python3 scripts/stage_itchio_channels.py \
+            --version "${{ steps.meta.outputs.version }}" \
+            --from-release \
+            --repo "${{ github.repository }}" \
+            --out dist-itch
+
+      - name: Check ITCHIO_API_KEY availability
+        id: auth
+        env:
+          ITCHIO_API_KEY: ${{ secrets.ITCHIO_API_KEY }}
+        run: |
+          if [ -z "$ITCHIO_API_KEY" ]; then
+            echo "::warning::ITCHIO_API_KEY secret is not configured yet. Skipping butler push."
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install itch.io butler CLI
+        if: steps.auth.outputs.configured == 'true'
+        run: |
+          curl -fSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip -q butler.zip -d "$RUNNER_TEMP/butler"
+          chmod +x "$RUNNER_TEMP/butler/butler"
+          "$RUNNER_TEMP/butler/butler" -V
+          echo "$RUNNER_TEMP/butler" >> "$GITHUB_PATH"
+
+      - name: Push all channels to xnybo/nyzro
+        if: steps.auth.outputs.configured == 'true'
+        env:
+          BUTLER_API_KEY: ${{ secrets.ITCHIO_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          import json, subprocess, sys
+          from pathlib import Path
+
+          base = Path("dist-itch")
+          data = json.loads((base / "channels_manifest.json").read_text(encoding="utf-8"))
+          ver = data["version"]
+          project = data["project"]
+          for channel, rel in data["channels"].items():
+              artifact = base / rel
+              print(f"Pushing {artifact} -> {project}:{channel} (v{ver}) ...")
+              res = subprocess.run(
+                  ["butler", "push", str(artifact), f"{project}:{channel}", "--userversion", ver],
+                  check=False,
+              )
+              if res.returncode != 0:
+                  sys.exit(res.returncode)
+          PY

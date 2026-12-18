@@ -1,0 +1,102 @@
+name: Publish Nyeo.Nyzro.Sdk to NuGet
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to update.json)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-nuget:
+    name: Pack & Publish Nyeo.Nyzro.Sdk (.NET / MonoGame / Stride / Godot C#)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Set up .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          VER="${{ inputs.version || github.event.release.tag_name }}"
+          if [ -z "$VER" ] && [ -f "update.json" ]; then
+            VER="$(python3 -c 'import json; print(json.load(open("update.json"))["version"])')"
+          fi
+          VER="${VER#v}"
+          VER="${VER#V}"
+          if [ -z "$VER" ]; then
+            echo "Could not resolve version" >&2
+            exit 1
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Stage & SHA-256 verify native runtimes from GitHub Release
+        run: |
+          python3 scripts/stage_nuget_runtimes.py \
+            --version "${{ steps.meta.outputs.version }}" \
+            --from-release \
+            --repo "${{ github.repository }}"
+
+      - name: Pack Nyeo.Nyzro.Sdk.nupkg
+        run: |
+          dotnet pack nyzro-ffi/csharp/Nyeo.Nyzro.Sdk.csproj \
+            -c Release \
+            -p:Version="${{ steps.meta.outputs.version }}" \
+            -o dist-nuget
+
+      - name: Smoke-test NuGet package on Linux x64
+        run: |
+          rm -rf /tmp/nyzro-nuget-smoke
+          mkdir -p /tmp/nyzro-nuget-smoke
+          cd /tmp/nyzro-nuget-smoke
+          dotnet new console --framework net8.0 --force
+          dotnet add package Nyeo.Nyzro.Sdk --source "$GITHUB_WORKSPACE/dist-nuget" --version "${{ steps.meta.outputs.version }}"
+          printf 'using System;\nusing Nyeo.Nyzro;\nConsole.WriteLine("NuGet Smoke OK: " + NyzroLicense.SdkVersion());\n' > Program.cs
+          dotnet run -c Release
+          rm -rf /tmp/nyzro-nuget-smoke
+
+      - name: Upload built .nupkg artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Nyeo.Nyzro.Sdk-${{ steps.meta.outputs.version }}
+          path: dist-nuget/*.nupkg
+          retention-days: 14
+
+      - name: NuGet OIDC Login (Trusted Publishing)
+        if: ${{ vars.NUGET_USER != '' }}
+        id: nuget_oidc
+        uses: nuget/login@v1
+        with:
+          user: ${{ vars.NUGET_USER }}
+
+      - name: Push .nupkg to nuget.org
+        env:
+          OIDC_KEY: ${{ steps.nuget_oidc.outputs.NUGET_API_KEY }}
+          FALLBACK_KEY: ${{ secrets.NUGET_API_KEY }}
+        run: |
+          API_KEY="${OIDC_KEY:-$FALLBACK_KEY}"
+          if [ -z "$API_KEY" ]; then
+            echo "::warning::Neither vars.NUGET_USER (OIDC) nor secrets.NUGET_API_KEY is configured yet. Skipping nuget.org push."
+            exit 0
+          fi
+          dotnet nuget push dist-nuget/*.nupkg \
+            --source https://api.nuget.org/v3/index.json \
+            --api-key "$API_KEY" \
+            --skip-duplicate

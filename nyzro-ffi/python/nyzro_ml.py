@@ -53,6 +53,7 @@ def _resolve_library(lib_path: Optional[str | os.PathLike[str]] = None) -> Path:
     here = Path(__file__).resolve().parent
     candidates = [
         here / name,
+        here / "nyzro_sdk_native" / name,
         here.parent / "bin" / "win-x64" / name,
         here.parent / "bin" / "linux-x64" / name,
         here.parent / "bin" / "macos-arm64" / name,

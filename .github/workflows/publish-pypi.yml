@@ -1,0 +1,83 @@
+name: Publish nyzro-sdk to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to update.json)"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish-pypi:
+    name: Build & Publish nyzro-sdk Wheels (PyPI OIDC Trusted Publishing)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout public repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve release version & check PyPI
+        id: meta
+        run: |
+          VER="${{ inputs.version || github.event.release.tag_name }}"
+          if [ -z "$VER" ] && [ -f "update.json" ]; then
+            VER="$(python3 -c 'import json; print(json.load(open("update.json"))["version"])')"
+          fi
+          VER="${VER#v}"
+          VER="${VER#V}"
+          if [ -z "$VER" ]; then
+            echo "Could not resolve version" >&2
+            exit 1
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          HTTP_CODE="$(curl -s -o /dev/null -w '%{http_code}' "https://pypi.org/pypi/nyzro-sdk/${VER}/json")"
+          if [ "$HTTP_CODE" = "200" ]; then
+            echo "nyzro-sdk ${VER} is already published on PyPI. Skipping."
+            echo "already_published=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "nyzro-sdk ${VER} is new (PyPI HTTP ${HTTP_CODE}). Proceeding."
+            echo "already_published=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Build & SHA-256 verify platform wheels from GitHub Release
+        if: steps.meta.outputs.already_published == 'false'
+        run: |
+          python3 scripts/build_pypi_wheels.py \
+            --version "${{ steps.meta.outputs.version }}" \
+            --from-release \
+            --repo "${{ github.repository }}" \
+            --out dist-pypi
+
+      - name: Smoke-test Linux wheel in isolated venv
+        if: steps.meta.outputs.already_published == 'false'
+        run: |
+          python3 -m venv /tmp/nyzro-pypi-smoke
+          /tmp/nyzro-pypi-smoke/bin/pip install --no-deps dist-pypi/*manylinux2014_x86_64.whl
+          /tmp/nyzro-pypi-smoke/bin/python -c "import nyzro_sdk, nyzro_ml; sdk = nyzro_sdk.NyzroSDK(); print('Smoke OK:', sdk.version())"
+          rm -rf /tmp/nyzro-pypi-smoke
+
+      - name: Upload built wheels artifact
+        if: steps.meta.outputs.already_published == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: nyzro-sdk-pypi-wheels-${{ steps.meta.outputs.version }}
+          path: dist-pypi/*.whl
+          retention-days: 14
+
+      - name: Publish wheels to PyPI via OIDC Trusted Publishing
+        if: steps.meta.outputs.already_published == 'false'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: dist-pypi/
+          skip-existing: true

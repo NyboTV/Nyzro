@@ -1,3 +1,3 @@
-module github.com/nyeo/nyzro-sdk-go
+module github.com/NyboTV/Nyzro/nyzro-ffi/go
 
 go 1.21

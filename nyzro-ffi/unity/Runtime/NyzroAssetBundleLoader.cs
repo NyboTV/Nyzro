@@ -115,7 +115,8 @@ namespace Nyeo.Nyzro
 
         /// <summary>
         /// Starts asynchronous loading of a Unity AssetBundle from a NyzroEntryStream.
-        /// Caller must keep <paramref name="streamOut"/> alive until the request completes.
+        /// Caller must keep <paramref name="streamOut"/> alive for the lifetime of the streamed bundle
+        /// (use <see cref="BindLoadedBundle"/> once the request completes).
         /// </summary>
         public static AssetBundleCreateRequest LoadBundleAsync(
             NyzroArchiveMount mount,
@@ -124,8 +125,39 @@ namespace Nyeo.Nyzro
         )
         {
             if (mount == null) throw new ArgumentNullException("mount");
-            streamOut = mount.OpenStream(relPath);
-            return AssetBundle.LoadFromStreamAsync(streamOut);
+            NyzroEntryStream stream = mount.OpenStream(relPath);
+            try
+            {
+                AssetBundleCreateRequest req = AssetBundle.LoadFromStreamAsync(stream);
+                if (req == null)
+                {
+                    throw new IOException("AssetBundle.LoadFromStreamAsync returned null for entry: " + relPath);
+                }
+                streamOut = stream;
+                return req;
+            }
+            catch
+            {
+                stream.Dispose();
+                throw;
+            }
+        }
+
+        /// <summary>
+        /// Binds an open <see cref="NyzroEntryStream"/> and its asynchronously loaded <see cref="AssetBundle"/>
+        /// into a single disposable <see cref="UnityBundleStreamHandle"/>.
+        /// </summary>
+        public static UnityBundleStreamHandle BindLoadedBundle(NyzroEntryStream stream, AssetBundle bundle)
+        {
+            if (stream == null) throw new ArgumentNullException("stream");
+            if (bundle == null)
+            {
+                stream.Dispose();
+                throw new ArgumentNullException("bundle");
+            }
+            var handle = new UnityBundleStreamHandle(stream);
+            handle.AttachBundle(bundle);
+            return handle;
         }
 #endif
     }

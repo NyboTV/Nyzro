@@ -26,15 +26,33 @@ int32_t nyzro_updater_apply_local_patch(const char* options_json, const void* ct
 local M = { _lib = nil }
 
 function M.load(explicit_path)
-  if explicit_path then
+  if explicit_path and explicit_path ~= "" then
     M._lib = ffi.load(explicit_path)
     return M._lib
   end
-  local name = "nyzro_sdk"
-  if ffi.os == "OSX" then name = "libnyzro_sdk.dylib"
-  elseif ffi.os == "Linux" then name = "libnyzro_sdk.so" end
-  M._lib = ffi.load(name)
-  return M._lib
+  local env_path = os.getenv("NYZRO_SDK_LIB")
+  if env_path and env_path ~= "" then
+    M._lib = ffi.load(env_path)
+    return M._lib
+  end
+  local candidates
+  if ffi.os == "Windows" then
+    candidates = { "./nyzro_sdk.dll", "./bin/win-x64/nyzro_sdk.dll", "nyzro_sdk" }
+  elseif ffi.os == "OSX" then
+    candidates = { "./libnyzro_sdk.dylib", "./bin/macos-arm64/libnyzro_sdk.dylib", "libnyzro_sdk.dylib" }
+  else
+    candidates = { "./libnyzro_sdk.so", "./bin/linux-x64/libnyzro_sdk.so", "libnyzro_sdk.so" }
+  end
+  local last_err = nil
+  for _, cand in ipairs(candidates) do
+    local ok, loaded = pcall(ffi.load, cand)
+    if ok then
+      M._lib = loaded
+      return M._lib
+    end
+    last_err = loaded
+  end
+  error("Failed to load nyzro_sdk native library (set NYZRO_SDK_LIB or pass explicit path): " .. tostring(last_err))
 end
 
 local function lib()

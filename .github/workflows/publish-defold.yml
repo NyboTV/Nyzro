@@ -1,0 +1,55 @@
+name: Publish Defold Library Archive
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version without leading v (defaults to update.json)"
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  publish-defold:
+    name: Build & Attach Nyzro-Defold.zip to GitHub Release
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Resolve release version
+        id: meta
+        run: |
+          VER="${{ inputs.version || github.event.release.tag_name }}"
+          if [ -z "$VER" ] && [ -f "update.json" ]; then
+            VER="$(python3 -c 'import json; print(json.load(open("update.json"))["version"])')"
+          fi
+          VER="${VER#v}"
+          VER="${VER#V}"
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+
+      - name: Build Defold library ZIPs from verified release binaries
+        run: |
+          VER="${{ steps.meta.outputs.version }}"
+          python3 scripts/package_defold_library.py \
+            --version "$VER" \
+            --from-release \
+            --repo "${{ github.repository }}" \
+            --out dist-defold
+
+      - name: Upload Nyzro-Defold ZIPs to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VER: ${{ steps.meta.outputs.version }}
+        run: |
+          gh release upload "v${VER}" \
+            "dist-defold/Nyzro-Defold-v${VER}.zip" \
+            "dist-defold/Nyzro-Defold.zip" \
+            --repo "${{ github.repository }}" \
+            --clobber
