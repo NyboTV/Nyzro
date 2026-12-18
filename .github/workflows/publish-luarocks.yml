@@ -26,7 +26,7 @@ jobs:
       - name: Install LuaRocks
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends lua5.1 luarocks
+          sudo apt-get install -y --no-install-recommends lua5.1 luarocks lua-dkjson lua-cjson lua-sec
 
       - name: Resolve release version
         id: meta
