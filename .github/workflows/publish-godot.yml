@@ -52,6 +52,8 @@ jobs:
           $ver = "${{ needs.resolve.outputs.version }}"
           git clone --branch 4.2 --depth 1 https://github.com/godotengine/godot-cpp.git godot-cpp
           cmake -S nyzro-ffi/godot -B build-gdext `
+            -DCMAKE_BUILD_TYPE=Release `
+            -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL `
             -DGODOT_CPP_DIR="$PWD/godot-cpp" `
             -DNyzroSDK_DIR="$PWD/sdk_out/Nyzro-SDK-v$ver/cmake"
           cmake --build build-gdext --config Release --parallel
@@ -74,9 +76,9 @@ jobs:
           BASE="https://github.com/${{ github.repository }}/releases/download/v${VER}"
           curl -fSL "$BASE/SHA256SUMS.txt" -o SHA256SUMS.txt
           curl -fSL "$BASE/Nyzro-${VER}-Linux-x64.tar.gz" -o linux.tar.gz
-          EXPECTED="$(grep "Nyzro-${VER}-Linux-x64.tar.gz$" SHA256SUMS.txt | awk '{print tolower($1)}')"
+          EXPECTED="$(tr -d '\r' < SHA256SUMS.txt | grep "Nyzro-${VER}-Linux-x64.tar.gz$" | awk '{print tolower($1)}')"
           ACTUAL="$(sha256sum linux.tar.gz | awk '{print tolower($1)}')"
-          if [ "$ACTUAL" != "$EXPECTED" ]; then echo "SHA-256 mismatch"; exit 1; fi
+          if [ -z "$EXPECTED" ] || [ "$ACTUAL" != "$EXPECTED" ]; then echo "SHA-256 mismatch: expected=$EXPECTED actual=$ACTUAL"; exit 1; fi
           mkdir -p sdk-stage/bin/linux-x64
           tar -xzf linux.tar.gz -C sdk-stage
           find sdk-stage -name "libnyzro_sdk.so" -exec cp {} sdk-stage/bin/linux-x64/libnyzro_sdk.so \;
