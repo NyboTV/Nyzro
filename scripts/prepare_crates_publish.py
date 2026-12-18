@@ -119,6 +119,23 @@ def main() -> int:
     cargo_toml = crate_dir / "Cargo.toml"
     txt = cargo_toml.read_text(encoding="utf-8")
     txt = re.sub(r'(?m)^version\s*=\s*"[^"]+"', f'version = "{version}"', txt)
+    txt = re.sub(r'(?m)^publish\s*=\s*false\s*\r?\n?', '', txt)
+    txt = re.sub(
+        r'(?m)^license\s*=\s*"LicenseRef-[^"]+"',
+        'license-file = "LICENSE_SDK_COMMERCIAL.md"',
+        txt,
+    )
+    if "homepage =" not in txt:
+        txt = txt.replace(
+            'license-file = "LICENSE_SDK_COMMERCIAL.md"',
+            'license-file = "LICENSE_SDK_COMMERCIAL.md"\n'
+            'readme = "README.md"\n'
+            'homepage = "https://nyeo.eu/nyzro"\n'
+            'repository = "https://github.com/NyboTV/Nyzro"\n'
+            'documentation = "https://github.com/NyboTV/Nyzro/blob/main/docs/SDK_AND_VFS.md"\n'
+            'keywords = ["gamedev", "vfs", "compression", "delta-patch", "archive"]\n'
+            'categories = ["game-development", "compression", "api-bindings"]',
+        )
     cargo_toml.write_text(txt, encoding="utf-8")
     print(f"Prepared crates.io staging directory: {crate_dir}")
     return 0

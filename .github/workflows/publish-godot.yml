@@ -200,11 +200,12 @@ jobs:
           import json, os, sys, urllib.parse, urllib.request
 
           api = "https://godotengine.org/asset-library/api"
+          headers = {"Content-Type": "application/json", "User-Agent": "Nyzro-Release-Publisher/1.0", "Accept": "application/json"}
           login_payload = json.dumps({
               "username": os.environ["GODOT_USERNAME"],
               "password": os.environ["GODOT_PASSWORD"],
           }).encode("utf-8")
-          req = urllib.request.Request(f"{api}/login", data=login_payload, headers={"Content-Type": "application/json"})
+          req = urllib.request.Request(f"{api}/login", data=login_payload, headers=headers)
           with urllib.request.urlopen(req, timeout=30) as resp:
               login_data = json.loads(resp.read().decode("utf-8"))
           token = login_data.get("token")
@@ -221,7 +222,7 @@ jobs:
           q = urllib.parse.urlencode({"filter": "Nyzro", "user": os.environ["GODOT_USERNAME"]})
           live_asset_id = None
           try:
-              with urllib.request.urlopen(f"{api}/asset?{q}", timeout=20) as r:
+              with urllib.request.urlopen(urllib.request.Request(f"{api}/asset?{q}", headers=headers), timeout=20) as r:
                   items = json.loads(r.read().decode("utf-8")).get("result") or []
                   if items:
                       live_asset_id = str(items[0]["asset_id"])
@@ -236,7 +237,7 @@ jobs:
               "download_provider": "Custom",
               "download_commit": zip_url,
           }).encode("utf-8")
-          req2 = urllib.request.Request(target_url, data=update_payload, headers={"Content-Type": "application/json"})
+          req2 = urllib.request.Request(target_url, data=update_payload, headers=headers)
           with urllib.request.urlopen(req2, timeout=30) as resp2:
               print("Godot AssetLib API response:", target_url, resp2.status, resp2.read().decode("utf-8"))
           try:
@@ -244,7 +245,7 @@ jobs:
                   urllib.request.Request(
                       f"{api}/logout",
                       data=json.dumps({"token": token}).encode("utf-8"),
-                      headers={"Content-Type": "application/json"},
+                      headers=headers,
                   ),
                   timeout=15,
               ).read()
