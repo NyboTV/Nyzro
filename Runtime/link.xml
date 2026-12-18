@@ -1,0 +1,3 @@
+<linker>
+  <assembly fullname="Nyeo.Nyzro.Vfs.Runtime" preserve="all"/>
+</linker>
