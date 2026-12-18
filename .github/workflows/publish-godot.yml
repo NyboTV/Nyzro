@@ -9,12 +9,56 @@ on:
         description: "Release version without leading v (defaults to update.json)"
         required: false
         type: string
+      verify_auth_only:
+        description: "Only verify GODOT_USERNAME / GODOT_PASSWORD against Godot AssetLib API (skips C++ build)"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: write
 
 jobs:
+  verify-godot-auth:
+    if: ${{ inputs.verify_auth_only == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify Godot Asset Library API login & logout
+        env:
+          GODOT_USERNAME: ${{ secrets.GODOT_USERNAME }}
+          GODOT_PASSWORD: ${{ secrets.GODOT_PASSWORD }}
+        run: |
+          python3 - <<'PY'
+          import json, os, sys, urllib.request
+
+          api = "https://godotengine.org/asset-library/api"
+          u = os.environ.get("GODOT_USERNAME", "")
+          p = os.environ.get("GODOT_PASSWORD", "")
+          if not u or not p:
+              print("MISSING GODOT_USERNAME or GODOT_PASSWORD secret!", file=sys.stderr)
+              sys.exit(1)
+          payload = json.dumps({"username": u, "password": p}).encode("utf-8")
+          req = urllib.request.Request(f"{api}/login", data=payload, headers={"Content-Type": "application/json"})
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              data = json.loads(resp.read().decode("utf-8"))
+          token = data.get("token")
+          if not token or data.get("authenticated") is False or data.get("error"):
+              print("GODOT_AUTH_FAILED:", data.get("error", "no token returned"), file=sys.stderr)
+              sys.exit(1)
+          print("GODOT_AUTH_OK: authenticated=True, username=", data.get("username", u))
+          try:
+              req_out = urllib.request.Request(
+                  f"{api}/logout",
+                  data=json.dumps({"token": token}).encode("utf-8"),
+                  headers={"Content-Type": "application/json"},
+              )
+              urllib.request.urlopen(req_out, timeout=15).read()
+          except Exception:
+              pass
+          PY
+
   resolve:
+    if: ${{ inputs.verify_auth_only != true }}
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.meta.outputs.version }}
@@ -147,7 +191,7 @@ jobs:
             exit 0
           fi
           python3 - <<'PY'
-          import json, os, urllib.request
+          import json, os, sys, urllib.parse, urllib.request
 
           api = "https://godotengine.org/asset-library/api"
           login_payload = json.dumps({
@@ -156,12 +200,29 @@ jobs:
           }).encode("utf-8")
           req = urllib.request.Request(f"{api}/login", data=login_payload, headers={"Content-Type": "application/json"})
           with urllib.request.urlopen(req, timeout=30) as resp:
-              token = json.loads(resp.read().decode("utf-8"))["token"]
+              login_data = json.loads(resp.read().decode("utf-8"))
+          token = login_data.get("token")
+          if not token or login_data.get("error"):
+              print("Godot AssetLib login failed:", login_data.get("error", "no token"), file=sys.stderr)
+              sys.exit(1)
 
           ver = os.environ["VER"]
           repo = os.environ["REPO"]
-          asset_id = os.environ["GODOT_ASSET_ID"]
+          fallback_id = os.environ["GODOT_ASSET_ID"]
           zip_url = f"https://github.com/{repo}/releases/download/v{ver}/Nyzro-Godot4-Addon-v{ver}.zip"
+
+          # Auto-discover approved live asset_id if moderated, else update pending edit_id
+          q = urllib.parse.urlencode({"filter": "Nyzro", "user": os.environ["GODOT_USERNAME"]})
+          live_asset_id = None
+          try:
+              with urllib.request.urlopen(f"{api}/asset?{q}", timeout=20) as r:
+                  items = json.loads(r.read().decode("utf-8")).get("result") or []
+                  if items:
+                      live_asset_id = str(items[0]["asset_id"])
+          except Exception as exc:
+              print("Asset lookup note:", exc)
+
+          target_url = f"{api}/asset/{live_asset_id}" if live_asset_id else f"{api}/asset/edit/{fallback_id}"
           update_payload = json.dumps({
               "token": token,
               "version_string": ver,
@@ -169,7 +230,18 @@ jobs:
               "download_provider": "Custom",
               "download_commit": zip_url,
           }).encode("utf-8")
-          req2 = urllib.request.Request(f"{api}/asset/{asset_id}", data=update_payload, headers={"Content-Type": "application/json"})
+          req2 = urllib.request.Request(target_url, data=update_payload, headers={"Content-Type": "application/json"})
           with urllib.request.urlopen(req2, timeout=30) as resp2:
-              print("Godot AssetLib API response:", resp2.status, resp2.read().decode("utf-8"))
+              print("Godot AssetLib API response:", target_url, resp2.status, resp2.read().decode("utf-8"))
+          try:
+              urllib.request.urlopen(
+                  urllib.request.Request(
+                      f"{api}/logout",
+                      data=json.dumps({"token": token}).encode("utf-8"),
+                      headers={"Content-Type": "application/json"},
+                  ),
+                  timeout=15,
+              ).read()
+          except Exception:
+              pass
           PY
