@@ -29,7 +29,7 @@ jobs:
           GODOT_PASSWORD: ${{ secrets.GODOT_PASSWORD }}
         run: |
           python3 - <<'PY'
-          import json, os, sys, urllib.request
+          import json, os, sys, urllib.error, urllib.request
 
           api = "https://godotengine.org/asset-library/api"
           u = os.environ.get("GODOT_USERNAME", "")
@@ -38,9 +38,15 @@ jobs:
               print("MISSING GODOT_USERNAME or GODOT_PASSWORD secret!", file=sys.stderr)
               sys.exit(1)
           payload = json.dumps({"username": u, "password": p}).encode("utf-8")
-          req = urllib.request.Request(f"{api}/login", data=payload, headers={"Content-Type": "application/json"})
-          with urllib.request.urlopen(req, timeout=30) as resp:
-              data = json.loads(resp.read().decode("utf-8"))
+          headers = {"Content-Type": "application/json", "User-Agent": "Nyzro-Release-Publisher/1.0", "Accept": "application/json"}
+          req = urllib.request.Request(f"{api}/login", data=payload, headers=headers)
+          try:
+              with urllib.request.urlopen(req, timeout=30) as resp:
+                  data = json.loads(resp.read().decode("utf-8"))
+          except urllib.error.HTTPError as exc:
+              body = exc.read().decode("utf-8", "ignore")[:300]
+              print(f"GODOT_AUTH_HTTP_{exc.code}: {body}", file=sys.stderr)
+              sys.exit(1)
           token = data.get("token")
           if not token or data.get("authenticated") is False or data.get("error"):
               print("GODOT_AUTH_FAILED:", data.get("error", "no token returned"), file=sys.stderr)
@@ -50,7 +56,7 @@ jobs:
               req_out = urllib.request.Request(
                   f"{api}/logout",
                   data=json.dumps({"token": token}).encode("utf-8"),
-                  headers={"Content-Type": "application/json"},
+                  headers=headers,
               )
               urllib.request.urlopen(req_out, timeout=15).read()
           except Exception:
