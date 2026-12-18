@@ -56,7 +56,7 @@ jobs:
             -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreadedDLL `
             -DGODOT_CPP_DIR="$PWD/godot-cpp" `
             -DNyzroSDK_DIR="$PWD/sdk_out/Nyzro-SDK-v$ver/cmake"
-          cmake --build build-gdext --config Release --parallel
+          cmake --build build-gdext --config Release --parallel 4
           New-Item -ItemType Directory -Force -Path dist-gdext-win | Out-Null
           Copy-Item build-gdext/Release/nyzro_godot_vfs.dll dist-gdext-win/nyzro_godot_vfs.dll
       - uses: actions/upload-artifact@v4
@@ -90,7 +90,7 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DGODOT_CPP_DIR="$PWD/godot-cpp" \
             -DNyzroSDK_DIR="$PWD/sdk-stage/cmake"
-          cmake --build build-gdext --parallel
+          cmake --build build-gdext --parallel 4
           mkdir -p dist-gdext-linux
           cp build-gdext/libnyzro_godot_vfs.so dist-gdext-linux/libnyzro_godot_vfs.so
       - uses: actions/upload-artifact@v4
