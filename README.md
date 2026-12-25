@@ -2,9 +2,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/charts/nyzro_banner_dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/charts/nyzro_banner_light.svg">
-    <img alt="Nyzro — Zero-Disk Game VFS SDK & Bit-Exact .nzo Archiver" src="docs/charts/nyzro_banner_dark.svg" width="900">
+    <img alt="Nyzro — Smaller. Faster. Lossless." src="docs/charts/nyzro_banner_dark.svg" width="860">
   </picture>
 </p>
+
+<h2 align="center">Smaller. Faster. Lossless.</h2>
+<p align="center">A native desktop archiver, file manager, and Zero-Disk Game VFS SDK — built in pure Rust.</p>
 
 <p align="center">
   <a href="https://github.com/NyboTV/Nyzro/releases/latest">
@@ -28,51 +31,111 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Game%20VFS-Unity%20%7C%20Godot%20%7C%20UE5%20%7C%20Ren'Py-0891b2?style=for-the-badge" alt="Zero-Disk Game VFS SDK">
-  <img src="https://img.shields.io/badge/Delta%20Patches-.nyzd%2099%25%20smaller-15803d?style=for-the-badge" alt="Binary Delta Patching">
-  <img src="https://img.shields.io/badge/Platforms-Win%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-1e293b?style=for-the-badge" alt="Multi-Platform">
+  <img src="https://img.shields.io/badge/Platforms-Win%20%7C%20Linux%20%7C%20macOS%20%7C%20Android-1e293b?style=flat-square" alt="Multi-Platform">
+  <img src="https://img.shields.io/badge/made%20with-Rust-B7410E?style=flat-square&logo=rust&logoColor=white" alt="Rust">
+  <img src="https://img.shields.io/badge/no%20Electron-native-6E5494?style=flat-square" alt="No Electron, native">
+  <img src="https://img.shields.io/badge/SHA--256%20%2B%20Reed--Solomon-bit--exact-15803d?style=flat-square" alt="SHA-256 and Reed-Solomon">
   <a href="#license">
-    <img src="https://img.shields.io/badge/License-Free%20Personal%20%2F%20Commercial%20SDK-475569?style=for-the-badge" alt="Free Personal / Commercial SDK">
+    <img src="https://img.shields.io/badge/license-Free%20Personal%20%2F%20Commercial%20SDK-555?style=flat-square" alt="Free Personal / Commercial SDK">
   </a>
 </p>
 
-<h3 align="center">
-  Fast, bit-exact <code>.nzo</code> desktop archiver with self-healing Reed-Solomon recovery — plus a Zero-Disk Game VFS &amp; serverless <code>.nyzd</code> binary delta SDK for Unity, Godot 4, Unreal Engine 5, and Ren'Py.
-</h3>
-
 <p align="center">
-  <a href="#why-nyzro">Why Nyzro?</a> ·
-  <a href="#documentation">Documentation</a> ·
-  <a href="#download">Download</a> ·
-  <a href="docs/BENCHMARKS.md">Benchmarks</a> ·
+  <a href="#download--install"><b>Download</b></a> ·
+  <a href="#why-nyzro">Why Nyzro</a> ·
+  <a href="#see-it">See it</a> ·
+  <a href="#quick-numbers">Benchmarks</a> ·
+  <a href="docs/SDK_AND_VFS.md">SDK &amp; VFS</a> ·
+  <a href="#documentation">Docs</a> ·
   <a href="#license">License</a> ·
   <a href="PRIVACY.md">Privacy</a>
 </p>
 
+<p align="center"><img src="docs/charts/nyzro_studio_preview.png" alt="Nyzro Studio desktop archiver and file manager" width="100%"></p>
+<p align="center"><sub><b>Nyzro Studio</b> — native desktop archiver, multi-format browser, and storage tools (12 languages, Dark/Light/Auto)</sub></p>
+
+> [!NOTE]
+> **SmartScreen & install note.** The [Microsoft Store build](https://apps.microsoft.com/detail/9N65F4H9CCSW) is Microsoft-signed, opens with zero SmartScreen prompts, and updates automatically. Direct `.exe` downloads from GitHub Releases are currently unsigned, so Windows SmartScreen may prompt on first run — every release includes SHA-256 checksums and VirusTotal scan links.
+
+<details>
+<summary><b>Table of contents</b></summary>
+
+- [Why Nyzro](#why-nyzro)
+- [See it](#see-it)
+- [Quick numbers](#quick-numbers)
+- [Download & Install](#download--install)
+- [Documentation](#documentation)
+- [License](#license)
+- [Feedback & Contact](#feedback--contact)
+
+</details>
+
 ---
 
-## Why Nyzro?
+## Why Nyzro
 
-**Nyzro** is a pure-Rust storage suite built for speed, bit-exact integrity, and real-world archive & game workloads. It brings together two tightly integrated tools:
+<p align="center"><b>28.9%</b> avg lossless size · <b>&lt; 1 ms</b> VFS mount · <b>99%</b> smaller delta patches · <b>12</b> languages</p>
 
-1. **Nyzro Desktop Studio & CLI (`NyzroStudio.exe` / `nyzro`)** — A native desktop archiver and file manager in **12 languages** (Dark/Light/Auto theme, Simple & Expert mode) that opens and converts `.zip`, `.rar` (RAR4/RAR5), `.7z`, `.tar*`, `.gz`, `.zst`, `.xz`, `.bz2`, and `.nzo`. It includes **SHA-256 verify-on-write**, **AES-256-GCM + Argon2id** encryption (with optional encrypted filenames), **Reed-Solomon auto-repair** (`3%` default in Studio, `0–50%` configurable), multi-volume `.nzo.001` splitting, **NTFS Drive Optimizer**, **Virtual Drive** mounting, a built-in **Virus Scanner**, and an **AI Model Shrinker** for `.safetensors` / `.gguf` / `.onnx`.
-2. **Zero-Disk Game VFS & Serverless `.nyzd` Delta SDK (`nyzro_sdk` / `@nyeo/nyzro-sdk`)** — Mount compressed `.nzo` asset bundles in **< 1 ms** directly from memory without extracting temp folders, stream background assets at **1,000+ MiB/s** with **0 dropped 120-FPS frames**, and ship **99%+ smaller** `.nyzd` binary delta patches over any static host (GitHub Releases, itch.io, Patreon, MEGA, S3/R2) — no patch server required.
+<table>
+<tr>
+<td width="33%" valign="top"><b>Smaller</b><br>Content-aware preconditioning for binaries, textures, audio, and structured data with bit-exact compression.</td>
+<td width="33%" valign="top"><b>Faster</b><br>Pure Rust multi-core pipeline with hardware calibration and optional GPU acceleration; no Electron, no .NET runtime.</td>
+<td width="33%" valign="top"><b>Bit-Exact &amp; Self-Healing</b><br>SHA-256 verify-on-write on every archive plus optional Reed-Solomon parity (<code>3%</code> default in Studio, <code>0–50%</code> configurable).</td>
+</tr>
+<tr>
+<td width="33%" valign="top"><b>Everyday Archiver</b><br>Opens and converts <code>.zip</code>, <code>.rar</code> (RAR4/5), <code>.7z</code>, <code>.tar*</code>, <code>.gz</code>, <code>.zst</code>, <code>.xz</code>, <code>.bz2</code>, and <code>.nzo</code>, plus Virtual Drive, NTFS Drive Optimizer, and Virus Scanner.</td>
+<td width="33%" valign="top"><b>Zero-Disk Game VFS</b><br>Mount <code>.nzo</code> bundles in <code>&lt; 1 ms</code> directly from memory without temp folders, plus serverless <code>.nyzd</code> binary delta patches for Unity, Godot 4, UE5, and Ren'Py.</td>
+<td width="33%" valign="top"><b>No Lock-In</b><br>Royalty-free standalone unpacker (<code>nyzro-unpack</code>) and native 64-bit plugins for 7-Zip, NanaZip, and Total Commander.</td>
+</tr>
+</table>
 
-**At a glance:**
+---
+
+## See it
+
+Nyzro pairs a calm, native desktop app (**Nyzro Studio**) with a scriptable CLI (`nyzro`) and a lightweight Game VFS & Delta SDK (`nyzro_sdk`). Simple mode keeps everyday packing and extracting clean; Expert mode exposes profiles, split volumes, encryption, repair parity, and hardware tuning.
+
 - **100% Free Forever for Personal Use** — no account, no license key, no nag screens, and no trial popups.
-- **Bit-Exact & Self-Healing** — every archive verifies SHA-256 integrity on write and can recover damaged sectors automatically via Reed-Solomon FEC parity.
-- **Hardware-Calibrated Performance** — automatically adapts thread budgets, RAM caps, and pre-conditioning filters to your CPU/GPU, beating `7-Zip` and `WinRAR` on mixed, 3D/texture, and game-asset workloads ([see verified benchmarks](docs/BENCHMARKS.md)).
-- **No Lock-In** — includes a royalty-free standalone unpacker (`nyzro-unpack`) and native 64-bit plugins for **7-Zip**, **NanaZip**, and **Total Commander**.
+- **Native Desktop & CLI** — 12 languages, Dark/Light/Auto themes, Windows Explorer integration, and an AI model shrinker for `.safetensors` / `.gguf` / `.onnx`.
+- **Direct Storage for Games** — stream assets straight out of compressed `.nzo` packs at **1,000+ MiB/s** with **0 dropped 120-FPS frames**, and host `.nyzd` patches on any static CDN (GitHub Releases, itch.io, Patreon, MEGA, S3/R2).
 
-<p align="center">
-  <img src="docs/charts/nyzro_studio_preview.png" alt="Screenshot of Nyzro Studio" width="880">
-</p>
+---
+
+## Quick numbers
+
+One machine, real game & asset files, 100% SHA-256 bit-exact verification on every archive (`verify=0`):
+
+| Workload | Original | Nyzro Smart (size) | Nyzro Fast (time) |
+|---|---:|---:|---:|
+| `Stormworks rom/data` (5,071 files) | `275.5 MB` | **`28.2 MB`** (`10.2%`) | **`2.05 s`** |
+| `ContractVille-Win64-Shipping.exe` | `98.6 MB` | **`23.4 MB`** (`23.7%`) | **`1.37 s`** |
+| `ETS2 def.scs` | `28.0 MB` | **`10.5 MB`** (`37.6%`) | **`0.46 s`** |
+| `FS25 data/fillPlanes` (261 DDS files) | `122.7 MB` | **`97.9 MB`** (`79.8%`) | **`0.96 s`** |
+| Unreal Engine game patch (`.nyzd` delta) | `3.25 GB` update | **`11 MB`** (`99.6%` smaller) | — |
+
+Full methodology, hardware specs, and reproducible scripts: **[Verified Benchmarks & Methodology](docs/BENCHMARKS.md)**.
+
+---
+
+## Download & Install
+
+| Platform | How to Get Nyzro |
+|---|---|
+| **Windows x64 (Recommended)** | **[Microsoft Store (Nyzro)](https://apps.microsoft.com/detail/9N65F4H9CCSW)** *(Microsoft-signed, zero SmartScreen, auto-updates)* |
+| **Windows x64 (Direct / Portable)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) *(Smart Installer `.exe`, Portable `.zip`, or Store `.msix`)* |
+| **Windows x64 (Scoop)** | `scoop bucket add nyeo https://github.com/NyboTV/scoop-nyeo && scoop install nyeo/nyzro` |
+| **Linux x64 & macOS (Apple Silicon)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) or SHA-256 verified `install.sh` |
+| **Game & App SDK** | `npm install @nyeo/nyzro-sdk` · PyPI `nyzro-sdk` · NuGet `Nyeo.Nyzro.Sdk` · crates.io `nyzro-sdk` · [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) |
+
+Quick CLI example:
+
+```bash
+nyzro pack -p optimal my_folder -o archive.nzo
+```
 
 ---
 
 ## Documentation
-
-Everything is organized into focused guides — pick the area you need:
 
 | Guide | What You Will Find Inside |
 |---|---|
@@ -88,20 +151,6 @@ Everything is organized into focused guides — pick the area you need:
 
 ---
 
-## Download
-
-| Platform | How to Get Nyzro |
-|---|---|
-| **Windows x64 (Recommended)** | **[Microsoft Store (Nyzro)](https://apps.microsoft.com/detail/9N65F4H9CCSW)** *(Microsoft-signed, zero SmartScreen, auto-updates)* |
-| **Windows x64 (Direct / Portable)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) *(Smart Installer `.exe`, Portable `.zip`, or Store `.msix`)* · Scoop (`nyeo/nyzro`) |
-| **Linux x64 & macOS (Apple Silicon)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) or SHA-256 verified `install.sh` |
-| **Game & App SDK** | `npm install @nyeo/nyzro-sdk` or download `Nyzro-SDK` from [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) |
-
-> [!TIP]
-> For copy-paste install commands (Scoop, Linux/macOS `install.sh`) and Windows SmartScreen SHA-256 verification steps, see **[Desktop Studio, Setup & CLI](docs/DESKTOP_AND_CLI.md#1-installation--updates)**.
-
----
-
 ## License
 
 | Component | Terms |
@@ -110,7 +159,7 @@ Everything is organized into focused guides — pick the area you need:
 | **Game VFS & Delta SDK** | Free 30-day evaluation. Free to ship under €50k revenue/funding in the last 12 months (with a "Powered by Nyzro" credit); commercial tiers start at €390 per title with zero royalties. |
 | **Standalone Unpacker** | Royalty-free, including commercial use (extract, verify, and repair only). |
 
-Full legal terms: [LICENSE.md](LICENSE.md) · [LICENSE_SDK_COMMERCIAL.md](LICENSE_SDK_COMMERCIAL.md) · [LICENSE_UNPACK.md](nyzro-unpack/LICENSE_UNPACK.md) · [PRIVACY.md](PRIVACY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Full legal terms: [LICENSE.md](LICENSE.md) · [LICENSE_SDK_COMMERCIAL.md](LICENSE_SDK_COMMERCIAL.md) · [nyzro-unpack/LICENSE_UNPACK.md](nyzro-unpack/LICENSE_UNPACK.md) · [PRIVACY.md](PRIVACY.md) · [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ---
 
