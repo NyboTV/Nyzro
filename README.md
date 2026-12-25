@@ -2,12 +2,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="docs/charts/nyzro_banner_dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="docs/charts/nyzro_banner_light.svg">
-    <img alt="Nyzro — Smaller. Faster. Lossless." src="docs/charts/nyzro_banner_dark.svg" width="860">
+    <img alt="Nyzro — Modern compression, rebuilt in Rust" src="docs/charts/nyzro_banner_dark.svg" width="860">
   </picture>
 </p>
 
-<h2 align="center">Smaller. Faster. Lossless.</h2>
-<p align="center">A native desktop archiver, file manager, and Zero-Disk Game VFS SDK — built in pure Rust.</p>
+<h2 align="center">Your archives, minus the dead weight.</h2>
+<p align="center">A native Rust archiver, file manager, and Zero-Disk Game VFS — engineered for real binaries, textures, and everyday folders.</p>
 
 <p align="center">
   <a href="https://github.com/NyboTV/Nyzro/releases/latest">
