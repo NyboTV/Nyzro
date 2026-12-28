@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: 327ba66d46465965b5d5d97fd4e5159c
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+  - first:
+      Editor: Editor
+    enabled: 1
+    settings:
+      CPU: x86_64
+      DefaultValueInitialized: true
+      OS: Linux
+  - first:
+      Standalone: Linux64
+    enabled: 1
+    settings:
+      CPU: x86_64
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

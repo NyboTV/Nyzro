@@ -1,0 +1,14 @@
+{
+  "name": "Nyeo.Nyzro.Vfs.Runtime",
+  "rootNamespace": "Nyeo.Nyzro",
+  "references": [],
+  "includePlatforms": [],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "overrideReferences": false,
+  "precompiledReferences": [],
+  "autoReferenced": true,
+  "defineConstraints": [],
+  "versionDefines": [],
+  "noEngineReferences": false
+}
