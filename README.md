@@ -107,10 +107,10 @@ One machine, real game & asset files, 100% SHA-256 bit-exact verification on eve
 
 | Workload | Original | Nyzro Smart (size) | Nyzro Fast (time) |
 |---|---:|---:|---:|
-| `Stormworks rom/data` (5,071 files) | `275.5 MB` | **`28.2 MB`** (`10.2%`) | **`2.05 s`** |
-| `ContractVille-Win64-Shipping.exe` | `98.6 MB` | **`23.4 MB`** (`23.7%`) | **`1.37 s`** |
-| `ETS2 def.scs` | `28.0 MB` | **`10.5 MB`** (`37.6%`) | **`0.46 s`** |
-| `FS25 data/fillPlanes` (261 DDS files) | `122.7 MB` | **`97.9 MB`** (`79.8%`) | **`0.96 s`** |
+| Mixed game asset folder (5,071 files) | `275.5 MB` | **`28.2 MB`** (`10.2%`) | **`2.05 s`** |
+| Native 64-bit game binary (`.exe`) | `98.6 MB` | **`23.4 MB`** (`23.7%`) | **`1.37 s`** |
+| Compressed game archive (`.scs`) | `28.0 MB` | **`10.5 MB`** (`37.6%`) | **`0.46 s`** |
+| DirectX texture pack (261 DDS files) | `122.7 MB` | **`97.9 MB`** (`79.8%`) | **`0.96 s`** |
 | Unreal Engine game patch (`.nyzd` delta) | `3.25 GB` update | **`11 MB`** (`99.6%` smaller) | — |
 
 Full methodology, hardware specs, and reproducible scripts: **[Verified Benchmarks & Methodology](docs/BENCHMARKS.md)**.
@@ -122,7 +122,7 @@ Full methodology, hardware specs, and reproducible scripts: **[Verified Benchmar
 | Platform | How to Get Nyzro |
 |---|---|
 | **Windows x64 (Recommended)** | **[Microsoft Store (Nyzro)](https://apps.microsoft.com/detail/9N65F4H9CCSW)** *(Microsoft-signed, zero SmartScreen, auto-updates)* |
-| **Windows x64 (Direct / Portable)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) *(Smart Installer `.exe`, Portable `.zip`, or Store `.msix`)* |
+| **Windows x64 (Direct / Portable)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) *(Smart Installer `.exe`, Portable `.zip` with `NyzroStudio.exe` & `nyzro.exe`, or Store `.msix`)* |
 | **Windows x64 (Scoop)** | `scoop bucket add nyeo https://github.com/NyboTV/scoop-nyeo && scoop install nyeo/nyzro` |
 | **Linux x64 & macOS (Apple Silicon)** | [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) or SHA-256 verified `install.sh` |
 | **Game & App SDK** | `npm install @nyeo/nyzro-sdk` · PyPI `nyzro-sdk` · NuGet `Nyeo.Nyzro.Sdk` · crates.io `nyzro-sdk` · [GitHub Releases](https://github.com/NyboTV/Nyzro/releases/latest) |

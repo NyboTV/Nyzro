@@ -40,14 +40,35 @@ void StreamFromNzoPack()
 
 ---
 
-## 3. Gameplay GPU / Frame-Time Safety
+## 3. Transparent `IPlatformFile` VFS Layer (`NyzroPlatformFile.h`)
+
+Mount one or more `.nzo` archives (base pack + higher-priority patch packs, or remote HTTP-Range packs) so standard Unreal Engine file reads (`FFileHelper`, `OpenRead`, `OpenAsyncRead`, `IFileManager`) transparently stream directly from `.nzo` without extracting to disk:
+
+```cpp
+#include "NyzroPlatformFile.h"
+
+void InitTransparentVfs()
+{
+    FNyzroPlatformFile* Vfs = FNyzroPlatformFile::InstallAsActivePlatformFile(/*bAllowLooseFileOverride=*/true);
+    Vfs->MountPack(FPaths::ProjectContentDir() / TEXT("Packs/Base.nzo"), TEXT("Game/Content"), /*Priority=*/0);
+    Vfs->MountPack(FPaths::ProjectContentDir() / TEXT("Packs/Patch_101.nzo"), TEXT("Game/Content"), /*Priority=*/100);
+}
+```
+
+* Thread-safe `FRWLock` pack registry and ref-counted `TSharedPtr<FNyzroMountedPack, ESPMode::ThreadSafe>` lifetime so unmounting never invalidates active `IFileHandle` / `IAsyncReadFileHandle` reads.
+* Async reads use `nyzro_vfs_read_range_async` (`IAsyncReadRequest` with `WaitCompletion`, `Cancel`, and `CompleteCallback`).
+* `NyzroVfsModule::ShutdownModule()` automatically calls `FNyzroPlatformFile::UninstallPlatformFile()` before freeing the native library.
+
+---
+
+## 4. Gameplay GPU / Frame-Time Safety
 
 * `NyzroUE::FNyzroArchiveMount::Mount` automatically applies `set_gameplay_safe_budget()` (`2` concurrent workers, `200 MiB/s` decode cap, `bAllowGpu = false`) so background asset streaming never steals VRAM/compute shaders or stalls frame pacing.
 * Adjust dynamically anytime via `Mount.SetBudget(maxDecodes, maxMbPerSec, bAllowGpu)` (`0` = unlimited).
 
 ---
 
-## 4. Commercial Licensing & 30-Day Evaluation
+## 5. Commercial Licensing & 30-Day Evaluation
 
 * **30-Day Free Local Evaluation:** Zero license key required for local studio evaluation.
 * **Commercial Shipping (`Indie` / `Studio` / `Enterprise`):** Email **`info@nyeo.eu`** ([Nyeo](https://nyeo.eu)) for an offline Ed25519 `NYZLIC-1` token. See [`../../LICENSE_SDK_COMMERCIAL.md`](../../LICENSE_SDK_COMMERCIAL.md).

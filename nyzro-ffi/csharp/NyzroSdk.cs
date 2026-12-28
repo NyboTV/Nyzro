@@ -136,7 +136,11 @@ namespace Nyeo.Nyzro
 
     internal static class NativeMethods
     {
+#if (UNITY_IOS || UNITY_TVOS || UNITY_VISIONOS || __IOS__) && !UNITY_EDITOR
+        private const string DllName = "__Internal";
+#else
         private const string DllName = "nyzro_sdk";
+#endif
 
         [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
         internal delegate void NativeProgressCallback(IntPtr eventJsonPtr, IntPtr userData);

@@ -782,6 +782,510 @@ int32_t nyzro_ml_stream_read_tensor_f32(
     size_t* out_written
 );
 
+/* --- Patent-Free GPU-Decoded Cutscene Video Codec (NyzVid / NVDC v1) --- */
+
+typedef struct NyzroVideoHandle NyzroVideoHandle;
+
+int32_t nyzro_vid_open(
+    const uint8_t* data,
+    size_t data_len,
+    uint32_t use_gpu,
+    NyzroVideoHandle** out_handle
+);
+
+int32_t nyzro_vid_get_info(
+    const NyzroVideoHandle* handle,
+    uint32_t* out_width,
+    uint32_t* out_height,
+    uint32_t* out_frame_count,
+    uint32_t* out_fps_num,
+    uint32_t* out_fps_den,
+    uint32_t* out_flags
+);
+
+int32_t nyzro_vid_get_audio_info(
+    const NyzroVideoHandle* handle,
+    uint32_t* out_sample_rate,
+    uint32_t* out_channels
+);
+
+/* Returns 0 on decoded frame, 1 at EOF, <0 on error. */
+int32_t nyzro_vid_decode_next_rgba(
+    NyzroVideoHandle* handle,
+    uint8_t* out_rgba,
+    size_t out_rgba_cap,
+    uint32_t* out_frame_index,
+    uint32_t* out_used_gpu
+);
+
+/* Returns 0 on decoded frame, 1 at EOF, <0 on error. Free *out_pcm_i16 via nyzro_vid_free_pcm_i16. */
+int32_t nyzro_vid_decode_next_rgba_audio(
+    NyzroVideoHandle* handle,
+    uint8_t* out_rgba,
+    size_t out_rgba_cap,
+    uint32_t* out_frame_index,
+    uint32_t* out_used_gpu,
+    int16_t** out_pcm_i16,
+    size_t* out_pcm_samples
+);
+
+void nyzro_vid_free_pcm_i16(int16_t* ptr, size_t len);
+
+int32_t nyzro_vid_seek(
+    NyzroVideoHandle* handle,
+    uint32_t target_frame
+);
+
+/* Seeks by millisecond timestamp, clamping to the last valid frame (SDK-16). */
+int32_t nyzro_vid_seek_ms(
+    NyzroVideoHandle* handle,
+    uint64_t target_ms
+);
+
+void nyzro_vid_close(NyzroVideoHandle* handle);
+
+typedef struct NyzroVideoEncoderHandle NyzroVideoEncoderHandle;
+
+int32_t nyzro_vid_encode_open(
+    uint32_t width,
+    uint32_t height,
+    uint32_t fps_num,
+    uint32_t fps_den,
+    uint32_t has_alpha,
+    uint8_t quality,
+    uint32_t gop_size,
+    NyzroVideoEncoderHandle** out_handle
+);
+
+int32_t nyzro_vid_encode_open_ex(
+    uint32_t width,
+    uint32_t height,
+    uint32_t fps_num,
+    uint32_t fps_den,
+    uint32_t has_alpha,
+    uint32_t audio_sample_rate,
+    uint32_t audio_channels,
+    uint8_t quality,
+    uint32_t gop_size,
+    NyzroVideoEncoderHandle** out_handle
+);
+
+int32_t nyzro_vid_encode_push_rgba(
+    NyzroVideoEncoderHandle* handle,
+    const uint8_t* rgba,
+    size_t rgba_len
+);
+
+int32_t nyzro_vid_encode_push_rgba_audio(
+    NyzroVideoEncoderHandle* handle,
+    const uint8_t* rgba,
+    size_t rgba_len,
+    const int16_t* pcm_i16,
+    size_t pcm_samples
+);
+
+int32_t nyzro_vid_encode_finish(
+    NyzroVideoEncoderHandle* handle,
+    uint8_t** out_data,
+    size_t* out_len
+);
+
+void nyzro_vid_free_bytes(uint8_t* ptr, size_t len);
+
+void nyzro_vid_encode_close(NyzroVideoEncoderHandle* handle);
+
+/* --- Trained Zstd Dictionary & Low-Latency Packet Codec (SDK-01 / SDK-04) --- */
+
+/* Free *out_dict_ptr via nyzro_free_buffer(*out_dict_ptr, *out_dict_len). */
+int32_t nyzro_dict_train(
+    const uint8_t* const* sample_ptrs,
+    const size_t* sample_lens,
+    size_t sample_count,
+    size_t max_dict_bytes,
+    uint8_t** out_dict_ptr,
+    size_t* out_dict_len
+);
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_dict_compress(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    const uint8_t* dict_ptr,
+    size_t dict_len,
+    int32_t level,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_dict_decompress(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    const uint8_t* dict_ptr,
+    size_t dict_len,
+    size_t max_out_bytes,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- Structured Columnar / Template Buffer Codec (SDK-25, NYZT frame) --- */
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_table_pack(
+    const char* format_hint,
+    const uint8_t* src_ptr,
+    size_t src_len,
+    int32_t level,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_table_unpack(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    size_t max_out_bytes,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- In-Memory Savegame Delta Snapshots (SDK-12, NYZS frame) --- */
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_save_diff(
+    const uint8_t* base_ptr,
+    size_t base_len,
+    const uint8_t* new_ptr,
+    size_t new_len,
+    int32_t level,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_save_apply(
+    const uint8_t* base_ptr,
+    size_t base_len,
+    const uint8_t* patch_ptr,
+    size_t patch_len,
+    size_t max_out_bytes,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- Lossless Image Transcoder (SDK-20, NYZI frame: PNG/BMP/TGA/DDS) --- */
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_img_pack_lossless(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    int32_t level,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_img_unpack_lossless(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    size_t max_out_bytes,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- Multi-Volume Recovery Volumes (.rev) (SDK-23, Reed-Solomon GF(2^8)) --- */
+
+int32_t nyzro_rev_create(
+    const char* path_cstr,
+    uint32_t parity_count,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+int32_t nyzro_rev_repair(
+    const char* path_cstr,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- In-Memory Archive Builder (SDK-11) & SFX Builder (APP-03) --- */
+
+typedef struct NyzroMemEntry {
+    const char* rel_path;
+    const uint8_t* data_ptr;
+    size_t data_len;
+} NyzroMemEntry;
+
+/* Packs in-memory buffers into a complete .nzo archive in memory.
+ * Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_pack_mem(
+    const NyzroMemEntry* entries,
+    size_t entry_count,
+    uint32_t profile_code,
+    uint32_t use_gpu,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* Builds a standalone self-extracting executable from a nyzro-unpack stub and .nzo archive. */
+int32_t nyzro_sfx_build(
+    const char* stub_path,
+    const char* archive_path,
+    const char* output_path,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- Shader / PSO Pipeline Cache Compressor (SDK-22, NYSH frame) --- */
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_shader_pack(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    int32_t level,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_shader_unpack(
+    const uint8_t* src_ptr,
+    size_t src_len,
+    size_t max_out_bytes,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- In-Place Atomic Archive Update (APP-04) --- */
+
+int32_t nyzro_archive_update(
+    const char* archive_path,
+    const char* add_path_or_null,
+    const char* delete_rel_path_or_null,
+    uint32_t profile_code,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- Journaled Time-Travel Snapshots (SDK-24 / APP-24) --- */
+
+int32_t nyzro_journal_commit(
+    const char* archive_path,
+    const char* input_dir,
+    const char* message_or_null,
+    uint32_t profile_code,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+int32_t nyzro_journal_log(
+    const char* archive_path,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* Pass rev = 0 to restore the latest revision. */
+int32_t nyzro_journal_restore(
+    const char* archive_path,
+    uint64_t rev,
+    const char* output_dir,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- Ed25519 Content Signing & Verification (SDK-09) --- */
+
+int32_t nyzro_ed25519_keygen(
+    uint8_t* out_secret_32,
+    uint8_t* out_public_32
+);
+
+int32_t nyzro_ed25519_sign(
+    const uint8_t* secret_32,
+    const uint8_t* data_ptr,
+    size_t data_len,
+    uint8_t* out_sig_64
+);
+
+/* Returns NYZRO_OK (0) when valid, NYZRO_ERR_AUTHENTICATION_FAILED (-15) on mismatch. */
+int32_t nyzro_ed25519_verify(
+    const uint8_t* public_32,
+    const uint8_t* data_ptr,
+    size_t data_len,
+    const uint8_t* sig_64
+);
+
+/* --- Ephemeral Custom Key-Provider Callback (SDK-10) --- */
+
+typedef int32_t (*NyzroKeyProviderCallback)(
+    const char* archive_path,
+    uint8_t* out_key_buf,
+    size_t out_key_cap,
+    size_t* out_key_len,
+    void* user_data
+);
+
+/* Returns a NyzroArchiveHandle* (unmount via nyzro_unmount_archive), or NULL on error. */
+void* nyzro_vfs_open_with_key_provider(
+    const char* archive_path,
+    NyzroKeyProviderCallback key_cb,
+    void* user_data,
+    uint32_t use_gpu,
+    uint32_t cache_mb
+);
+
+/* --- Frame-Budget Preloader & Priority Prefetch Queue (SDK-05 / SDK-06) --- */
+
+int32_t nyzro_vfs_prefetch_priority(
+    NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint32_t priority_score
+);
+
+int32_t nyzro_vfs_cancel_prefetch(
+    NyzroArchiveHandle* handle,
+    const char* rel_path
+);
+
+/* Returns count of entries warmed during this tick (>= 0), or negative error code. */
+int32_t nyzro_vfs_tick(
+    NyzroArchiveHandle* handle,
+    uint32_t budget_us
+);
+
+/* --- Opt-In Oodle-Style BCn Texture RDO (SDK-02) --- */
+
+/* Smooths BC1/BC3/BC4/BC5 DDS endpoints (lambda: 0=exact, 1..=4=stronger).
+ * Free *out_ptr via nyzro_free_buffer(*out_ptr, *out_len). */
+int32_t nyzro_tex_rdo_bc(
+    const uint8_t* dds_ptr,
+    size_t dds_len,
+    uint32_t lambda,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
+/* --- Fast CI Build Cache Key (SDK-18) --- */
+
+/* Writes a 64-char SHA-256 hex digest (+ NUL) derived from SDK version, profile_code,
+ * file length, mtime, and first/last 64 KiB sample windows.
+ * Pass out_hex_buf = NULL or out_hex_cap = 0 to probe required length (64; alloc 65). */
+int32_t nyzro_build_cache_key(
+    const char* path_cstr,
+    uint32_t profile_code,
+    uint8_t* out_hex_buf,
+    size_t out_hex_cap
+);
+
+/* --- Wwise / FMOD Audio Bank Header Inspector (SDK-21) --- */
+
+/* Writes JSON metadata for BKHD/AKPK/FSB5/RIFF-embedded FSB5 banks (+ NUL).
+ * Pass out_json_buf = NULL or out_json_cap = 0 to probe required length. */
+int32_t nyzro_audio_bank_inspect_json(
+    const char* path_cstr,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- OpenTelemetry OTLP JSON VFS Metrics (SDK-19) --- */
+
+/* Writes OTLP resourceMetrics JSON (+ NUL). Pass NULL/0 to probe required length. */
+int32_t nyzro_vfs_otel_metrics_json(
+    const NyzroArchiveHandle* handle,
+    const char* service_name_cstr,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- Console / Custom Platform IO Hooks (SDK-14) --- */
+
+typedef struct NyzroPlatformIo {
+    uint32_t struct_size;
+    uint32_t flags;
+    void* user_data;
+    int32_t (*pread_cb)(
+        const char* path_cstr,
+        uint64_t offset,
+        uint8_t* dst_buf,
+        size_t len,
+        size_t* out_read,
+        void* user_data
+    );
+    int32_t (*file_size_cb)(
+        const char* path_cstr,
+        uint64_t* out_size,
+        void* user_data
+    );
+} NyzroPlatformIo;
+
+int32_t nyzro_set_platform_io(const NyzroPlatformIo* io);
+int32_t nyzro_reset_platform_io(void);
+int32_t nyzro_platform_io_active(void);
+int32_t nyzro_platform_pread(
+    const char* path_cstr,
+    uint64_t offset,
+    uint8_t* dst_buf,
+    size_t len,
+    size_t* out_read
+);
+
+/* --- DirectStorage Bridge Probe & Staging Range Reader (SDK-03) --- */
+
+/* Writes DirectStorage capability JSON (+ NUL). Pass NULL/0 to probe required length. */
+int32_t nyzro_directstorage_probe_json(
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+int32_t nyzro_directstorage_read_range(
+    NyzroArchiveHandle* handle,
+    const char* rel_path,
+    uint64_t offset,
+    size_t len,
+    uint8_t* dst_buf,
+    size_t dst_cap,
+    size_t* out_written
+);
+
+/* --- Shared-Cache Multi-Handle VFS Mount (SDK-26) --- */
+
+int32_t nyzro_vfs_mount_shared(
+    const char* archive_nzo,
+    const char* password,
+    uint32_t use_gpu,
+    uint32_t cache_mb,
+    NyzroArchiveHandle** out_handle
+);
+
+int32_t nyzro_vfs_shared_refcount(const NyzroArchiveHandle* handle);
+
+/* --- NyzVid Hardware Encoder Probe (SDK-17) --- */
+
+/* Writes NVENC/AMF/QSV availability JSON (+ NUL). Pass NULL/0 to probe required length. */
+int32_t nyzro_vid_hw_encoders_json(
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* --- In-Memory Archive Reader C-ABI (SDK-13) --- */
+
+/* Lists entries of an in-memory .nzo buffer as JSON (+ NUL). Pass NULL/0 to probe length. */
+int32_t nyzro_mem_archive_list_json(
+    const uint8_t* nzo_ptr,
+    size_t nzo_len,
+    uint8_t* out_json_buf,
+    size_t out_json_cap
+);
+
+/* Extracts one entry from an in-memory .nzo buffer. Free *out_ptr via nyzro_free_buffer. */
+int32_t nyzro_mem_archive_extract_entry(
+    const uint8_t* nzo_ptr,
+    size_t nzo_len,
+    const char* rel_path,
+    uint8_t** out_ptr,
+    size_t* out_len
+);
+
 #ifdef __cplusplus
 }
 #endif

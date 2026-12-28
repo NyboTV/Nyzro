@@ -10,6 +10,7 @@
 #include "Logging/LogMacros.h"
 #include "Misc/Paths.h"
 #include "Modules/ModuleManager.h"
+#include "NyzroPlatformFile.h"
 
 class FNyzroVfsModule : public IModuleInterface
 {
@@ -66,6 +67,8 @@ public:
 
     virtual void ShutdownModule() override
     {
+        // Always uninstall and unmount before unloading the native SDK library.
+        FNyzroPlatformFile::UninstallPlatformFile();
         if (LibraryHandle != nullptr)
         {
             FPlatformProcess::FreeDllHandle(LibraryHandle);

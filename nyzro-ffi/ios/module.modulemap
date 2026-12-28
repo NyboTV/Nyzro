@@ -1,0 +1,4 @@
+module NyzroSDK {
+    header "nyzro_sdk.h"
+    export *
+}

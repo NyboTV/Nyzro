@@ -1,31 +1,31 @@
 {
-  "version": "0.3.0",
-  "release_notes": "Nyzro v0.3.0: Virtual Drive Recycle Bin & Live-Copy-Turbo, Load-Order Boot-Sequence Packing, Zero-Temp Split Streaming, Unity Addressables IResourceProvider, AI/ML Delta Patching & Tensor Streaming, Remote HTTP-Range VFS Mount, and Async NVMe Game VFS Streaming.",
+  "version": "0.4.0",
+  "release_notes": "Nyzro v0.4.0: 6.45x faster 8-bit PNG & 2.19x-3.34x faster DDS, 24/24 lossless benchmark wins, 52 new SDK/App features, NyzVid GPU video codec, UE5 IPlatformFile VFS, Hybrid Drive Reformat, CryptoBlind 8 modes, and iOS XCFramework.",
   "files": [
     {
       "relative_path": "NyzroStudio.exe",
-      "size": 31255040,
-      "sha256": "2a9ec99fd2c44b02e2f47eba3c514d1c635e9bf51ed2d8ef64dd63c7dfa8b869",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.3.0/NyzroStudio.exe"
+      "size": 32915456,
+      "sha256": "f1d143c82d2ed13009cfec25dbda7223ef29efb018ef9251dfc9b71ec637da4c",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.4.0/NyzroStudio.exe"
     },
     {
       "relative_path": "nyzro.exe",
-      "size": 24110592,
-      "sha256": "548ed780f5c0ccd81b2f602d20d2951ac562c402b3e53b1cf36883ad3bfc311a",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.3.0/nyzro.exe"
+      "size": 26804224,
+      "sha256": "2b12740df2ad0ff7bafc1073fb40820130dd6bc5d9e627b524f9dd8592b8d5e7",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.4.0/nyzro.exe"
     },
     {
       "relative_path": "Nyzro-Uninstall.exe",
-      "size": 13085696,
-      "sha256": "42f97122b1740b6896cbde488d99e8623155be4115a86a7a891c9a9338fe10c6",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.3.0/Nyzro-Uninstall.exe"
+      "size": 13633536,
+      "sha256": "b9b69bd3fc4c0a554fb84dc723c6c6472506e952966f604154750778e9a5e4d6",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.4.0/Nyzro-Uninstall.exe"
     },
     {
       "relative_path": "nyzro_shell_ext.dll",
       "size": 403968,
-      "sha256": "0fa74289eb350ba863df762620d02f5c1b687cf92cb5f60a8f15bae1200f8784",
-      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.3.0/nyzro_shell_ext.dll"
+      "sha256": "213b34c115e53e8af6c7628afa24595e164e4e9d33e71a3053e0a46f5b6f0600",
+      "download_url": "https://github.com/NyboTV/Nyzro/releases/download/updater-win-x64-v0.4.0/nyzro_shell_ext.dll"
     }
   ],
-  "signature_b64": "c3MDR1dhPRjnH9MqWyBK2D361fS186ZfnjKH76aT7jz16IgS0EoJN9AaClSdrKOFxbbqCGVYmjFBGqzt1kDqAg"
+  "signature_b64": "HvV86K_XhfwLy4GkVCmSRMW1Utx5ziZdEY28PepZnyW_xu7-2cjz8PXA8KBiNSTusKP9Y7a65dBQcVra9NN8CA"
 }

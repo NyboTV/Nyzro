@@ -12,8 +12,8 @@
 
   <!-- Scale: 1% = 5.8 px starting at x=190 (max 60.85% -> 352.9 px) -->
   <g font-family="Segoe UI, Inter, sans-serif" font-size="11.5">
-    <!-- Corpus 1: Game Files (FS25 Textures & 3D, 260.81 MiB, 173 files) -->
-    <text x="28" y="112" fill="#38BDF8" font-size="13" font-weight="700">Game Files: FS25 Textures &amp; 3D Assets (260.81 MiB, 173 files · 3x median except max/mx9)</text>
+    <!-- Corpus 1: Game Files (DirectX Textures & 3D, 260.81 MiB, 173 files) -->
+    <text x="28" y="112" fill="#38BDF8" font-size="13" font-weight="700">Game Files: DirectX Textures &amp; 3D Assets (260.81 MiB, 173 files · 3x median except max/mx9)</text>
 
     <!-- 57.41% * 5.8 = 333.0 -->
     <text x="180" y="134" text-anchor="end" fill="#4ADE80" font-weight="700">nyzro max</text>
@@ -96,6 +96,6 @@
     <rect x="190" y="486" width="108.5" height="14" rx="3" fill="#64748B"/>
     <text x="306" y="497" fill="#CBD5E1">18.70% (38.97 MiB · pack 6.07s · 345.8 MiB/s)</text>
 
-    <text x="28" y="532" fill="#94A3B8" font-size="10.5">All Nyzro Game Files (FS25) profiles sweep both 7-Zip -mx9 (max/optimal size &amp; speed) and WinRAR -m5 -s (game-vfs/fast throughput).</text>
+    <text x="28" y="532" fill="#94A3B8" font-size="10.5">All Nyzro Game Files profiles sweep both 7-Zip -mx9 (max/optimal size &amp; speed) and WinRAR -m5 -s (game-vfs/fast throughput).</text>
   </g>
 </svg>

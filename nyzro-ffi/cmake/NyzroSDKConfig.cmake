@@ -63,6 +63,19 @@ elseif(ANDROID)
         INTERFACE_INCLUDE_DIRECTORIES "${NyzroSDK_INCLUDE_DIRS}"
         INTERFACE_COMPILE_FEATURES cxx_std_17
     )
+elseif(IOS)
+    if(CMAKE_OSX_SYSROOT MATCHES "iphonesimulator")
+        set(_NYZRO_IOS_A "${NyzroSDK_ROOT_DIR}/lib/ios-sim-arm64/libnyzro_sdk.a")
+    else()
+        set(_NYZRO_IOS_A "${NyzroSDK_ROOT_DIR}/lib/ios-arm64/libnyzro_sdk.a")
+    endif()
+    add_library(Nyzro::SDK STATIC IMPORTED)
+    set_target_properties(Nyzro::SDK PROPERTIES
+        IMPORTED_LOCATION "${_NYZRO_IOS_A}"
+        INTERFACE_INCLUDE_DIRECTORIES "${NyzroSDK_INCLUDE_DIRS}"
+        INTERFACE_LINK_LIBRARIES "-framework Security;-framework Foundation"
+        INTERFACE_COMPILE_FEATURES cxx_std_17
+    )
 elseif(APPLE)
     if(CMAKE_OSX_ARCHITECTURES MATCHES "x86_64" OR CMAKE_SYSTEM_PROCESSOR MATCHES "x86_64|AMD64")
         set(_NYZRO_DYLIB "${NyzroSDK_ROOT_DIR}/bin/macos-x64/libnyzro_sdk.dylib")

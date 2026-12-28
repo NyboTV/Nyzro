@@ -16,6 +16,13 @@
 
 ## 1. Test Hardware, Versions & Methodology
 
+- **Latest Local Engine Highlights (`v0.4.0` prep, neutral workloads):**
+  - **24-target lossless sweep (`976.18 MB` mixed binaries, textures, structured data, PDFs, audio, containers):** `Nyzro Smart` **`282.25 MB` (`28.91%`, `-17.42%` vs. WinRAR 7.23 Best Solid, `-33.34%` vs. ZIP6)** · `Nyzro Ultra` **`268.11 MB` (`27.46%`, `-21.56%` vs. WinRAR 7.23, `-36.68%` vs. ZIP6)** (`24/24` wins in both profiles, 100% SHA-256 bit-exact).
+  - **Zstd MT `JobSize` + `OverlapSizeLog(4)` speedup (`v0.4.0` prep):**
+    - Large 8-bit PNG (`12.78 MB`): **`39.02 s → 6.05 s` (`6.45x` faster)**, **`11.34 MB` (`88.75%`, `-34.9 KB` smaller)**, `9.2 ms` verify.
+    - DirectX texture folder (`122.67 MB`, 261 `.dds` files): **`28.46 s → 12.99 s` (`2.19x` faster)**, **`97.86 MB` (`79.78%`)**, `54.1 ms` verify.
+  - **Pure-Rust `64 MiB` Radix-LZMA2 & `VREG` speedups:** Native 64-bit game binary (`98.6 MB`) **`41.26 s → 19.34 s` (`2.13x`)** at `23.69%`; mixed game asset folder (`275.5 MB`, 5,071 files) **`42.61 s → 27.39 s` (`1.56x`)** at `10.23%`; compressed archive (`.scs`, `28.0 MB`) **`14.03 s → 12.29 s`** at `37.58%` (`-55.56%` vs. WinRAR).
+
 - **Reference Workstation:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060** · 31.8 GiB RAM · Local NVMe SSD.
 - **Explicit Version Transparency:** Every section below states the exact Nyzro release version measured (`v0.3.0` for Section 2; `v0.2.4` for Sections 3, 4, and 5.1–5.2; `v0.2.5` for Section 5.3) so numbers from different releases are never mixed.
 - **Run Settings:** [`scripts/benchmark_reproduce.py`](../scripts/benchmark_reproduce.py) invokes `nyzro.exe` with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` tested on `fast`).
@@ -41,7 +48,7 @@ Measured side-by-side on the reference workstation (local NVMe pack → cross-dr
 
 - **Single-Pass Stream-Order + Parallel-NYZS Unpacker (`v0.3.0`):** Decodes all `6,010/6,010` solid streams strictly `1.0x` in sequential archive-offset order across CPU cores while parallelizing `NYZS` reverse transforms on large monoliths (`> 256 MiB`).
 
-### 2.2 `50.35 GiB` Unreal Engine `.pak` Steam Game (`VEIN`, `v0.3.0` `game-vfs` SDK Test)
+### 2.2 `50.35 GiB` Unreal Engine `.pak` Steam Game (`v0.3.0` `game-vfs` SDK Test)
 
 - **Input:** `54,064,976,324 bytes` (`50.35 GiB`, `121` files — `92.8%` Unreal Engine `.pak` archives + `1.99 GB` `.pdb` symbols).
 - **Command / Profile:** `nyzro pack --profile game-vfs --full-power` (`2 MiB` VFS micro-solid random-access blocks, Vulkan RTX 4060 acceleration, `--verify full`).
@@ -52,7 +59,7 @@ Measured side-by-side on the reference workstation (local NVMe pack → cross-dr
 
 - **NTFS Drive Optimizer (`nyzro optimize` & Studio Tab):** Live-verified on Windows 11 NTFS (`wof.sys` `XPRESS8K` / `XPRESS16K` / `LZX`):
   - Synthetic corpus: `10.83 MiB → 4.44 MiB` (`-59.0%` `XPRESS8K`), `4.22 MiB` (`LZX`).
-  - Real Steam installation of ***Crime Simulator***: **`17 GB → 10 GB`** on `Fast` (`XPRESS8K`), **`17 GB → 8.8 GB`** on `Max` (`LZX`) vs. Windows built-in `compact` at `12.4 GB`.
+  - Real commercial Steam game installation: **`17 GB → 10 GB`** on `Fast` (`XPRESS8K`), **`17 GB → 8.8 GB`** on `Max` (`LZX`) vs. Windows built-in `compact` at `12.4 GB`.
   - Verified 0-write SSD Guard skip on high-entropy packs, automatic system/anti-cheat/save/shader exclusions, and 1-click lossless rollback (`100%` SHA-256 bit-exact).
 - **7-Zip / NanaZip Plugin (`Formats/nyzro.dll`):** Live-verified against **`7-Zip 26.01 x64`** (`7z l`, `7z t`, `7z x` on plain & AES-256-GCM encrypted `.nzo`, wrong-password rejection, Unicode paths, empty directories, `100%` SHA-256 bit-exact).
 - **Total Commander Plugin (`nyzro.wcx64`):** Verified across full Unicode WCX lifecycle (`CanYouHandleThisFileW`, `OpenArchiveW`, `ReadHeaderExW`, `ProcessFileW` Skip/Test/Extract, `PkSetCryptCallbackW` encrypted prompt, `100%` SHA-256 bit-exact).
