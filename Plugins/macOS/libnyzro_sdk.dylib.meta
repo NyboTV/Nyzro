@@ -1,0 +1,28 @@
+fileFormatVersion: 2
+guid: efea5620a03259a2ba1628619fa24081
+PluginImporter:
+  externalObjects: {}
+  serializedVersion: 2
+  iconMap: {}
+  executionOrder: {}
+  defineConstraints: []
+  isPreloaded: 0
+  isOverridable: 0
+  isExplicitlyReferenced: 0
+  validateReferences: 1
+  platformData:
+  - first:
+      Editor: Editor
+    enabled: 1
+    settings:
+      CPU: ARM64
+      DefaultValueInitialized: true
+      OS: OSX
+  - first:
+      Standalone: OSXUniversal
+    enabled: 1
+    settings:
+      CPU: ARM64
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
