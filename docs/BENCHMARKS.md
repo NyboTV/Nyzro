@@ -1,320 +1,277 @@
-# Verified Benchmarks & Methodology
+# Verified Benchmarks & Methodology (`v0.4.1`)
 
-> Reproducible side-by-side compression, decompression, Zero-Disk Game-VFS, live Unity 6 3D full-game builds, 220 GiB workspace stress tests, AI model streaming, and `.nyzd` binary delta benchmarks for **Nyzro**.
+> Reproducible side-by-side compression, decompression, Reed-Solomon self-healing, Zero-Disk Game-VFS, 220 GiB workspace stress tests, AI model streaming, and `.nyzd` binary delta benchmarks for **Nyzro `v0.4.1`**.
 
 ## Contents
 
 1. [Test Hardware, Versions & Methodology](#1-test-hardware-versions--methodology)
-2. [`v0.3.0` Highlights: 220 GiB Workspace, 50 GiB UE `.pak` & Plugins](#2-v030-highlights-220-gib-workspace-50-gib-ue-pak--plugins)
-3. [Standard & Game-Asset Corpora (All 6 Datasets — `v0.2.4`)](#3-standard--game-asset-corpora-all-6-datasets--v024)
-4. [Zero-Disk Game-VFS & `.nyzd` Delta Patching (`v0.2.4`)](#4-zero-disk-game-vfs--nyzd-delta-patching-v024)
-5. [Large Real-World Workloads, Conversion, AI/ML & `v0.2.5` Regression](#5-large-real-world-workloads-conversion-aiml--v025-regression)
-6. [Honest Trade-Offs (Where Competitors Still Win)](#6-honest-trade-offs-where-competitors-still-win)
-7. [Reproduce Locally & Community Benchmarks](#7-reproduce-locally--community-benchmarks)
+2. [`v0.4.1` Side-by-Side Comparison (`Default` vs. `Calibrated`, Windows x64)](#2-v041-side-by-side-comparison-default-vs-calibrated-vs-7-zip-2606-winrar-723-zstd-160)
+3. [Linux 4-vCPU Server Benchmarks (Ubuntu VPS, `nyzro 0.4.0`)](#3-linux-4-vcpu-server-benchmarks-ubuntu-vps-nyzro-040)
+4. [Reed-Solomon FEC Self-Healing & `v0.4.1` Peak-RAM / Speed Improvements](#4-reed-solomon-fec-self-healing--v041-peak-ram--speed-improvements)
+5. [`v0.3.0` Large Workspace & Drive Optimizer Highlights](#5-v030-large-workspace--drive-optimizer-highlights)
+6. [Zero-Disk Game-VFS, `.nyzd` Delta Patching & AI Model Shrinker (`v0.2.4`–`v0.2.5`)](#6-zero-disk-game-vfs-nyzd-delta-patching--ai-model-shrinker-v024v025)
+7. [Honest Trade-Offs (Where Competitors Still Win)](#7-honest-trade-offs-where-competitors-still-win)
+8. [Reproduce Locally & Community Benchmarks](#8-reproduce-locally--community-benchmarks)
 
 ---
 
 ## 1. Test Hardware, Versions & Methodology
 
-- **Latest Local Engine Highlights (`v0.4.0` prep, neutral workloads):**
-  - **24-target lossless sweep (`976.18 MB` mixed binaries, textures, structured data, PDFs, audio, containers):** `Nyzro Smart` **`282.25 MB` (`28.91%`, `-17.42%` vs. WinRAR 7.23 Best Solid, `-33.34%` vs. ZIP6)** · `Nyzro Ultra` **`268.11 MB` (`27.46%`, `-21.56%` vs. WinRAR 7.23, `-36.68%` vs. ZIP6)** (`24/24` wins in both profiles, 100% SHA-256 bit-exact).
-  - **Zstd MT `JobSize` + `OverlapSizeLog(4)` speedup (`v0.4.0` prep):**
-    - Large 8-bit PNG (`12.78 MB`): **`39.02 s → 6.05 s` (`6.45x` faster)**, **`11.34 MB` (`88.75%`, `-34.9 KB` smaller)**, `9.2 ms` verify.
-    - DirectX texture folder (`122.67 MB`, 261 `.dds` files): **`28.46 s → 12.99 s` (`2.19x` faster)**, **`97.86 MB` (`79.78%`)**, `54.1 ms` verify.
-  - **Pure-Rust `64 MiB` Radix-LZMA2 & `VREG` speedups:** Native 64-bit game binary (`98.6 MB`) **`41.26 s → 19.34 s` (`2.13x`)** at `23.69%`; mixed game asset folder (`275.5 MB`, 5,071 files) **`42.61 s → 27.39 s` (`1.56x`)** at `10.23%`; compressed archive (`.scs`, `28.0 MB`) **`14.03 s → 12.29 s`** at `37.58%` (`-55.56%` vs. WinRAR).
-
-- **Reference Workstation:** Windows 11 x64 (`26200`) · **Intel Core i7-13700F** (24 logical threads) · **NVIDIA GeForce RTX 4060** · 31.8 GiB RAM · Local NVMe SSD.
-- **Explicit Version Transparency:** Every section below states the exact Nyzro release version measured (`v0.3.0` for Section 2; `v0.2.4` for Sections 3, 4, and 5.1–5.2; `v0.2.5` for Section 5.3) so numbers from different releases are never mixed.
-- **Run Settings:** [`scripts/benchmark_reproduce.py`](../scripts/benchmark_reproduce.py) invokes `nyzro.exe` with `--no-calibration` and default **full 2x SHA-256 Verify-on-Write** (`--verify full`, plus `--verify skip` tested on `fast`).
-- **Medians & Iteration Counts:** Standard corpora (`160–261 MiB`) reside on local NVMe under warm OS page cache:
-  - **`nyzro fast`, `fast --verify skip`, `optimal`, `game-vfs`, `7-Zip -mx5`, and `WinRAR -m3 / -m5 -s`** report **3-run medians** (`--runs 3`, with exact `[min..max]` pack times).
-  - Heavy **`nyzro max` and `7-Zip -mx9`** were measured in **1-run concurrent** side-by-side passes (`--sevenzip-levels 9` / `--profiles max`).
-- **Concurrent vs. External Size References:** `nyzro.exe`, native `7-Zip 26.01` (`-t7z -mx=5/-mx=9 -mmt=on`), and `WinRAR 7.23` (`-m3`, `-m5 -s`) ran concurrently side-by-side on identical directories. `Zstd 1.6.0` and `LZ4 1.11.1` were not installed on the original reference host; their deterministic archive sizes over POSIX `tar` (`tar -cf - | zstd`/`lz4`) on identical unchanged corpora are included as size references with timings omitted (`—`). Running `benchmark_reproduce.py` on a machine with `zstd` / `lz4` installed automatically runs live concurrent timings.
-- **Units:** `MiB` = `1,048,576` bytes (`KiB` = `1,024` bytes); `MiB/s = raw_MiB / elapsed_s`. Commercial Oodle Kraken/Selkie libraries are not open-source redistributables and are excluded.
+- **Reference Workstation:** Windows 11 x64 (`10.0.26200`) · **13th Gen Intel Core i7-13700F** (16 cores / 24 logical threads) · **NVIDIA GeForce RTX 4060** · `31.8 GiB` RAM · Local NVMe SSD.
+- **Section 2 Tools (Live Concurrent Same-Machine Run, `2026-12-30`):**
+  - **`nyzro 0.4.1`** (`--no-calibration --verify full` — includes full 2x SHA-256 readback verification inside pack time!)
+  - **`7-Zip (a) 26.06 (x64)`** (`-t7z -mx=5/-mx=9 -mmt=on`)
+  - **`WinRAR / RAR 7.23 x64`** (`-m3`, `-m5 -s`)
+  - **`Zstandard CLI (64-bit) v1.6.0`** (`-3 -T0`, `-19 -T0`, `--ultra -22 -T0`; piped via Windows `tar` for directories, direct file for `rust-lld.exe`)
+- **Profile Naming:** Current Nyzro profiles are **`fast`**, **`smart`** *(CLI default: `optimal` / `smart`)*, **`ultra`** *(CLI: `max` / `ultra`)*, and **`game-vfs`**. All historical runs below are explicitly tagged with their release version so numbers from different releases are never mixed.
+- **Units:** `MiB` = `1,048,576` bytes (`KiB` = `1,024` bytes); `MiB/s = raw_MiB / elapsed_s`. Proprietary Oodle libraries are not redistributable and are excluded.
 
 ---
 
-## 2. `v0.3.0` Highlights: 220 GiB Workspace, 50 GiB UE `.pak` & Plugins
+## 2. `v0.4.1` Side-by-Side Comparison (`Default` vs. `Calibrated` vs. `7-Zip 26.06`, `WinRAR 7.23`, `Zstd 1.6.0`)
 
-### 2.1 `220.96 GiB` Mixed Dev Workspace Stress Test (`543,056` Files, `v0.3.0`)
+Visual overview: ![Nyzro v0.4.1 Benchmarks SVG](charts/benchmark_v041_comparison.svg)
 
-Measured side-by-side on the reference workstation (local NVMe pack → cross-drive move → NVMe unpack) using each tool's default everyday profile (`--verify full` enabled on Nyzro):
+Every Nyzro run below uses `--verify full` (full 2x SHA-256 readback verification included inside pack time) in two distinct modes:
+- **`Default` (`--no-calibration`):** Gentle universal thread caps (`40%` `fast` / `50%` `smart` / `60%` `ultra` — e.g. `10/12/14` on 24T, `6/8/10` on 16T, `3/4/5` on 8T, `2/2/3` on 4T) and conservative RAM limits so any PC stays responsive with zero setup.
+- **`Calibrated` (`nyzro calibrate --save`):** Once-per-machine benchmark measured on this workstation (`schema_version=4`: NVMe `2,150 MB/s` read / `1,839 MB/s` write, `128 MiB` optimal buffer at `1,748 MB/s`, **`12/18/20` threads** for `fast`/`smart`/`ultra`, `use_gpu_cdc=false` / `use_gpu_lz_coder=false` because CPU beat RTX 4060 on small blocks). Compute-bound `smart`/`ultra` scaling is decoupled from the memory-bound `Zstd-L7` bandwidth knee (`75%/83%` vs. `50%` `fast`).
 
-| Tool / Profile (`v0.3.0` Stress Test) | Archive Size | Space Saved | Pack Time | Cross-Drive Move | Unpack Time | Unpack Peak RAM | Integrity Verification |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **`nyzro optimal`** *(default + full verify)* | **`59.43 GiB`** (`26.89%`) | **`73.11%` (`161.53 GiB`)** | **`1h 23m 29s`** *(incl. 41.4s readback verify, 91.13 GB dedup)* | **`21.0 s`** | `19m 28s` (`193.66 MiB/s`) | **`~2.2 GiB`** | All `543,056` files SHA-256 + `1,000/1,000` random spot-check bit-exact |
-| `7-Zip 26.01 x64 -t7z -mx=5` *(Normal)* | `71.81 GiB` (`32.50%`) | `67.50%` (`149.15 GiB`) | `2h 12m 59s` *(+49m 30s slower)* | `25.9 s` | `17m 26s` | `6.38 GiB` *(7.77 GiB pack)* | CRC-32 |
-| `WinRAR 7.23 x64 -m3` *(Normal)* | `80.16 GiB` (`36.28%`) | `63.72%` (`140.80 GiB`) | `53m 45s` | `71.8 s` | `15m 00s` | — | CRC-32 |
+### 2.1 Mixed Files — Silesia Corpus (`202.12 MiB` / `211,938,580 B`, 12 files)
 
-- **Single-Pass Stream-Order + Parallel-NYZS Unpacker (`v0.3.0`):** Decodes all `6,010/6,010` solid streams strictly `1.0x` in sequential archive-offset order across CPU cores while parallelizing `NYZS` reverse transforms on large monoliths (`> 256 MiB`).
-
-### 2.2 `50.35 GiB` Unreal Engine `.pak` Steam Game (`v0.3.0` `game-vfs` SDK Test)
-
-- **Input:** `54,064,976,324 bytes` (`50.35 GiB`, `121` files — `92.8%` Unreal Engine `.pak` archives + `1.99 GB` `.pdb` symbols).
-- **Command / Profile:** `nyzro pack --profile game-vfs --full-power` (`2 MiB` VFS micro-solid random-access blocks, Vulkan RTX 4060 acceleration, `--verify full`).
-- **Measured Output:** **`38,566,494,441 bytes` (`35.92 GiB`)** — **Ratio `71.33%` (`-28.67%` / `14.43 GiB` saved)** in **`12m 50s` (`769.3 s`, `67.02 MB/s`)** including **`20.2 s` full SHA-256 readback verify**.
-- **Pipeline Breakdown:** GPU chunk deduplication eliminated **`9.55 GiB`** (`10,255,645,388 bytes` across `291,018` duplicate chunks) across already-packed Unreal `.pak` files, while `8` pre-compressed media files (`687.88 MB`) were auto-stored 1:1 with zero wasted CPU time.
-
-### 2.3 Drive Optimizer & Third-Party Unpacker Plugins (`v0.3.0`)
-
-- **NTFS Drive Optimizer (`nyzro optimize` & Studio Tab):** Live-verified on Windows 11 NTFS (`wof.sys` `XPRESS8K` / `XPRESS16K` / `LZX`):
-  - Synthetic corpus: `10.83 MiB → 4.44 MiB` (`-59.0%` `XPRESS8K`), `4.22 MiB` (`LZX`).
-  - Real commercial Steam game installation: **`17 GB → 10 GB`** on `Fast` (`XPRESS8K`), **`17 GB → 8.8 GB`** on `Max` (`LZX`) vs. Windows built-in `compact` at `12.4 GB`.
-  - Verified 0-write SSD Guard skip on high-entropy packs, automatic system/anti-cheat/save/shader exclusions, and 1-click lossless rollback (`100%` SHA-256 bit-exact).
-- **7-Zip / NanaZip Plugin (`Formats/nyzro.dll`):** Live-verified against **`7-Zip 26.01 x64`** (`7z l`, `7z t`, `7z x` on plain & AES-256-GCM encrypted `.nzo`, wrong-password rejection, Unicode paths, empty directories, `100%` SHA-256 bit-exact).
-- **Total Commander Plugin (`nyzro.wcx64`):** Verified across full Unicode WCX lifecycle (`CanYouHandleThisFileW`, `OpenArchiveW`, `ReadHeaderExW`, `ProcessFileW` Skip/Test/Extract, `PkSetCryptCallbackW` encrypted prompt, `100%` SHA-256 bit-exact).
-
----
-
-## 3. Standard & Game-Asset Corpora (All 6 Datasets — `v0.2.4`)
-
-### 3.1 DirectX 3D Simulation Game Assets (`.dds` Textures & 3D Meshes, `260.81 MiB` / `273,475,291 B`, 173 files)
-
-| Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **`nyzro max`** | 1 | **149.73 MiB** | **57.41%** | 59.88 s | 2.05 s | 127.0 MiB/s | 129.9 MiB/s |
-| **`nyzro optimal`** | 3 | **149.97 MiB** | **57.50%** | **10.86 s** `[10.56..10.95]` | **0.70 s** | **372.1 MiB/s** | 401.4 MiB/s |
-| `7-Zip 26.01 -mx9` | 1 | 151.79 MiB | 58.20% | 34.69 s | 2.03 s | 128.8 MiB/s | — |
-| `7-Zip 26.01 -mx5` | 3 | 152.03 MiB | 58.29% | 13.21 s `[13.06..13.28]` | 1.25 s | 209.4 MiB/s | — |
-| **`nyzro game-vfs`** | 3 | **156.45 MiB** | **59.99%** | **3.22 s** `[3.21..3.26]` | **0.29 s** | **902.4 MiB/s** | **1,226.4 MiB/s** |
-| **`nyzro fast` (full verify)** | 3 | **156.96 MiB** | **60.18%** | **1.59 s** `[1.58..2.11]` | **0.28 s** | **919.1 MiB/s** | 1,179.2 MiB/s |
-| `nyzro fast --verify skip` | 3 | 156.96 MiB | 60.18% | **1.31 s** `[1.27..1.32]` | 0.33 s | 799.0 MiB/s | 1,079.1 MiB/s |
-| `WinRAR 7.23 -m5 -s` | 3 | 158.69 MiB | 60.85% | 6.96 s `[6.82..7.04]` | 0.79 s | 331.4 MiB/s | — |
-| `WinRAR 7.23 -m3` | 3 | 158.72 MiB | 60.86% | 3.59 s `[3.52..3.74]` | 0.65 s | 401.5 MiB/s | — |
-
-### 3.2 Mixed Files: Docs, Code & Binaries — Silesia (`202.12 MiB` / `211,938,580 B`, 12 files)
-
-| Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Peak RAM / Notes |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **`nyzro max`** | 1 | **42.01 MiB** | **20.78%** | **37.58 s** | 3.83 s | 52.8 MiB/s | `3,149 / 692 MiB` (`-4.42 MiB` & faster vs `7z -mx9`) |
-| **`nyzro optimal`** | 1 | **43.29 MiB** | **21.42%** | **10.81 s** | 2.38 s | 84.8 MiB/s | `758 / 505 MiB` (`4.02x` faster & `-3.14 MiB` vs `7z -mx9`) |
-| `7-Zip 26.01 -mx9` | 1 | 46.43 MiB | 22.97% | 43.48 s | 1.42 s | 142.2 MiB/s | concurrent baseline |
-| `7-Zip 26.01 -mx5` | 3 | 47.30 MiB | 23.40% | 21.49 s `[21.24..26.91]` | 0.91 s | 221.5 MiB/s | concurrent baseline |
-| `Zstd 1.6.0 --ultra -22` *(size ref)* | ref | 49.87 MiB | 24.67% | — | — | — | deterministic size ref |
-| `Zstd 1.6.0 -19` *(size ref)* | ref | 50.40 MiB | 24.94% | — | — | — | deterministic size ref |
-| **`nyzro game-vfs`** *(Zstd L19)* | 1 | **50.49 MiB** | **24.98%** | **8.81 s** | 0.48 s | **421.0 MiB/s** | `1,071 / 422 MiB` *(beats `WinRAR -m5`)* |
-| `WinRAR 7.23 -m5 -s` | 3 | 50.66 MiB | 25.06% | 6.00 s `[5.97..6.38]` | 0.48 s | 417.0 MiB/s | concurrent baseline |
-| `WinRAR 7.23 -m3` | 3 | 51.71 MiB | 25.58% | 2.66 s `[2.62..2.70]` | 0.48 s | 419.7 MiB/s | concurrent baseline |
-| **`nyzro game-vfs-balanced`** *(L9)* | 1 | 55.26 MiB | 27.34% | **2.79 s** | 0.57 s | 351.6 MiB/s | **294.2 MiB** |
-| **`nyzro fast`** *(full verify)* | 1 | 56.83 MiB | 28.12% | **1.08 s** | **0.25 s** | **803.0 MiB/s** | `417 / 307 MiB` *(1.9x faster unpack vs WinRAR)* |
-| `nyzro fast --verify skip` *(baseline)* | 3 | 56.83 MiB | 28.12% | **1.04 s** `[0.95..1.04]` | **0.29 s** | **693.6 MiB/s** | — |
-| **`nyzro game-vfs-fast`** *(L3)* | 1 | 60.55 MiB | 29.96% | **2.29 s** | 0.58 s | 345.6 MiB/s | **255.7 MiB** |
-| `Zstd 1.6.0 -3` *(size ref)* | ref | 63.15 MiB | 31.24% | — | — | — | deterministic size ref |
-| `LZ4 1.11.1 -9` *(size ref)* | ref | 74.39 MiB | 36.80% | — | — | — | deterministic size ref |
-| `LZ4 1.11.1 -1` *(size ref)* | ref | 95.69 MiB | 47.34% | — | — | — | deterministic size ref |
-
-*(Single-tarball `silesia.tar` (`202.14 MiB`): `nyzro max` packs to **44.76 MiB** (`22.14%`, `46.92 s`) vs `7-Zip -mx9` `46.43 MiB`; `nyzro optimal` packs to **48.79 MiB** (`24.14%`, `18.24 s`, `361.1 MiB/s` unpack) vs `WinRAR -m5 -s` `50.69 MiB`.)*
-
-### 3.3 Large Native Linker Binary — `rust-lld.exe` (`208.37 MiB` / `218,487,717 B`)
-
-| Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Peak RAM / Notes |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **`nyzro max`** | 1 | **31.14 MiB** | **14.95%** | **64.35 s** | 1.70 s | 122.7 MiB/s | `2,697 / 748 MiB` (`-26.5 s` faster vs v0.2.0) |
-| `7-Zip 26.01 -mx9` | 1 | 31.38 MiB | 15.06% | 50.18 s | 1.35 s | 154.0 MiB/s | concurrent baseline |
-| **`nyzro optimal`** | 1 | **32.53 MiB** | **15.61%** | **15.61 s** | **0.87 s** | **240.8 MiB/s** | `1,484 / 749 MiB` (`2.27x` faster & `-2.36 MiB` vs `7z -mx5`) |
-| `7-Zip 26.01 -mx5` | 3 | 34.89 MiB | 16.74% | 35.45 s `[35.35..35.80]` | 1.19 s | 174.8 MiB/s | concurrent baseline |
-| **`nyzro game-vfs` (Zstd-L19)** | 1 | **37.79 MiB** | **18.14%** | **9.41 s** | **0.51 s** | **409.1 MiB/s** | `1,089 / 750 MiB` *(beats `WinRAR -m5` & `Zstd -22`)* |
-| `Zstd 1.6.0 --ultra -22` *(size ref)* | ref | 37.83 MiB | 18.15% | — | — | — | deterministic size ref |
-| `Zstd 1.6.0 -19` *(size ref)* | ref | 38.68 MiB | 18.56% | — | — | — | deterministic size ref |
-| `WinRAR 7.23 -m5 -s` | 3 | 38.97 MiB | 18.70% | 6.07 s `[6.05..6.17]` | 0.60 s | 345.8 MiB/s | concurrent baseline |
-| `WinRAR 7.23 -m3` | 3 | 39.47 MiB | 18.94% | 3.24 s `[3.22..3.29]` | 0.61 s | 341.0 MiB/s | concurrent baseline |
-| **`nyzro fast` (full verify)** | 1 | 44.02 MiB | 21.13% | **1.48 s** | **0.55 s** | **376.9 MiB/s** | `482 / 748 MiB` (`2.19x` faster pack vs `WinRAR -m3`) |
-| `Zstd 1.6.0 -3` *(size ref)* | ref | 49.90 MiB | 23.95% | — | — | — | deterministic size ref |
-| `LZ4 1.11.1 -9` *(size ref)* | ref | 60.62 MiB | 29.09% | — | — | — | deterministic size ref |
-| `LZ4 1.11.1 -1` *(size ref)* | ref | 76.00 MiB | 36.48% | — | — | — | deterministic size ref |
-
-### 3.4 Real Unity 3D Game Data Slice (`159.55 MiB` / `167,296,763 B`, 121 files)
-
-| Tool / Profile | Runs | Archive Size | Ratio | Pack Time `[min..max]` | Unpack Time | Unpack Speed | Verify-on-Read |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| **`nyzro max`** | 1 | **28.12 MiB** | **17.63%** | 60.17 s | 1.57 s | 101.8 MiB/s | 103.9 MiB/s |
-| `7-Zip 26.01 -mx9` | 1 | 28.13 MiB | 17.63% | 17.49 s | 1.24 s | 129.0 MiB/s | — |
-| `7-Zip 26.01 -mx5` | 3 | 28.43 MiB | 17.82% | 15.25 s `[15.02..15.30]` | 1.24 s | 129.1 MiB/s | — |
-| **`nyzro optimal`** | 3 | 28.68 MiB | 17.97% | 16.87 s `[16.72..17.00]` | **0.86 s** | **185.7 MiB/s** | 203.8 MiB/s |
-| `WinRAR 7.23 -m5 -s` | 3 | 30.44 MiB | 19.08% | 4.15 s `[4.14..4.25]` | 0.56 s | 284.4 MiB/s | — |
-| `WinRAR 7.23 -m3` | 3 | 31.40 MiB | 19.68% | 2.03 s `[2.01..2.25]` | 0.56 s | 284.6 MiB/s | — |
-| **`nyzro fast` (full verify)** | 3 | 36.14 MiB | 22.65% | **1.79 s** `[1.72..2.79]` | 0.46 s | 345.5 MiB/s | 589.5 MiB/s |
-| `nyzro fast --verify skip` | 3 | 36.14 MiB | 22.65% | **1.67 s** `[1.67..1.79]` | 0.42 s | 376.9 MiB/s | 589.1 MiB/s |
-| **`nyzro game-vfs`** | 3 | 36.68 MiB | 22.99% | **1.86 s** `[1.86..1.91]` | **0.40 s** | **398.7 MiB/s** | **881.9 MiB/s** |
-
-### 3.5 Standard Text/XML Corpus — `enwik8` (LTCB `100,000,000 B` / `95.37 MiB`)
-
-Concurrent 1-run pass on the reference workstation (`--no-calibration --deterministic --verify full`):
-
-| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Speed | Peak RAM |
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
 |---|---:|---:|---:|---:|---:|
-| `7-Zip 26.01 -mx9` | **23.65 MiB** (`24,799,463 B`) | **24.80%** | 70.75 s | 106.3 MiB/s | 1,000.0 MiB |
-| **`nyzro max`** | **23.84 MiB** (`24,995,859 B`) | **25.00%** | **21.52 s** *(3.29x vs 7z -mx9)* | 25.9 MiB/s | 3,297.7 MiB |
-| `7-Zip 26.01 -mx5` | 24.22 MiB (`25,399,244 B`) | 25.40% | 50.24 s | 119.8 MiB/s | 383.4 MiB |
-| `WinRAR 7.23 -m5 -s` | 26.08 MiB (`27,351,410 B`) | 27.35% | 4.18 s | 255.5 MiB/s | 578.1 MiB |
-| **`nyzro optimal`** | 26.33 MiB (`27,605,200 B`) | 27.61% | 7.39 s | **279.2 MiB/s** | 1,208.9 MiB |
-| **`nyzro game-vfs`** *(Release L19)* | 28.57 MiB (`29,953,513 B`) | 29.95% | 5.78 s | **860.9 MiB/s** | 940.5 MiB |
-| **`nyzro game-vfs-balanced`** *(L9)* | 30.88 MiB (`32,377,201 B`) | 32.38% | **0.97 s** | **892.5 MiB/s** | **246.4 MiB** |
-| **`nyzro fast`** *(full verify)* | 31.41 MiB (`32,935,398 B`) | 32.94% | **0.77 s** | 413.1 MiB/s | 276.4 MiB |
-| **`nyzro game-vfs-fast`** *(Dev L3)* | 34.08 MiB (`35,733,928 B`) | 35.73% | **0.47 s** | **861.2 MiB/s** | **199.2 MiB** |
+| **`nyzro 0.4.1 ultra (calibrated)`** | **`42.84 MiB`** | **`21.19%`** | **`20.24 s`** | `4.25 s` | `47.6 MiB/s` |
+| **`nyzro 0.4.1 ultra (default)`** | **`42.84 MiB`** | **`21.19%`** | `29.17 s` | `3.73 s` | `54.2 MiB/s` |
+| **`nyzro 0.4.1 smart (default)`** | **`44.92 MiB`** | **`22.22%`** | **`9.53 s`** *(idle: `6.90 s`)* | `4.87 s` | `41.5 MiB/s` |
+| **`nyzro 0.4.1 smart (calibrated)`** | **`44.92 MiB`** | **`22.22%`** | `10.25 s` | `4.10 s` | `49.3 MiB/s` |
+| `7-Zip 26.06 (-mx9)` | `46.43 MiB` | `22.97%` | `41.57 s` | `1.35 s` | `149.6 MiB/s` |
+| `7-Zip 26.06 (-mx5)` | `47.30 MiB` | `23.40%` | `20.44 s` | `0.90 s` | `223.4 MiB/s` |
+| `Zstd 1.6.0 (--ultra -22)` | `49.87 MiB` | `24.67%` | `87.15 s` | `0.23 s` | `862.1 MiB/s` |
+| `Zstd 1.6.0 (-19)` | `50.40 MiB` | `24.94%` | `18.82 s` | **`0.22 s`** | **`911.4 MiB/s`** |
+| `WinRAR 7.23 (-m5 -s)` | `50.66 MiB` | `25.06%` | `4.32 s` | `0.45 s` | `445.4 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (default)`** | `51.32 MiB` | `25.39%` | `9.52 s` | `0.45 s` | `445.6 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (calibrated)`** | `51.32 MiB` | `25.39%` | `10.03 s` | `0.46 s` | `442.8 MiB/s` |
+| `WinRAR 7.23 (-m3)` | `51.71 MiB` | `25.58%` | `2.38 s` | `0.46 s` | `434.9 MiB/s` |
+| **`nyzro 0.4.1 fast (default)`** | `56.43 MiB` | `27.92%` | **`0.98 s`** *(idle: `0.80 s`)* | `0.28 s` | `713.6 MiB/s` |
+| **`nyzro 0.4.1 fast (calibrated)`** | `56.57 MiB` | `27.99%` | `1.08 s` | `0.30 s` | `671.3 MiB/s` |
+| `Zstd 1.6.0 (-3)` | `63.15 MiB` | `31.24%` | **`0.29 s`** | **`0.22 s`** | **`927.9 MiB/s`** |
 
-### 3.6 Linux Kernel Source Tarball — `linux-6.12.tar` (`1,474.48 MiB` / `1,546,106,880 B`)
+### 2.2 Native 64-bit Binary — `rust-lld.exe` (`208.37 MiB` / `218,487,717 B`, PE/COFF x64)
 
-Concurrent 1-run pass on the reference workstation (`--no-calibration --deterministic --verify full`):
-
-| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Speed | Peak RAM |
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
 |---|---:|---:|---:|---:|---:|
-| **`nyzro max`** | **132.87 MiB** (`139,323,463 B`) | **9.01%** | 162.21 s | 65.5 MiB/s | 4,375.6 MiB *(3.4x less vs 7z -mx9)* |
-| `7-Zip 26.01 -mx9` | 134.44 MiB (`140,971,601 B`) | 9.12% | 98.02 s | 796.4 MiB/s | 14,982.8 MiB |
-| `7-Zip 26.01 -mx5` | 143.03 MiB (`149,972,766 B`) | 9.70% | 47.80 s | **1,060.0 MiB/s** | 5,532.6 MiB |
-| **`nyzro optimal`** | **147.27 MiB** (`154,422,605 B`) | **9.99%** | 52.93 s | 617.9 MiB/s | **3,761.0 MiB** *(beats WinRAR)* |
-| `WinRAR 7.23 -m5 -s` | 150.99 MiB (`158,319,604 B`) | 10.24% | — | — | deterministic tarball size ref |
-| `WinRAR 7.23 -m3` | 155.96 MiB (`163,536,622 B`) | 10.58% | — | — | deterministic tarball size ref |
-| **`nyzro game-vfs`** *(Release L19)* | 164.39 MiB (`172,379,739 B`) | 11.15% | 60.54 s | **1,126.6 MiB/s** | 1,918.9 MiB |
-| **`nyzro fast`** *(full verify)* | 182.72 MiB (`191,599,593 B`) | 12.39% | **4.36 s** | 633.8 MiB/s | 1,356.1 MiB |
-| **`nyzro game-vfs-balanced`** *(L9)* | 184.40 MiB (`193,358,069 B`) | 12.51% | **6.54 s** | **1,028.0 MiB/s** | **1,081.3 MiB** |
-| **`nyzro game-vfs-fast`** *(Dev L3)* | 215.07 MiB (`225,515,055 B`) | 14.59% | **4.38 s** | **1,095.5 MiB/s** | **839.4 MiB** |
+| `7-Zip 26.06 (-mx9)` | **`31.38 MiB`** | **`15.06%`** | `37.29 s` | `1.14 s` | `182.9 MiB/s` |
+| **`nyzro 0.4.1 ultra (calibrated)`** | `31.61 MiB` | `15.17%` | `24.16 s` | `1.62 s` | `128.4 MiB/s` |
+| **`nyzro 0.4.1 ultra (default)`** | `31.73 MiB` | `15.23%` | `22.83 s` | `2.04 s` | `101.9 MiB/s` |
+| **`nyzro 0.4.1 smart (calibrated)`** | **`32.70 MiB`** | **`15.69%`** | `15.58 s` | `2.35 s` | `88.6 MiB/s` |
+| **`nyzro 0.4.1 smart (default)`** | **`32.79 MiB`** | **`15.74%`** | **`14.84 s`** *(idle: `12.30 s`)* | `1.54 s` | `134.9 MiB/s` |
+| `7-Zip 26.06 (-mx5)` | `34.89 MiB` | `16.74%` | `26.57 s` | `1.00 s` | `208.6 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (calibrated)`** | **`37.78 MiB`** | **`18.13%`** | **`8.91 s`** | **`0.48 s`** | **`430.6 MiB/s`** |
+| **`nyzro 0.4.1 game-vfs (default)`** | **`37.79 MiB`** | **`18.14%`** | `9.72 s` | `0.50 s` | `419.9 MiB/s` |
+| `Zstd 1.6.0 (--ultra -22)` | `37.83 MiB` | `18.16%` | `85.04 s` | `0.67 s` | `310.4 MiB/s` |
+| `Zstd 1.6.0 (-19)` | `38.68 MiB` | `18.56%` | `16.04 s` | `0.63 s` | `328.6 MiB/s` |
+| `WinRAR 7.23 (-m5 -s)` | `38.97 MiB` | `18.70%` | `4.72 s` | `0.52 s` | `403.3 MiB/s` |
+| `WinRAR 7.23 (-m3)` | `39.47 MiB` | `18.94%` | `2.47 s` | **`0.49 s`** | **`422.7 MiB/s`** |
+| **`nyzro 0.4.1 fast (default)`** | `43.71 MiB` | `20.98%` | `1.89 s` *(idle: `1.47 s`)* | `0.69 s` | `303.7 MiB/s` |
+| **`nyzro 0.4.1 fast (calibrated)`** | `43.71 MiB` | `20.98%` | `2.09 s` | `0.66 s` | `313.9 MiB/s` |
+| `Zstd 1.6.0 (-3)` | `49.90 MiB` | `23.95%` | **`0.13 s`** | `0.66 s` | `314.3 MiB/s` |
+
+### 2.3 DirectX 3D Texture Pack (`.dds`, `868.77 MiB` / `910,974,959 B`, `1,393` files)
+
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| **`nyzro 0.4.1 ultra (calibrated)`** | **`539.62 MiB`** | **`62.11%`** | `64.78 s` | `4.35 s` | `199.8 MiB/s` |
+| **`nyzro 0.4.1 ultra (default)`** | **`540.01 MiB`** | **`62.16%`** | `65.10 s` | `4.25 s` | `204.5 MiB/s` |
+| `7-Zip 26.06 (-mx9)` | `551.46 MiB` | `63.48%` | `55.22 s` | `5.00 s` | `173.7 MiB/s` |
+| `7-Zip 26.06 (-mx5)` | `552.87 MiB` | `63.64%` | `27.30 s` | `3.37 s` | `258.1 MiB/s` |
+| **`nyzro 0.4.1 smart (default)`** | `553.70 MiB` | `63.73%` | `47.32 s` | `2.78 s` | `312.4 MiB/s` |
+| **`nyzro 0.4.1 smart (calibrated)`** | `556.14 MiB` | `64.01%` | **`36.14 s`** | `2.92 s` | `297.1 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (calibrated)`** | `571.37 MiB` | `65.77%` | **`23.91 s`** | `1.43 s` | `608.3 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (default)`** | `571.43 MiB` | `65.77%` | `27.86 s` | `1.47 s` | `592.9 MiB/s` |
+| **`nyzro 0.4.1 fast (calibrated)`** | **`586.57 MiB`** | **`67.52%`** | **`4.07 s`** | **`1.09 s`** | **`793.7 MiB/s`** |
+| **`nyzro 0.4.1 fast (default)`** | **`589.73 MiB`** | **`67.88%`** | `4.67 s` | `1.13 s` | `772.0 MiB/s` |
+| `Zstd 1.6.0 (-19)` | `590.99 MiB` | `68.03%` | `31.68 s` | `1.49 s` | `583.1 MiB/s` |
+| `WinRAR 7.23 (-m5 -s)` | `594.70 MiB` | `68.45%` | `26.98 s` | `3.91 s` | `221.9 MiB/s` |
+| `WinRAR 7.23 (-m3)` | `608.28 MiB` | `70.02%` | `11.59 s` | `3.87 s` | `224.2 MiB/s` |
+| `Zstd 1.6.0 (-3)` | `653.88 MiB` | `75.26%` | **`1.58 s`** | `1.38 s` | `630.5 MiB/s` |
+
+- **`nyzro fast (calibrated)`** beats `WinRAR -m5 -s` by **`-8.13 MiB`**, packs **`6.63x` faster** (`4.07 s` vs. `26.98 s`), and unpacks **`3.58x` faster** (`793.7` vs. `221.9 MiB/s`).
+- **`nyzro smart (calibrated)`** packs **`1.31x` faster** than Default (`36.14 s` vs. `47.32 s`).
+
+### 2.4 Compressed Game Asset Pack (`.pck`, `3,317.76 MiB` / `3,478,928,003 B`, 3 files)
+
+*(High-entropy pre-compressed game bundle; everyday fast/balanced profiles compared.)*
+
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| `7-Zip 26.06 (-mx5)` | **`3,128.86 MiB`** | **`94.31%`** | `125.48 s` | `6.56 s` | `505.5 MiB/s` |
+| **`nyzro 0.4.1 smart (calibrated)`** | **`3,133.41 MiB`** | **`94.44%`** | **`51.06 s`** | `10.94 s` | `303.2 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (calibrated)`** | `3,136.33 MiB` | `94.53%` | `43.56 s` | `9.65 s` | `343.9 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (default)`** | `3,142.18 MiB` | `94.71%` | `38.72 s` | `4.72 s` | `703.4 MiB/s` |
+| `WinRAR 7.23 (-m3)` | `3,144.23 MiB` | `94.77%` | `123.50 s` | `8.39 s` | `395.2 MiB/s` |
+| **`nyzro 0.4.1 smart (default)`** | `3,149.30 MiB` | `94.92%` | `33.96 s` | `6.37 s` | `521.0 MiB/s` |
+| **`nyzro 0.4.1 fast (calibrated)`** | `3,163.33 MiB` | `95.35%` | **`10.69 s`** | `4.86 s` | `682.0 MiB/s` |
+| **`nyzro 0.4.1 fast (default)`** | `3,164.97 MiB` | `95.39%` | `11.06 s` | `5.24 s` | `633.6 MiB/s` |
+| `Zstd 1.6.0 (-3)` | `3,165.76 MiB` | `95.42%` | **`5.66 s`** | **`3.93 s`** | **`844.3 MiB/s`** |
+
+- **`nyzro smart (calibrated)`** trims **`-15.89 MiB`** off Default (`3,133.41` vs. `3,149.30 MiB`), nearly matching `7-Zip -mx5` while packing **`2.46x` faster** (`51.06 s` vs. `125.48 s`).
+
+### 2.5 App / Node Project Folder (`1,433.11 MiB` / `1,502,727,725 B`, `21,032` files)
+
+Real-world multi-file application & `node_modules` directory tree (zero single-file synthetic data):
+
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| **`nyzro 0.4.1 smart (calibrated)`** | **`588.49 MiB`** | **`41.06%`** | **`50.24 s`** | `21.81 s` | `65.7 MiB/s` |
+| **`nyzro 0.4.1 smart (default)`** | **`590.55 MiB`** | **`41.21%`** | `54.57 s` | `23.42 s` | `61.2 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (default)`** | `629.71 MiB` | `43.94%` | `29.57 s` | `23.67 s` | `60.5 MiB/s` |
+| **`nyzro 0.4.1 game-vfs (calibrated)`** | `629.97 MiB` | `43.96%` | **`25.87 s`** | `25.76 s` | `55.6 MiB/s` |
+| `7-Zip 26.06 (-mx5)` | `892.09 MiB` | `62.25%` | `70.45 s` | `25.47 s` | `56.3 MiB/s` |
+| `WinRAR 7.23 (-m5 -s)` | `906.21 MiB` | `63.23%` | `38.89 s` | `20.77 s` | `69.0 MiB/s` |
+| `Zstd 1.6.0 (-19)` | `913.24 MiB` | `63.72%` | `55.65 s` | **`9.61 s`** | **`149.1 MiB/s`** |
+| **`nyzro 0.4.1 fast (default)`** | `926.74 MiB` | `64.67%` | `6.27 s` | `22.08 s` | `64.9 MiB/s` |
+| **`nyzro 0.4.1 fast (calibrated)`** | `927.15 MiB` | `64.69%` | **`5.87 s`** | `22.47 s` | `63.8 MiB/s` |
+| `WinRAR 7.23 (-m3)` | `932.88 MiB` | `65.09%` | `31.60 s` | `19.27 s` | `74.4 MiB/s` |
+| `Zstd 1.6.0 (-3)` | `958.50 MiB` | `66.88%` | **`2.99 s`** | `9.86 s` | `145.3 MiB/s` |
+
+- **`nyzro smart (calibrated)`** is **`303.60 MiB` (`-34.0%`) smaller** and **`1.40x` faster** to pack than `7-Zip 26.06 -mx5`, **`317.72 MiB` (`-35.1%`) smaller** than `WinRAR 7.23 -m5 -s`, and **`324.75 MiB` (`-35.6%`) smaller** and faster than `Zstd 1.6.0 -19`.
+- **`nyzro fast (calibrated)`** beats `WinRAR 7.23 -m3` in **both** size (`-5.73 MiB`) and pack speed (**`5.38x` faster**: `5.87 s` vs. `31.60 s`).
 
 ---
 
-## 4. Zero-Disk Game-VFS & `.nyzd` Delta Patching (`v0.2.4`)
+## 3. Linux 4-vCPU Server Benchmarks (Ubuntu VPS, `nyzro 0.4.0`)
 
-### 4.1 Live Unity 6 3D URP Full-Game Build (Standard Export vs. Nyzro `GAME_VFS`)
+Not every machine has 24 threads. Measured live inside `/tmp` (`nice -n 10`) on an **Ubuntu Linux x64 VPS (`Linux 5.15`, `glibc 2.35`, `AMD Ryzen 9 7900`, `4` vCPUs assigned, `11 GiB` RAM, NVMe)** comparing the latest shipped Linux binary **`nyzro 0.4.0`** (`--verify full`) against **`7-Zip 26.06` (`7zz`)**, system **`Zstd v1.4.8` (`-T0`)**, and **`tar + gzip`**.
 
-Built inside the official **Unity 6 (`6000.0.85f2`) 3D URP Sample Project** (`TerminalScene` + 3 full 3D worlds `OasisScene`, `GardenScene`, `CockpitScene` exported via `Tools → Nyzro → Game VFS Packer` using uncompressed `AssetBundle` streaming and `NyzroVfsHost` + `NyzroAssetBundleLoader`):
+- **4-vCPU Calibration (`nyzro calibrate --save`):** `storage_tier=nvme`, `optimal_buffer_mb=64`, `fast=2` threads, `smart=3` threads, `max=3` threads.
 
-| Metric | Standard Unity Export | Nyzro `GAME_VFS` Export | Gain |
+### 3.1 Mixed Files — Silesia Corpus (`202.12 MiB`, `12` files, `4` vCPUs)
+
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| **`nyzro 0.4.0 smart (default)`** | **`43.29 MiB`** | **`21.42%`** | **`15.83 s`** | `4.28 s` | `47.2 MiB/s` |
+| **`nyzro 0.4.0 smart (calibrated)`** | **`43.29 MiB`** | **`21.42%`** | `15.97 s` | `4.18 s` | `48.3 MiB/s` |
+| `7-Zip 26.06 (-mx5)` | `47.30 MiB` | `23.40%` | `19.65 s` | `1.04 s` | `195.0 MiB/s` |
+| `Zstd v1.4.8 (-19 -T0)` | `50.82 MiB` | `25.14%` | `26.37 s` | `0.43 s` | `470.0 MiB/s` |
+| **`nyzro 0.4.0 fast (calibrated)`** | `56.69 MiB` | `28.05%` | `1.91 s` | **`0.19 s`** | **`1,069.0 MiB/s`** |
+| **`nyzro 0.4.0 fast (default)`** | `56.75 MiB` | `28.07%` | **`1.80 s`** | `0.25 s` | `821.6 MiB/s` |
+| `Zstd v1.4.8 (-3 -T0)` | `63.62 MiB` | `31.48%` | **`0.31 s`** | `0.32 s` | `623.2 MiB/s` |
+| `tar + gzip (default)` | `65.08 MiB` | `32.20%` | `5.52 s` | `0.77 s` | `262.7 MiB/s` |
+
+### 3.2 Linux System Tree (`/usr/share/doc`, `locale`, `python3`, `include` — `220.77 MiB`, `19,325` files, `4` vCPUs)
+
+| Tool / Profile | Archive Size | Ratio | Pack Time | Unpack Time | Unpack Speed |
+|---|---:|---:|---:|---:|---:|
+| `7-Zip 26.06 (-mx5)` | **`40.25 MiB`** | **`18.23%`** | **`18.63 s`** | `1.33 s` | `165.7 MiB/s` |
+| **`nyzro 0.4.0 smart (default)`** | `41.27 MiB` | `18.69%` | `23.16 s` | `5.10 s` | `43.3 MiB/s` |
+| **`nyzro 0.4.0 smart (calibrated)`** | `41.27 MiB` | `18.69%` | `23.71 s` | `4.96 s` | `44.5 MiB/s` |
+| `Zstd v1.4.8 (-19 -T0)` | `47.79 MiB` | `21.65%` | `20.10 s` | `1.01 s` | `219.3 MiB/s` |
+| **`nyzro 0.4.0 fast (calibrated)`** | `64.38 MiB` | `29.16%` | `6.79 s` | **`0.60 s`** | **`365.4 MiB/s`** |
+| **`nyzro 0.4.0 fast (default)`** | `64.39 MiB` | `29.16%` | `6.90 s` | `0.66 s` | `334.4 MiB/s` |
+| `Zstd v1.4.8 (-3 -T0)` | `68.28 MiB` | `30.93%` | **`0.45 s`** | `0.88 s` | `249.5 MiB/s` |
+| `tar + gzip (default)` | `81.33 MiB` | `36.84%` | `6.04 s` | `1.09 s` | `203.5 MiB/s` |
+
+- **Linux `:` filename fix (`v0.4.1`):** In shipped `nyzro 0.4.0`, filenames containing literal `:` (such as Perl manpages like `Algorithm::Diff.3pm.gz`) were rejected on Linux unpack by the shared Windows NTFS ADS guard. Fixed in `v0.4.1` source (`#[cfg(windows)]` gated) so POSIX filenames extract cleanly while keeping Windows NTFS ADS protection intact.
+
+---
+
+## 4. Reed-Solomon FEC Self-Healing & `v0.4.1` Peak-RAM / Speed Improvements
+
+### 4.1 Live `v0.4.1` Self-Healing Verification (`Silesia`, `3%` Parity, `64 KiB` Mid-Archive Wipe)
+
+- **Pack:** `nyzro pack --no-calibration --verify full --recovery-percent 3 -p smart silesia -o silesia_fec3.nzo` → **`46.32 MiB`** (`48,568,066 B`) in **`9.44 s`**.
+- **Damage injected:** Overwrote **`65,536` bytes (`64 KiB`)** with `0xFF` at exact midpoint offset `24,284,033`.
+- **Auto-Repair:** `nyzro verify --repair --json silesia_fec3.nzo` → **`repaired_shards: 2`**, **`all_valid: true`**, `files_verified: 12`, `streams_verified: 15`, `corrupted_blocks: []`, `file_failures: []`, **`5.20 s`** (`5,176.2 ms`).
+- **Clean Extract after Repair:** `nyzro unpack` completed in **`4.93 s`** with **100% SHA-256 bit-exact recovery**.
+- **Encrypted + FEC (`v0.4.1` stress test):** AES-256-GCM + `5%` parity with `32 KiB` corruption auto-healed bit-exact on `unpack`.
+
+### 4.2 `v0.4.1` Targeted Peak-RAM & Speed Fixes (vs. `v0.4.0`)
+
+- **Small-bucket peak RAM cut up to `51x`:** Pledged Zstd source sizes, bounded `window_log` (`< 256 KiB`), Brotli `lgwin`, and `LZMA2` data-tier caps cut peak RAM from **`5,028 MB → 98.4 MB`** (`ultra`) and **`1,304 MB → 64.2 MB`** (`smart`) on the 10-category test suite (`92` files), and **`5,501 MB → 4,819 MB`** on a `4.03 GB` real workload.
+- **Radix-LZMA2 MT cap (`<= 16 MiB`):** `94 MB` native `.exe` (`smart`) **`14.80 s / 22.28 MB → 6.88 s / 21.17 MB`** (`2.15x` faster, `-1.11 MB`); `117 MB` `.dds` folder (`smart`) **`13.94 s → 7.42 s`**.
+- **Parallel batch decode fix (`lzma_mt_workers = 1`):** Eliminated thread oversubscription on unpack — `Silesia smart` unpack **`4.71 s → 3.62 s`**, `game-vfs` unpack **`0.52 s → 0.39 s` (`513.2 MiB/s`)**.
+- **`v0.4.0` 24-target lossless sweep (prior baseline):** `976.18 MiB` mixed binaries/textures/data/PDFs/audio → `smart` `282.25 MiB` (`28.91%`, `-17.42%` vs. `WinRAR 7.23`), `ultra` `268.11 MiB` (`27.46%`, `-21.56%` vs. `WinRAR 7.23`), `24/24` wins.
+
+---
+
+## 5. `v0.3.0` Large Workspace & Drive Optimizer Highlights
+
+### 5.1 `220.96 GiB` Mixed Dev Workspace Stress Test (`543,056` Files, `v0.3.0` Reference Run)
+
+*(Not re-run in `v0.4.1` — measured side-by-side in `v0.3.0` on the same reference workstation: NVMe pack → cross-drive move → NVMe unpack.)*
+
+| Tool / Profile (`v0.3.0` Run) | Archive Size | Space Saved | Pack Time | Cross-Drive Move | Unpack Time | Unpack Peak RAM | Integrity |
+|---|---:|---:|---:|---:|---:|---:|---|
+| **`nyzro smart`** *(`optimal`, `--verify full`)* | **`59.43 GiB`** (`26.89%`) | **`73.11%` (`161.53 GiB`)** | **`1h 23m 29s`** *(incl. 41.4s verify, 91.13 GB dedup)* | **`21.0 s`** | `19m 28s` (`193.66 MiB/s`) | **`~2.2 GiB`** | All `543,056` files SHA-256 + `1,000/1,000` spot-check |
+| `7-Zip 26.01 x64 -t7z -mx=5` | `71.81 GiB` (`32.50%`) | `67.50%` (`149.15 GiB`) | `2h 12m 59s` *(+49m 30s slower)* | `25.9 s` | `17m 26s` | `6.38 GiB` *(7.77 GiB pack)* | CRC-32 |
+| `WinRAR 7.23 x64 -m3` | `80.16 GiB` (`36.28%`) | `63.72%` (`140.80 GiB`) | `53m 45s` | `71.8 s` | `15m 00s` | — | CRC-32 |
+
+### 5.2 `50.35 GiB` Unreal Engine `.pak` & NTFS Drive Optimizer (`v0.3.0`)
+
+- **`50.35 GiB` UE `.pak` Game (`121` files, `game-vfs --full-power`):** Packed to **`35.92 GiB`** (`71.33%`, **`14.43 GiB` saved**) in `12m 50s` incl. `20.2 s` SHA-256 readback verify (`9.55 GiB` GPU chunk dedup).
+- **NTFS Drive Optimizer (`wof.sys`):** Synthetic corpus `10.83 MiB → 4.44 MiB` (`XPRESS8K`), `4.22 MiB` (`LZX`). Real commercial installation: **`17 GB → 10 GB`** (`Fast` / `XPRESS8K`), **`17 GB → 8.8 GB`** (`Max` / `LZX`) vs. Windows `compact` at `12.4 GB`, with 1-click lossless rollback.
+
+---
+
+## 6. Zero-Disk Game-VFS, `.nyzd` Delta Patching & AI Model Shrinker (`v0.2.4`–`v0.2.5`)
+
+### 6.1 Live Unity 6 3D URP Full-Game Build & VFS Streaming (`v0.2.4`)
+
+| Metric | Standard Unity Export | Nyzro `game-vfs` | Gain |
 |---|---:|---:|---|
 | **Full Playable Build Folder** | `1,184.49 MiB` (`195` files) | **`744.73 MiB`** (`187` files) | **`-439.76 MiB` (`-37.13%`)** |
-| **3D World Assets (`world_scenes.bundle`)** | `960.55 MiB` uncompressed (`1,007,207,648 B`) | **`460.43 MiB`** (`game_scenes.nzo`, `30.14 MiB` dedup) | **`-52.07%`** (`34.34 s`, `Full-Verify` pass) |
-| **Live In-Game Player Mount + Bundle Load** | — | **`16 ms`** end-to-end (`2.50 MiB` initial read) | **0 temp files on SSD** |
-| **Verified Runtime Streaming** | Standard disk load | All 3 3D scenes (`Garden`, `Oasis`, `Cockpit`) streamed live | **0 errors / clean Player.log** |
+| **3D World Assets (`world_scenes.bundle`)** | `960.55 MiB` uncompressed | **`460.43 MiB`** (`game_scenes.nzo`) | **`-52.07%`** (`0.73 ms` mount, `1,686.9 MiB/s` 8T cached) |
+| **Live In-Game Mount + Load** | — | **`16 ms`** end-to-end | **0 temp files on SSD** |
 
-### 4.2 Game-VFS Streaming Throughput (`256 MiB` LRU Cache, 8 Reader Threads)
+- **120-FPS Frame-Time Jitter (RTX 4060, `useGpu = false`, `3.24 GiB` `.nzo`):** Godot `4.8-stable` unthrottled `4T` (`1,077.5 MiB/s`) → `p99 = 0.50 ms` (`+0.12 ms`, **`0` dropped frames**); native Vulkan `wgpu` unthrottled `4T` (`977.5 MiB/s`) → `p99 = 7.05 ms` (**`0` dropped 120-FPS frames**).
+- **Random-Read Seek Latency:** `64 KiB` seeks across `Silesia .nzo` → `p50 = 1.21 ms`, `p95 = 4.85 ms`, `p99 = 6.85 ms`.
 
-| Workload | Raw Asset Input | Game-VFS `.nzo` Size | vs Competitors / Notes | Mount Time | Cold Decode (1T) | Cached Read (8T, SHA-256 on 1st Read) |
-|---|---:|---:|---|---:|---:|---:|
-| **Unity 6 3D URP Full Game (`world_scenes.bundle`)** | 960.55 MiB | **460.43 MiB** (47.93%) | `-52.07%` incl. `30.14 MiB` cross-asset dedup | **0.73 ms** | **519.3 MiB/s** | **1,686.9 MiB/s** *(128 MiB hot set)* |
-| **Unity 3D Game Slice (121 files)** | 159.55 MiB | **36.68 MiB** (22.99%) | See footnote¹ | **0.88 ms** | **494.3 MiB/s** | **2,603.7 MiB/s** |
-| **DirectX 3D Game Assets (`.dds`/3D, 173 files)** | 260.81 MiB | **156.45 MiB** (59.99%) | Faster pack & smaller than `WinRAR -m5` | **1.12 ms** | **512.1 MiB/s** | **1,784.4 MiB/s** |
-| **Mixed Files (Silesia, 12 files)** | 202.12 MiB | **50.49 MiB** (24.98%) | Beats `WinRAR -m5 -s`, `-32.1%` vs `LZ4 -9` | **0.67 ms** | **325.6 MiB/s** | **1,326.8 MiB/s** |
-| **Native Linker Binary (`rust-lld.exe`, L19)** | 208.37 MiB | **37.78 MiB** (18.13%) | Smaller than `WinRAR -m5 -s` & `Zstd -22` | **0.40 ms** | **373.0 MiB/s** | **1,547.3 MiB/s** |
+### 6.2 Serverless `.nyzd` Binary Delta Patches (`v0.2.4`)
 
-> **Random-Read Latency:** On 64 random `64 KiB` seeks across `Silesia` `.nzo`, measured VFS latency was **`p50 = 1.214 ms`**, **`p95 = 4.851 ms`**, **`p99 = 6.854 ms`**; cold unbuffered NVMe reads (`FILE_FLAG_NO_BUFFERING`) finished in **`0.011 s`** from `.nzo` vs **`0.060 s`** raw (`320 MiB`).
+| Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff / Apply |
+|---|---:|---:|---:|---:|---:|
+| **Unity 6 3D Monolith** *(4 KiB mid-bundle edit)* | `960.55 MiB` | `460.36 MiB` | **`66.3 KiB`** | **`99.99%`** | `5.33 s` / `7.52 s` |
+| **Unity 3D Slice (121 files)** *(DLL + JSON + `.assets`)* | `159.55 MiB` | `36.69 MiB` | **`411.8 KiB`** | **`98.90%`** | `0.37 s` / `1.77 s` |
+| **DirectX 3D Assets (77 files)** *(XML + `.dds` edit)* | `251.58 MiB` | `122.61 MiB` | **`405.2 KiB`** | **`99.68%`** | `0.96 s` / `3.18 s` |
+| **Godot 4 Build (3.25 GiB)** *(+10 MiB asset update)* | `3,247.41 MiB` | `3,178.53 MiB` | **`11.31 MiB`** | **`99.64%`** | `8.69 s` / `20.61 s` |
+| **Compressed `.pck` (3.24 GiB)** *(64 KiB edit)* | `3,317.76 MiB` | `3,140.14 MiB` | **`214.0 KiB`** | **`99.993%`** | `13.97 s` / — |
 
-¹ *`LZ4 1.11.1` size references on the Unity 3D game slice were captured on the earlier 117-file (`159.11 MiB`) slice before adding 4 native `Plugins/x86_64` DLLs (`nyzro game-vfs` `22.99%` / `36.57 MiB` vs `LZ4 -9` `27.43%` / `43.64 MiB` and `LZ4 -1` `32.96%` / `52.45 MiB`).*
+### 6.3 AI Model Shrinker (`nyzro-ml`, RTX 4060 Vulkan, `v0.2.4`)
 
-### 4.3 Standard Game Export vs. Nyzro `game-vfs` Across 4 Game Sizes (`v0.2.4`)
-
-Direct side-by-side comparison measured through `nyzro_sdk.dll` (`i7-13700F`, NVMe SSD):
-
-| Tier / Workload | Standard Export | Standard ZIP | Nyzro `game-vfs` (`.nzo`) | Mount Median | Cold / 8T Cached Read | Seek Latency (`64 KiB` `p50` / `p99`) | Key Advantage vs. Standard |
-|---|---:|---:|---:|---:|---:|---:|---|
-| **Small (`202.12 MiB`, Silesia)** | `202.12 MiB` | `65.06 MiB` (`DEFLATE -6`) | **`50.49 MiB`** (`-75.0%` / `-22.4%` vs ZIP) | **0.28 ms** | `516.8` / **`1,664.7 MiB/s`** | `1.21` / `6.85 ms` | Smaller & faster than ZIP + `52.5 KiB` `.nyzd` |
-| **Medium (`1,433.11 MiB`, `20,295` files)** | `1,433.11 MiB` (`1,942.1 ms`/500f) | `977.45 MiB` (`74.4 ms`/500f) | **`630.81 MiB`** (`-56.0%` / `-35.5%` vs ZIP) | **27.87 ms** | `93.6 ms` cold / **`10.9 ms`** cached (500f) | — | **20.7x–178x faster** multi-file load vs loose OS files |
-| **Large (`3,317.76 MiB`, Godot `.pck`)** | `3,317.76 MiB` | `3,187.83 MiB` (`74.71 s`) | **`3,140.14 MiB`** (`-5.35%`, `39.61 s`) | **0.92 ms** | `608.0` / **`1,462.8 MiB/s`** | `1.86` / `3.86 ms` | **1.9x** faster than ZIP + **`214 KiB` `.nyzd`** (`-99.993%`) |
-| **Very Large (`9,292.47 MiB`, Ren'Py)** | `9,292.47 MiB` (`.rpa`) | `9,201.10 MiB` (`252.92 s`, `-0.98%`) | **`4,884.99 MiB`** (`-47.43%`, `32.22 s`) | **10.96 ms** | `488.4` / **`1,667.8 MiB/s`** | `1.80` / `5.48 ms` | **`-4.30 GiB` smaller**, **7.85x** faster than ZIP, 200f 8T in `0.64 s` |
-
-- **AES-256-GCM Encrypted VFS vs. Plain (`202 MiB`):** Payload-only `29.44 ms` mount / `433.8 MiB/s` cold / **`1,812.7 MiB/s`** 8T cached; Payload + Encrypted Filenames `65.02 ms` mount / `418.8 MiB/s` cold / **`1,796.1 MiB/s`** 8T cached (`0%` cached overhead).
-- **`NyzroMountStack` (`Base` + `DLC` + `Mod-Override`):** `0.75 ms` setup for 3 layers, **`4.76 µs`** avg priority lookup + read, verified live unmount fallback.
-- **`set_budget_ex` Gameplay Throttle (`200 MiB/s` cap on `3.24 GiB` `.pck`):** Measured **`194.7–198.1 MiB/s`** steady throughput.
-- **Live 120-FPS GPU Frame-Time Jitter (`RTX 4060`, concurrent streaming from `3.24 GiB` `.nzo`, `useGpu = false`):**
-  - **Native Vulkan (`wgpu 31`, 1080p shader, `480` frames @ 120 FPS):** Gameplay-Budget `p99 = 3.92 ms` (`0` dropped); Unthrottled `4T` at **`977.5 MiB/s`** (`3.82 GiB` in `4 s`) → `p99 = 7.05 ms`, `max = 7.94 ms` (**`0` dropped 120-FPS frames**).
-  - **Godot `4.8-stable` (Vulkan 3D, 64 PBR meshes, `360` frames):** Baseline `p99 = 0.37 ms` → Gameplay-Budget (`198.1 MiB/s`) **`p99 = 0.41 ms`** (`+0.04 ms`, `0` dropped) → Unthrottled `4T` (**`1,077.5 MiB/s`**) **`p99 = 0.50 ms`** (`+0.12 ms`, **`0` dropped**).
-  - **LÖVE `11.5` (OpenGL 3.3 + LuaJIT FFI, `360` frames):** Baseline `p99 = 2.88 ms` → Gameplay-Budget **`p99 = 2.98 ms`** (`+0.10 ms`, `0` dropped 60-FPS) → Unthrottled (`288.1 MiB/s`) **`p99 = 3.00 ms`** (`+0.12 ms`, `0` dropped 60-FPS).
-
-### 4.4 Realistic Monolith & Multi-File `.nyzd` Delta Patches
-
-| Workload | Raw Dataset | Full `v2` `.nzo` | `.nyzd` Delta Patch | Bandwidth Saved | Diff Time | Apply Time |
-|---|---:|---:|---:|---:|---:|---:|
-| **Unity 6 3D Monolith (`world_scenes.bundle`)** *(4 KiB mid-bundle mutation)* | 960.55 MiB | 460.36 MiB | **66.3 KiB** (`0.014%`) | **99.99%** | 5.33 s | 7.52 s |
-| **Unity 3D Slice (121 files)** *(4 KiB DLL + JSON + 64 KiB `.assets` edits)* | 159.55 MiB | 36.69 MiB | **411.8 KiB** (`1.10%`) | **98.90%** | 0.37 s | 1.77 s |
-| **DirectX 3D Game Assets (77 files)** *(updated `.xml` + 32 KiB `.dds` edit)* | 251.58 MiB | 122.61 MiB | **405.2 KiB** (`0.32%`) | **99.68%** | 0.96 s | 3.18 s |
-| **Godot 4 Indie Build (3.25 GiB Asset Pack)** *(+10 MiB update, media excluded)* | 3,247.41 MiB | 3,178.53 MiB | **11.31 MiB** (`0.36%`) | **99.64%** | 8.69 s | 20.61 s |
-| **Godot `.pck` Monolith (`3.24 GiB`, pre-compressed)** *(64 KiB mid-`.pck` edit)* | 3,317.76 MiB | 3,140.14 MiB | **214.0 KiB** (`0.007%`) | **99.993%** | 13.97 s | — |
+| AI Model | Mode | Raw Size | Compressed VRAM | VRAM Saved | Disk `.nzo` (3% FEC) | Zero-Disk Load | Fused GEMV |
+|---|---|---:|---:|---:|---:|---:|---:|
+| **`SmolLM2-135M` (`BF16`)** | `lossless` | `256.60 MiB` | `187.05 MiB` | **`-27.09%`** | `181.16 MiB` | `0.96 s` | `135.17 GB/s` |
+| **`Qwen2.5-0.5B` (`BF16`)** | `lossless` | `942.32 MiB` | `667.88 MiB` | **`-29.12%`** | `659.78 MiB` | `2.17 s` | `213.26 GB/s` |
+| **`Qwen2.5-1.5B` (`BF16`)** | `lossless` | `2,944.44 MiB` | `2,058.81 MiB` | **`-30.08%`** | `2,064.63 MiB` | `7.06 s` | `214.88 GB/s` |
+| **`SD-VAE` (`FP32/FP16`)** | `lossless` | `319.14 MiB` | `110.24 MiB` | **`-65.45%`** | `111.98 MiB` | — | container lossless |
+| **`Whisper-Small`** | `lossless` | `922.20 MiB` | `329.42 MiB` | **`-64.28%`** | `322.15 MiB` | — | container lossless |
 
 ---
 
-## 5. Large Real-World Workloads, Conversion, AI/ML & `v0.2.5` Regression
+## 7. Honest Trade-Offs (Where Competitors Still Win)
 
-### 5.1 Large Real-World Workloads, Archive Conversion & Optical Disc Images (`v0.2.4`)
+We publish where other tools win so you can pick the right tool for each job:
 
-All workloads below were verified 100% SHA-256 bit-exact on the reference workstation (`--no-calibration --verify full`):
-
-| Workload | Raw Size / Files | Profile / Tool | Output Size | Ratio / Delta | Pack / Convert | Unpack | Peak RAM (Pack / Unpack) |
-|---|---|---|---:|---:|---:|---:|---:|
-| **Small-File Mod Manager Tree** *(21k files)* | `1,433.11 MiB` (`21,032` files) | **`nyzro optimal`** | **611.59 MiB** | **42.68%** | **43.44 s** | **18.70 s** | `2,699 / 2,148 MiB` |
-| **Small-File Mod Manager Tree** | `1,433.11 MiB` (`21,032` files) | **`nyzro game-vfs`** | **630.77 MiB** | **44.01%** | **30.41 s** | **19.03 s** | `1,747 / 742 MiB` |
-| **Small-File Mod Manager Tree** | `1,433.11 MiB` (`21,032` files) | `7-Zip 26.01 -mx5` | 892.09 MiB | 62.25% | 74.68 s | 44.26 s | — |
-| **Godot 4 3D Game Build (`.pck`)** | `3,317.76 MiB` (`3` files) | **`nyzro optimal`** | **3,134.01 MiB** | **94.46%** | **24.87 s** | **4.29 s** (`772.6 MiB/s`) | `2,475 / 388 MiB` *(vs `7z` `7.2 / 6.1 GiB`)* |
-| **Godot 4 3D Game Build (`.pck`)** | `3,317.76 MiB` (`3` files) | **`nyzro game-vfs`** | **3,140.14 MiB** | **94.65%** | 38.90 s | **3.03 s** (`1,095.5 MiB/s`) | `2,020 / 391 MiB` |
-| **Ren'Py Visual Novel Build** | `9,292.47 MiB` (`8,016` files) | **`nyzro game-vfs`** | **4,885.82 MiB** | **52.58%** | **30.93 s** | **15.04 s** (`617.9 MiB/s`) | `1,745 / 263 MiB` |
-| **Ren'Py Visual Novel Build** | `9,292.47 MiB` (`8,016` files) | **`nyzro optimal`** | **4,968.58 MiB** | **53.47%** | **89.86 s** | **33.33 s** (`278.8 MiB/s`) | `1,871 / 2,055 MiB` *(vs `WinRAR -m5 -s` `9,149 MiB` / `278 s`)* |
-| **H.264 720p Video (`.mp4`)** | `1,270.90 MiB` (`1` file) | **`nyzro optimal`** | 1,270.90 MiB | 100.00% *(fast passthrough)* | **3.59 s** *(10.1x vs `7z -mx5`)* | **1.35 s** (`943.5 MiB/s`) | `1,156 / 586 MiB` |
-| **H.264 720p Video (`.mp4`)** | `1,270.90 MiB` (`1` file) | **`nyzro game-vfs`** | **1,267.69 MiB** | **99.75%** | **3.39 s** | **1.11 s** (`1,144.1 MiB/s`) | `960 / 33 MiB` |
-| **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro optimal`** | **913.18 MiB** | **74.36%** | **16.10 s** *(2.1x vs WinRAR)* | **3.00 s** (`409.1 MiB/s`) | `2,420 / 871 MiB` |
-| **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | **`nyzro fast`** | 936.71 MiB | 76.28% | **4.80 s** *(6.0x vs `-m3`)* | **2.61 s** (`470.3 MiB/s`) | `1,764 / 759 MiB` |
-| **Optical Disc Image (`.ciso`)** | `1,228.03 MiB` (`1` file) | `WinRAR 7.23 -m5 -s` | 920.27 MiB | 74.94% | 33.84 s | 3.10 s (`396.6 MiB/s`) | concurrent baseline |
-| **Convert Optical Disc `.zip → .nzo`** | `1,030.18 MiB` `.zip` | **`nyzro convert optimal`** | **913.18 MiB** | **`-117.00 MiB`** vs `.zip` | **17.80 s** | **2.95 s** (`415.8 MiB/s`) | `2,178 / 870 MiB` |
-| **Convert Optical Disc `.7z → .nzo`** | `583.60 MiB` `.7z` | **`nyzro convert optimal`** | **575.82 MiB** | **`-7.78 MiB`** vs `.7z` | **47.95 s** | **6.26 s** *(2.3x vs `7z`)* | `1,583 / 546 MiB` |
-
-### 5.2 AI Model Shrinker (`nyzro-ml` on RTX 4060 Vulkan), GUI Defaults & Unpacker (`v0.2.4`)
-
-Measured on `Windows 11 x64` · `i7-13700F` · `NVIDIA GeForce RTX 4060` (Vulkan Subgroups enabled) with `v0.2.4` release binaries (`--recovery-percent 3`, `15` GEMV reps):
-
-| AI Model (`tests/ml_models/`) | Mode | Raw Size | Compressed VRAM | VRAM Saved | Disk `.nzo` (3% FEC) | Disk Saved | Pack Time | Zero-Disk GPU Load | RTX 4060 Fused GEMV |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| **`SmolLM2-135M-Instruct` (`BF16`)** | `lossless` | `256.60 MiB` | **187.05 MiB** | **-27.09%** | **181.16 MiB** | **-29.39%** | `1.86 s` | `0.96 s` | **135.17 GB/s** (`0.42 ms`) |
-| **`SmolLM2-135M-Instruct` (`BF16`)** | `hybrid` | `256.60 MiB` | **149.22 MiB** | **-41.84%** | **141.84 MiB** | **-44.72%** | `2.12 s` | `0.83 s` | **136.54 GB/s** (`0.41 ms`) |
-| **`SmolLM2-135M-Instruct` (`BF16`)** | `e8m3` | `256.60 MiB` | **136.53 MiB** | **-46.79%** | **128.25 MiB** | **-50.01%** | `3.79 s` | `0.84 s` | **135.20 GB/s** (`0.42 ms`) |
-| **`Qwen2.5-0.5B` (`BF16`)** | `lossless` | `942.32 MiB` | **667.88 MiB** | **-29.12%** | **659.78 MiB** | **-29.98%** | `4.14 s` | `2.17 s` | **213.26 GB/s** (`1.28 ms`) |
-| **`Qwen2.5-0.5B` (`BF16`)** | `hybrid` | `942.32 MiB` | **518.18 MiB** | **-45.01%** | **504.09 MiB** | **-46.50%** | `4.71 s` | `1.77 s` | **186.09 GB/s** (`1.46 ms`) |
-| **`Qwen2.5-1.5B` (`BF16`)** | `lossless` | `2,944.44 MiB` | **2,058.81 MiB** | **-30.08%** | **2,064.63 MiB** | **-29.88%** | `11.34 s` | `7.06 s` | **214.88 GB/s** (`2.17 ms`) |
-| **`SD-VAE` (`FP32/FP16`)** | `lossless` | `319.14 MiB` | **110.24 MiB** | **-65.45%** | **111.98 MiB** | **-64.91%** | `1.29 s` | — | container lossless |
-| **`Whisper-Small`** | `lossless` | `922.20 MiB` | **329.42 MiB** | **-64.28%** | **322.15 MiB** | **-65.06%** | `4.00 s` | — | container lossless |
-| **`SmolLM2-135M Q4_K_M` (`.gguf`)** | `lossless` | `100.57 MiB` | `98.87 MiB` | `0.00%` *(pre-quantized)* | `99.80 MiB` | `-0.94%` *(+3% FEC)* | `1.30 s` | — | Universal Loader pass |
-
-- **GUI Defaults (`-p optimal --window-mb 32 --recovery-percent 3 --verify full`) & Studio QA:**
-  - `NyzroStudio.exe` (`27.09 MiB`): `29/29` Rust release unit tests passed (`2.07 s`), `0` leaked local paths, clean live startup & shutdown.
-  - `silesia` GUI default (`46.28 MiB` in `9.76 s`): **`64 KiB` mid-archive byte wipe** auto-healed **100% SHA-256 bit-exact** via `nyzro-unpack verify --repair` in **`1.79 s`** (`fec_repaired_shards=2`).
-  - `Game_Test_1` (`3,317.76 MiB` Godot `.pck`, GUI default `3%` FEC): packed to `3,229.87 MiB` in `31.07 s`, unpacked via `nyzro-unpack.exe` in **`4.42 s` (`751.5 MiB/s`)**.
-- **Free Standalone Unpacker (`nyzro-unpack.exe` / `nyzro_unpack.dll`):** Unpacks `silesia` (`fast`) in **`0.233 s` (`867.5 MiB/s`)**, `game-vfs` in **`0.425 s` (`475.6 MiB/s`)**, and `rust-lld.exe` (`game-vfs`) in **`0.484 s` (`430.5 MiB/s`)**.
-- **Multi-Engine & Language SDK Verification Matrix:** See the complete live-verified matrix in **[`docs/SDK_AND_VFS.md`](SDK_AND_VFS.md#2-engine--language-support-matrix)** and **[`nyzro-ffi/README_SDK.md`](../nyzro-ffi/README_SDK.md)**.
-
-### 5.3 `v0.2.5` Release Verification & Regression Benchmarks (`Nyzro v0.2.5`)
-
-Measured on `Windows 11 x64` · `i7-13700F` · `RTX 4060` with `v0.2.5` release binaries (`nyzro.exe`, `nyzro_sdk.dll`, `nyzro-unpack.exe`):
-
-| Test / Workload (`v0.2.5`) | Input | Measured Result (`v0.2.5`) | vs. `v0.2.4` Baseline / Notes |
-|---|---|---|---|
-| **Small-File App Tree (`game-vfs`, `--verify full`)** | `1,433.11 MiB` (`21,034` files) | **`630.82 MiB`** (`44.02%`) · **`29.00 s`** pack · `20.47 s` unpack | **`-1.41 s` faster** vs `v0.2.4` (`30.41 s`), `0` size regression |
-| **Silesia (`game-vfs`, `--verify full`)** | `202.12 MiB` (`12` files) | **`50.49 MiB`** (`24.98%`) · `8.90 s` pack · `0.48 s` unpack · `0.87 ms` mount | 100% parity with `v0.2.4` |
-| **Custom Engine Allocator (`nyzro_set_allocator`)** | `21,034`-file VFS mount + read | `custom_active=true` · **`126,844`** custom allocs · `0` leaks | Zero overhead when unset |
-| **SDK Debug Mode (`nyzro_sdk_set_debug`)** | Live `nyzro_sdk.dll` log | Structured file log written · **`0`** leaked `NYZLIC-*` secrets | Auto-redacts keys & user home paths |
-| **Folder-to-Folder Diff (`nyzro diff <dirA> <dirB>`)** | `40 → 41` files (2 updated) | **`5,336 B`** `.nyzd` patch in **`0.34 s`** | 100% SHA-256 bit-exact after `nyzro patch` |
-| **Long-Term Recovery (`nyzro-unpack rescue`)** | Corrupted `3%` FEC `.nzo` | `NYZ2` detected · `1` shard healed · **`40/40`** files in **`19.0 ms`** | 100% SHA-256 bit-exact recovery |
+- **Raw speed on fast presets:** `Zstd 1.6.0 -3` packs fastest on every tested corpus (`0.29 s` Silesia, `0.13 s` `rust-lld.exe`, `1.58 s` `.dds`, `2.99 s` App/Node folder, `5.66 s` `.pck`) and unpacks fastest on Silesia (`0.22 s`), App/Node (`9.86 s`), and `.pck` (`3.93 s`), though with substantially larger archives than Nyzro `fast` / `smart`.
+- **WinRAR `-m3` vs. `nyzro fast` on mixed/binary data:** `WinRAR 7.23 -m3` produces smaller archives on Silesia (`51.71` vs. `56.43 MiB`) and `rust-lld.exe` (`39.47` vs. `43.71 MiB`), while `nyzro fast` packs faster (`0.80 s` vs. `2.38 s` on Silesia) and unpacks faster (`832.7` vs. `434.9 MiB/s`). On the `21,032`-file App/Node folder and DirectX `.dds` textures, `nyzro fast` beats `WinRAR -m3` in **both** size and speed.
+- **`7-Zip 26.06` unpack speed & tight edge cases:**
+  - On `Silesia` and `rust-lld.exe`, `nyzro smart`/`ultra` unpack slower (`39–168 MiB/s`) than `7-Zip`, `WinRAR`, and `Zstd` because Nyzro reverses domain preprocessors and performs SHA-256 verification. Use **`nyzro fast`** or **`nyzro game-vfs`** when unpack throughput (`420–1,069 MiB/s`) matters most.
+  - On `rust-lld.exe`, `7-Zip -mx9` edges `nyzro ultra (calibrated)` by `0.23 MiB` (`31.38` vs. `31.61 MiB`), while `nyzro ultra` packs **`1.54x` faster** (`24.16 s` vs. `37.29 s`).
+  - On the 4-vCPU **Linux System Tree** (`220.77 MiB`, `19,325` files), `7-Zip 26.06 -mx5` edges `nyzro 0.4.0 smart` by `1.02 MiB` (`40.25` vs. `41.27 MiB`) and packs/unpacks faster (`18.63 s / 1.33 s` vs. `23.16 s / 5.10 s`), while `nyzro smart` beats `Zstd -19` (`47.79 MiB`) and `gzip` (`81.33 MiB`).
+  - On the `3.24 GiB` pre-compressed `.pck` bundle, `7-Zip -mx5` achieves `0.14%` smaller size (`3,128.86` vs. `3,133.41 MiB` calibrated) while `nyzro smart` packs **`2.46x` faster** (`51.06 s` vs. `125.48 s`).
+  - On the `868.77 MiB` `.dds` folder, `7-Zip -mx5` finishes packing faster than `nyzro smart` (`27.30 s` vs. `36.14 s` calibrated) and is `0.83 MiB` smaller (`552.87` vs. `553.70 MiB` default), whereas **`nyzro ultra`** takes the overall size lead (`539.62 MiB`, `11.84 MiB` smaller than `7-Zip -mx9`) and **`nyzro fast`** crushes `WinRAR -m5 -s` and `Zstd -19`.
+- **Legacy `v0.2.4` `enwik8` / `linux-6.12.tar` trade-off:** `7-Zip -mx9` edged `nyzro max` on `enwik8` by `0.19 MiB` (`23.65` vs. `23.84 MiB`, though Nyzro packed `3.29x` faster) and unpacked `linux-6.12.tar` faster.
 
 ---
 
-## 6. Honest Trade-Offs (Where Competitors Still Win)
-
-- **Fast Non-Texture Ratios:** On non-BCn corpora at fast presets, `WinRAR 7.23 -m3` (`51.71 MiB` Silesia, `31.40 MiB` Unity slice, `39.47 MiB` rust-lld) packs tighter than `nyzro fast` (`56.83` / `36.14` / `44.02 MiB`), while `nyzro fast` is **2.46x faster to pack** and **1.91x faster to unpack** (`803.0 MiB/s`) on Silesia.
-- **Heavy CPU Trade-Off on `nyzro max` / Small Archives:** On the Unity 3D slice (`121` files), `nyzro max` edges `7-Zip -mx9` by `4.1 KiB` (`4,213 bytes`) while packing `3.4x` slower (`60.17s vs 17.49s`), and on `enwik8` `7-Zip -mx9` is `0.19 MiB` smaller (`23.65 vs 23.84 MiB`) though `nyzro max` packs `3.29x` faster (`21.52s vs 70.75s`). On `linux-6.12.tar`, `nyzro optimal` finishes `5.1s` slower than `7-Zip -mx5` (`147.27 vs 143.03 MiB`) while using `1.77 GiB` less RAM and beating `WinRAR -m5 -s` (`150.99 MiB`).
-- **Choosing a Profile:** `nyzro max` maximizes archival density; **`nyzro optimal`** is the recommended daily default (beating `7-Zip -mx9` on *Silesia* and DirectX 3D `.dds` assets); **`nyzro fast`** maximizes throughput; and **`nyzro game-vfs`** (`Dev` L3 / `Balanced` L9 / `Release` L19) targets Zero-Disk game mounts.
-
----
-
-## 7. Reproduce Locally & Community Benchmarks
-
-### Reproduce in 1 Command
+## 8. Reproduce Locally & Community Benchmarks
 
 ```powershell
-# Compares selected nyzro profiles + nyzro_sdk.dll Game-VFS directly against installed 7z (-mx=5/-mx=9), zstd, lz4, and WinRAR
+# Compares nyzro profiles + nyzro_sdk.dll Game-VFS directly against installed 7z, zstd, lz4, and WinRAR
 python scripts/benchmark_reproduce.py --corpus C:\Path\To\YourCorpus --sdk-dll .\nyzro_sdk.dll --include-fast-skip --runs 3 --json-out bench.json
 ```
 
-### Submit Community SDK Benchmarks
-
-We continuously test `nyzro_sdk.dll`, C-ABI, Python SDK, and engine bridges, but we cannot run multi-hour full game builds on every engine version locally. If you test **Nyzro Game-VFS** or **`.nyzd` Delta Patching** on a real Unity, Unreal, Godot, or Ren'Py project, we would love to feature your results here:
-
-- **How to submit:** Open a **GitHub Issue / Pull Request** on [NyboTV/Nyzro](https://github.com/NyboTV/Nyzro) or share your output on our [Discord](https://discord.gg/cNv8P6ecm2).
-- **What we credit:** Your chosen **username**, **UTC date/timestamp**, **Nyzro version**, **engine & build version**, profile used, and public aggregate metrics (raw size, `.nzo`/`.nyzd` size, mount/load timing, basic CPU/SSD tier).
-- **Privacy guarantee:** Never include private source files, studio secrets, local paths, or unreleased game identifiers — only public aggregate metrics are published.
+Submit real-world results via a [GitHub Issue](https://github.com/NyboTV/Nyzro/issues) or [Discord](https://discord.gg/cNv8P6ecm2) (aggregate metrics only — never share private source files or unreleased titles).
 
 ---
 

@@ -145,7 +145,7 @@ def build_metadata(version: str, readme_text: str) -> bytes:
         f"Version: {version}",
         "Summary: Zero-Disk Game VFS (.nzo), Binary Delta Patching (.nyzd), and AI/ML Model Streaming SDK",
         "Home-page: https://nyeo.eu/nyzro",
-        "Author: Nyeo (Nico Eichhorn)",
+        "Author: Nybo (NYEO Digital)",
         "Author-email: info@nyeo.eu",
         "License: Proprietary - See LICENSE_SDK_COMMERCIAL.md",
         "Project-URL: Homepage, https://nyeo.eu/nyzro",

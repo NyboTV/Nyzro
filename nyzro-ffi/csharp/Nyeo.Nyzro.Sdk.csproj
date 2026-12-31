@@ -5,8 +5,8 @@
     <AssemblyName>Nyeo.Nyzro.Sdk</AssemblyName>
     <RootNamespace>Nyeo.Nyzro</RootNamespace>
     <PackageId>Nyeo.Nyzro.Sdk</PackageId>
-    <Version>0.4.0</Version>
-    <Authors>Nyeo (Nico Eichhorn)</Authors>
+    <Version>0.4.1</Version>
+    <Authors>Nybo (NYEO Digital)</Authors>
     <Company>NYEO Digital</Company>
     <Copyright>Copyright (c) 2026 NYEO Digital. All Rights Reserved.</Copyright>
     <Description>Zero-Disk Game VFS (.nzo), Binary Delta Patching (.nyzd), Async NVMe and HTTP-Range Streaming SDK for .NET, MonoGame, Stride, FNA, Godot 4 C# and Custom Game Launchers.</Description>
