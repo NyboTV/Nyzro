@@ -16,6 +16,7 @@ permissions:
 jobs:
   winget-publish:
     name: Submit Nyeo.Nyzro PR to microsoft/winget-pkgs
+    if: github.event_name == 'workflow_dispatch' || (!github.event.release.prerelease && !startsWith(github.event.release.tag_name, 'updater-'))
     runs-on: windows-latest
     steps:
       - name: Check WINGET_TOKEN secret
